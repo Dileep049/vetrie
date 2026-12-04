@@ -1,0 +1,25 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+dev-dist/
+.vite/
+coverage/
+
+# Environment variables (keep *.example)
+.env
+.env.local
+.env.*.local
+
+# Runtime data, uploads & dumps
+uploads/
+dump.rdb
+logs/
+*.log
+
+# OS & editor files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?

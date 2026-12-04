@@ -1,0 +1,245 @@
+import { useState } from 'react'
+import { IndianRupee, Plus, Pencil, Trash2, CreditCard } from 'lucide-react'
+import type { FeeStructure, FeePayment } from '@/features/finance/types/fees'
+import type { TableColumn } from '@/types/common'
+import { usePermissions } from '@/features/access-control/hooks/usePermissions'
+import { useTenantScope } from '@/features/school/hooks/useTenantScope'
+import {
+  useFeeStructures, useFeeStructureMutations,
+  useFeePayments, useFeePaymentMutations,
+} from '@/features/finance/hooks/useFinance'
+import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import { FeeStructureFormDialog } from '@/features/finance/components/FeeStructureFormDialog'
+import { RecordPaymentDialog } from '@/features/finance/components/RecordPaymentDialog'
+import { FeeStructureStatusBadge, FeePaymentStatusBadge } from '@/features/finance/components/StatusBadges'
+import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
+import {
+  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  ConfirmDialog, Tabs, TabsList, TabsTrigger, TabsContent,
+  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+} from '@/components/ui'
+
+export default function FeesPage() {
+  const scope = useTenantScope()
+  const { can } = usePermissions()
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [structureFormOpen, setStructureFormOpen] = useState(false)
+  const [editingStructure, setEditingStructure] = useState<FeeStructure | null>(null)
+  const [deletingStructure, setDeletingStructure] = useState<FeeStructure | null>(null)
+  const [recording, setRecording] = useState<FeePayment | null>(null)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+
+  const { data: structures, isLoading: structuresLoading, refetch: refetchStructures } = useFeeStructures({ ...scope, limit: 20 })
+  const { data: payments, isLoading: paymentsLoading, isError, refetch: refetchPayments } = useFeePayments({
+    ...scope, page, limit: 10, search,
+    status: statusFilter !== 'all' ? statusFilter : undefined,
+  })
+  const { create: createStructure, update: updateStructure, remove: removeStructure } = useFeeStructureMutations()
+  const { recordPayment } = useFeePaymentMutations()
+
+  const totalCollected = (payments?.data ?? []).reduce((s, p) => s + p.paidAmount, 0)
+  const totalOutstanding = (payments?.data ?? []).reduce((s, p) => s + p.dueAmount, 0)
+
+  const structureColumns: TableColumn<FeeStructure>[] = [
+    { id: 'name', header: 'Fee Name', accessorKey: 'name', sortable: true },
+    { id: 'class', header: 'Class', accessorKey: 'class' },
+    { id: 'amount', header: 'Amount', cell: (row) => formatCurrency(row.amount) },
+    { id: 'academicYear', header: 'Year', accessorKey: 'academicYear' },
+    { id: 'dueDate', header: 'Due Date', cell: (row) => formatDate(row.dueDate) },
+    { id: 'status', header: 'Status', cell: (row) => <FeeStructureStatusBadge status={row.status} /> },
+  ]
+
+  const paymentColumns: TableColumn<FeePayment>[] = [
+    {
+      id: 'student', header: 'Student', sortable: true,
+      cell: (row) => (
+        <div>
+          <p className="font-medium">{row.studentName}</p>
+          <p className="text-xs text-[var(--color-muted)]">Class {row.class}-{row.section}</p>
+        </div>
+      ),
+    },
+    { id: 'feeName', header: 'Fee', accessorKey: 'feeName' },
+    { id: 'total', header: 'Total', cell: (row) => formatCurrency(row.totalAmount) },
+    { id: 'paid', header: 'Paid', cell: (row) => formatCurrency(row.paidAmount) },
+    { id: 'due', header: 'Due', cell: (row) => (
+      <span className={row.dueAmount > 0 ? 'text-[var(--color-danger)] font-medium' : ''}>
+        {formatCurrency(row.dueAmount)}
+      </span>
+    )},
+    { id: 'status', header: 'Status', cell: (row) => <FeePaymentStatusBadge status={row.status} /> },
+    { id: 'dueDate', header: 'Due', cell: (row) => formatDate(row.dueDate) },
+  ]
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Fee Management" description="Fee structures and student payments." />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Card>
+          <CardContent className="p-4 flex items-center gap-3">
+            <IndianRupee className="h-8 w-8 text-green-600" />
+            <div>
+              <p className="text-xs text-[var(--color-muted)]">Collected (current page)</p>
+              <p className="text-xl font-bold text-green-600">{formatCurrency(totalCollected)}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center gap-3">
+            <CreditCard className="h-8 w-8 text-[var(--color-warning)]" />
+            <div>
+              <p className="text-xs text-[var(--color-muted)]">Outstanding (current page)</p>
+              <p className="text-xl font-bold text-[var(--color-warning)]">{formatCurrency(totalOutstanding)}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="payments">
+        <TabsList>
+          <TabsTrigger value="payments">Student Payments</TabsTrigger>
+          <TabsTrigger value="structures">Fee Structures</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="payments" className="mt-6">
+          <Card>
+            <CardContent className="p-6">
+              <DataTable
+                data={payments?.data ?? []}
+                columns={paymentColumns}
+                isLoading={paymentsLoading}
+                isError={isError}
+                onRetry={refetchPayments}
+                searchPlaceholder="Search students..."
+                searchValue={search}
+                onSearch={setSearch}
+                page={page}
+                totalPages={payments?.meta.totalPages ?? 1}
+                onPageChange={setPage}
+                exportFilename="fee-payments"
+                toolbar={
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-32 h-9"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="paid">Paid</SelectItem>
+                      <SelectItem value="partial">Partial</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="overdue">Overdue</SelectItem>
+                    </SelectContent>
+                  </Select>
+                }
+                emptyTitle="No fee payments"
+                emptyDescription="Student fee records will appear here."
+                renderMobileCard={(row) => (
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <p className="font-semibold">{row.studentName}</p>
+                      <FeePaymentStatusBadge status={row.status} />
+                    </div>
+                    <p className="text-sm">{row.feeName}</p>
+                    <p className="text-sm">Due: <span className="font-medium">{formatCurrency(row.dueAmount)}</span></p>
+                    {can('fees.create') && row.dueAmount > 0 && (
+                      <Button size="sm" className="w-full" onClick={() => setRecording(row)}>
+                        Record Payment
+                      </Button>
+                    )}
+                  </div>
+                )}
+                rowActions={(row) => (
+                  <RowActionsMenu>
+                    {can('fees.create') && row.dueAmount > 0 && (
+                      <DropdownMenuItem onClick={() => setRecording(row)}>
+                        <CreditCard className="mr-2 h-4 w-4" /> Record Payment
+                      </DropdownMenuItem>
+                    )}
+                  </RowActionsMenu>
+                )}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="structures" className="mt-6 space-y-4">
+          {can('fees.create') && (
+            <div className="flex justify-end">
+              <Button onClick={() => { setEditingStructure(null); setStructureFormOpen(true) }}>
+                <Plus className="h-4 w-4 mr-2" /> Add Fee Structure
+              </Button>
+            </div>
+          )}
+          <Card>
+            <CardContent className="p-6">
+              <DataTable
+                data={structures?.data ?? []}
+                columns={structureColumns}
+                isLoading={structuresLoading}
+                onRetry={refetchStructures}
+                exportFilename="fee-structures"
+                emptyTitle="No fee structures"
+                emptyDescription="Define fee plans per class."
+                renderMobileCard={(row) => (
+                  <div className="space-y-1">
+                    <p className="font-semibold">{row.name}</p>
+                    <p className="text-sm text-[var(--color-muted)]">Class {row.class} · {formatCurrency(row.amount)}</p>
+                  </div>
+                )}
+                rowActions={(row) => (
+                  <RowActionsMenu>
+                    {can('fees.update') && (
+                      <DropdownMenuItem onClick={() => { setEditingStructure(row); setStructureFormOpen(true) }}>
+                        <Pencil className="mr-2 h-4 w-4" /> Edit
+                      </DropdownMenuItem>
+                    )}
+                    {can('fees.delete') && (
+                      <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeletingStructure(row)}>
+                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    )}
+                  </RowActionsMenu>
+                )}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <FeeStructureFormDialog
+        open={structureFormOpen}
+        onOpenChange={setStructureFormOpen}
+        feeStructure={editingStructure}
+        isLoading={createStructure.isPending || updateStructure.isPending}
+        onSubmit={(formData) => {
+          const payload = { ...formData, ...scope }
+          if (editingStructure) {
+            updateStructure.mutate({ id: editingStructure.id, data: payload }, { onSuccess: () => setStructureFormOpen(false) })
+          } else {
+            createStructure.mutate(payload, { onSuccess: () => setStructureFormOpen(false) })
+          }
+        }}
+      />
+
+      <RecordPaymentDialog
+        open={!!recording}
+        onOpenChange={() => setRecording(null)}
+        payment={recording}
+        isLoading={recordPayment.isPending}
+        onSubmit={(formData) => {
+          if (!recording) return
+          recordPayment.mutate(
+            { id: recording.id, amount: formData.amount, paymentMethod: formData.paymentMethod },
+            { onSuccess: () => setRecording(null) },
+          )
+        }}
+      />
+
+      <ConfirmDialog open={!!deletingStructure} onOpenChange={() => setDeletingStructure(null)}
+        title="Delete fee structure?" description={`Remove "${deletingStructure?.name}"?`}
+        confirmLabel="Delete" variant="destructive" isLoading={removeStructure.isPending}
+        onConfirm={() => deletingStructure && removeStructure.mutate(deletingStructure.id, { onSuccess: () => setDeletingStructure(null) })}
+      />
+    </div>
+  )
+}
