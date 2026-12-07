@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"baseUrl":".","paths":{"@/*":["../Vetrie-Final-Frontend-main/src/*"]}}}

@@ -1,0 +1,5807 @@
+{
+  "dataset_metadata": {
+    "schema_version": "2026.1",
+    "platform": "Vetriea Enterprise Education Intelligence Platform",
+    "institution_id": "INST-VGA-001",
+    "generated_at": "2026-12-05T20:40:00+05:30",
+    "currency": "INR",
+    "referential_integrity": "Validated across all 10 modules"
+  },
+  "module_1_school_setup_and_infrastructure": {
+    "institution_and_campus": {
+      "institution": {
+        "institution_id": "INST-VGA-001",
+        "name": "Vetriea Global Academy",
+        "short_code": "VGA",
+        "udise_code": "29200104819",
+        "affiliations": [
+          "Cambridge Early Years",
+          "Cambridge Primary",
+          "CBSE",
+          "IGCSE",
+          "IBDP"
+        ],
+        "currency": "INR",
+        "currency_symbol": "₹",
+        "timezone": "Asia/Kolkata",
+        "website": "https://vetrieaglobal.edu.in",
+        "email": "info@vetrieaglobal.edu.in",
+        "phone": "+91-80-4820-9100",
+        "address": {
+          "line1": "Plot 42, ITPL Main Road, Whitefield",
+          "city": "Bengaluru",
+          "state": "Karnataka",
+          "postal_code": "560066",
+          "country": "India"
+        },
+        "status": "Active"
+      },
+      "campus": {
+        "campus_id": "CMP-MAIN-01",
+        "institution_id": "INST-VGA-001",
+        "name": "Main Campus - Whitefield",
+        "code": "MAIN-WFD",
+        "timezone": "Asia/Kolkata",
+        "area_acres": 14.5,
+        "status": "Active"
+      }
+    },
+    "academic_year_and_terms": {
+      "academic_year": {
+        "academic_year_id": "AY-2026-27",
+        "institution_id": "INST-VGA-001",
+        "label": "2026-27",
+        "start_date": "2026-06-01",
+        "end_date": "2027-03-31",
+        "status": "Active",
+        "is_current": true
+      },
+      "terms": [
+        {
+          "term_id": "TRM-2026-T1",
+          "academic_year_id": "AY-2026-27",
+          "name": "Term 1",
+          "start_date": "2026-06-01",
+          "end_date": "2026-10-31",
+          "instructional_days": 103,
+          "is_current": true,
+          "status": "Active"
+        },
+        {
+          "term_id": "TRM-2026-T2",
+          "academic_year_id": "AY-2026-27",
+          "name": "Term 2",
+          "start_date": "2026-11-01",
+          "end_date": "2027-03-31",
+          "instructional_days": 97,
+          "is_current": false,
+          "status": "Upcoming"
+        }
+      ]
+    },
+    "calendar_and_timings": {
+      "working_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "closed_days": [
+        "Saturday",
+        "Sunday"
+      ],
+      "school_hours": {
+        "start_time": "08:00",
+        "end_time": "14:50",
+        "display": "08:00 AM - 02:50 PM",
+        "total_campus_minutes": 410
+      },
+      "lesson_structure": {
+        "lessons_per_day": 9,
+        "lesson_duration_minutes": 40,
+        "lessons_per_week": 45
+      },
+      "breaks": {
+        "morning_short_break": {
+          "name": "Morning Short Break",
+          "duration_minutes": 10,
+          "start_time": "10:00",
+          "end_time": "10:10",
+          "applies_to_divisions": [
+            "DIV-PP",
+            "DIV-PRI",
+            "DIV-MID",
+            "DIV-SEN"
+          ]
+        },
+        "staggered_lunch_breaks": [
+          {
+            "name": "Early Lunch Break",
+            "divisions": [
+              "DIV-PP",
+              "DIV-PRI"
+            ],
+            "start_time": "11:30",
+            "end_time": "12:15",
+            "duration_minutes": 45
+          },
+          {
+            "name": "Senior Lunch Break",
+            "divisions": [
+              "DIV-MID",
+              "DIV-SEN"
+            ],
+            "start_time": "12:10",
+            "end_time": "12:55",
+            "duration_minutes": 45
+          }
+        ]
+      },
+      "bell_schedule_profiles": {
+        "early_lunch_divisions": {
+          "divisions": [
+            "DIV-PP",
+            "DIV-PRI"
+          ],
+          "slots": [
+            {
+              "period": 1,
+              "start_time": "08:00",
+              "end_time": "08:40",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 2,
+              "start_time": "08:40",
+              "end_time": "09:20",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 3,
+              "start_time": "09:20",
+              "end_time": "10:00",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": "BRK1",
+              "start_time": "10:00",
+              "end_time": "10:10",
+              "type": "Short Break",
+              "duration_minutes": 10
+            },
+            {
+              "period": 4,
+              "start_time": "10:10",
+              "end_time": "10:50",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 5,
+              "start_time": "10:50",
+              "end_time": "11:30",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": "LUNCH",
+              "start_time": "11:30",
+              "end_time": "12:15",
+              "type": "Lunch Break",
+              "duration_minutes": 45
+            },
+            {
+              "period": 6,
+              "start_time": "12:15",
+              "end_time": "12:55",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 7,
+              "start_time": "12:55",
+              "end_time": "13:35",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 8,
+              "start_time": "13:35",
+              "end_time": "14:15",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 9,
+              "start_time": "14:15",
+              "end_time": "14:50",
+              "type": "Lesson / Dispersal Pack-up",
+              "duration_minutes": 35,
+              "instructional_equivalent_minutes": 40
+            }
+          ]
+        },
+        "late_lunch_divisions": {
+          "divisions": [
+            "DIV-MID",
+            "DIV-SEN"
+          ],
+          "slots": [
+            {
+              "period": 1,
+              "start_time": "08:00",
+              "end_time": "08:40",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 2,
+              "start_time": "08:40",
+              "end_time": "09:20",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 3,
+              "start_time": "09:20",
+              "end_time": "10:00",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": "BRK1",
+              "start_time": "10:00",
+              "end_time": "10:10",
+              "type": "Short Break",
+              "duration_minutes": 10
+            },
+            {
+              "period": 4,
+              "start_time": "10:10",
+              "end_time": "10:50",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 5,
+              "start_time": "10:50",
+              "end_time": "11:30",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 6,
+              "start_time": "11:30",
+              "end_time": "12:10",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": "LUNCH",
+              "start_time": "12:10",
+              "end_time": "12:55",
+              "type": "Lunch Break",
+              "duration_minutes": 45
+            },
+            {
+              "period": 7,
+              "start_time": "12:55",
+              "end_time": "13:35",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 8,
+              "start_time": "13:35",
+              "end_time": "14:15",
+              "type": "Lesson",
+              "duration_minutes": 40
+            },
+            {
+              "period": 9,
+              "start_time": "14:15",
+              "end_time": "14:50",
+              "type": "Lesson / Guided Study",
+              "duration_minutes": 35,
+              "instructional_equivalent_minutes": 40
+            }
+          ]
+        }
+      },
+      "division_assembly_slots": [
+        {
+          "division_id": "DIV-PP",
+          "day": "Monday",
+          "period": 1,
+          "start_time": "08:00",
+          "end_time": "08:40",
+          "venue_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-PRI",
+          "day": "Tuesday",
+          "period": 1,
+          "start_time": "08:00",
+          "end_time": "08:40",
+          "venue_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-MID",
+          "day": "Wednesday",
+          "period": 1,
+          "start_time": "08:00",
+          "end_time": "08:40",
+          "venue_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-SEN",
+          "day": "Thursday",
+          "period": 1,
+          "start_time": "08:00",
+          "end_time": "08:40",
+          "venue_id": "RM-AUD-01"
+        }
+      ],
+      "fixed_holidays": [
+        {
+          "holiday_id": "HOL-2026-01",
+          "name": "Independence Day",
+          "start_date": "2026-08-15",
+          "end_date": "2026-08-15",
+          "type": "National Holiday"
+        },
+        {
+          "holiday_id": "HOL-2026-02",
+          "name": "Diwali Break",
+          "start_date": "2026-11-06",
+          "end_date": "2026-11-10",
+          "type": "Festival Break"
+        },
+        {
+          "holiday_id": "HOL-2026-03",
+          "name": "Winter Break",
+          "start_date": "2026-12-24",
+          "end_date": "2027-01-03",
+          "type": "Term Break"
+        },
+        {
+          "holiday_id": "HOL-2027-01",
+          "name": "Republic Day",
+          "start_date": "2027-01-26",
+          "end_date": "2027-01-26",
+          "type": "National Holiday"
+        }
+      ]
+    },
+    "divisions_and_syllabus_mapping": [
+      {
+        "division_id": "DIV-PP",
+        "institution_id": "INST-VGA-001",
+        "name": "Pre-Primary",
+        "grade_ids": [
+          "GRD-PK",
+          "GRD-K1",
+          "GRD-K2"
+        ],
+        "syllabus_mappings": [
+          {
+            "grade_ids": [
+              "GRD-PK",
+              "GRD-K1",
+              "GRD-K2"
+            ],
+            "board_or_programme": "Cambridge Early Years",
+            "framework_id": "FW-CEY"
+          }
+        ],
+        "division_head_id": "FAC-015",
+        "division_head_role": "Division Head - Early Years",
+        "coordinators": [
+          {
+            "grade_ids": [
+              "GRD-PK",
+              "GRD-K1",
+              "GRD-K2"
+            ],
+            "coordinator_id": "FAC-015"
+          }
+        ],
+        "lunch_group": "Early Lunch Break (11:30-12:15)"
+      },
+      {
+        "division_id": "DIV-PRI",
+        "institution_id": "INST-VGA-001",
+        "name": "Primary",
+        "grade_ids": [
+          "GRD-01",
+          "GRD-02",
+          "GRD-03",
+          "GRD-04",
+          "GRD-05"
+        ],
+        "syllabus_mappings": [
+          {
+            "grade_ids": [
+              "GRD-01",
+              "GRD-02",
+              "GRD-03",
+              "GRD-04",
+              "GRD-05"
+            ],
+            "board_or_programme": "Cambridge Primary",
+            "framework_id": "FW-CP"
+          }
+        ],
+        "division_head_id": "FAC-012",
+        "division_head_role": "Division Head - Primary",
+        "coordinators": [
+          {
+            "grade_ids": [
+              "GRD-01",
+              "GRD-02",
+              "GRD-03",
+              "GRD-04",
+              "GRD-05"
+            ],
+            "coordinator_id": "FAC-012"
+          }
+        ],
+        "lunch_group": "Early Lunch Break (11:30-12:15)"
+      },
+      {
+        "division_id": "DIV-MID",
+        "institution_id": "INST-VGA-001",
+        "name": "Middle School",
+        "grade_ids": [
+          "GRD-06",
+          "GRD-07",
+          "GRD-08"
+        ],
+        "syllabus_mappings": [
+          {
+            "grade_ids": [
+              "GRD-06",
+              "GRD-07",
+              "GRD-08"
+            ],
+            "board_or_programme": "CBSE",
+            "framework_id": "FW-CBSE"
+          }
+        ],
+        "division_head_id": "FAC-005",
+        "division_head_role": "Division Head - Middle School",
+        "coordinators": [
+          {
+            "grade_ids": [
+              "GRD-06",
+              "GRD-07",
+              "GRD-08"
+            ],
+            "coordinator_id": "FAC-009"
+          }
+        ],
+        "lunch_group": "Senior Lunch Break (12:10-12:55)"
+      },
+      {
+        "division_id": "DIV-SEN",
+        "institution_id": "INST-VGA-001",
+        "name": "Senior School",
+        "grade_ids": [
+          "GRD-09",
+          "GRD-10",
+          "GRD-11",
+          "GRD-12"
+        ],
+        "syllabus_mappings": [
+          {
+            "grade_ids": [
+              "GRD-09",
+              "GRD-10"
+            ],
+            "board_or_programme": "IGCSE",
+            "framework_id": "FW-IGCSE"
+          },
+          {
+            "grade_ids": [
+              "GRD-11",
+              "GRD-12"
+            ],
+            "board_or_programme": "IBDP",
+            "framework_id": "FW-IBDP"
+          }
+        ],
+        "division_head_id": "FAC-002",
+        "division_head_role": "Vice Principal & Division Head - Senior School",
+        "coordinators": [
+          {
+            "grade_ids": [
+              "GRD-09",
+              "GRD-10"
+            ],
+            "coordinator_id": "FAC-008"
+          },
+          {
+            "grade_ids": [
+              "GRD-11",
+              "GRD-12"
+            ],
+            "coordinator_id": "FAC-010"
+          }
+        ],
+        "lunch_group": "Senior Lunch Break (12:10-12:55)"
+      }
+    ],
+    "grades_sections_and_capacity_rules": {
+      "capacity_policy": {
+        "allowed_combinations": [
+          "Fixed Grade + Fixed Section",
+          "Fixed Grade + Dynamic Section",
+          "Dynamic Grade + Dynamic Section"
+        ],
+        "blocked_combinations": [
+          "Dynamic Grade + Fixed Section"
+        ],
+        "rule_description": "Fixed sections cannot be nested under a Dynamic Grade capacity model; grade total auto-sums section seats when sections are Fixed."
+      },
+      "grades": [
+        {
+          "grade_id": "GRD-PK",
+          "division_id": "DIV-PP",
+          "name": "Pre-K",
+          "programme": "Cambridge Early Years",
+          "capacity_mode": "Fixed",
+          "max_seats": 36,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-K1",
+          "division_id": "DIV-PP",
+          "name": "K1",
+          "programme": "Cambridge Early Years",
+          "capacity_mode": "Fixed",
+          "max_seats": 40,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-K2",
+          "division_id": "DIV-PP",
+          "name": "K2",
+          "programme": "Cambridge Early Years",
+          "capacity_mode": "Fixed",
+          "max_seats": 40,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-01",
+          "division_id": "DIV-PRI",
+          "name": "Grade 1",
+          "programme": "Cambridge Primary",
+          "capacity_mode": "Fixed",
+          "max_seats": 50,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-02",
+          "division_id": "DIV-PRI",
+          "name": "Grade 2",
+          "programme": "Cambridge Primary",
+          "capacity_mode": "Fixed",
+          "max_seats": 50,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-03",
+          "division_id": "DIV-PRI",
+          "name": "Grade 3",
+          "programme": "Cambridge Primary",
+          "capacity_mode": "Fixed",
+          "max_seats": 50,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-04",
+          "division_id": "DIV-PRI",
+          "name": "Grade 4",
+          "programme": "Cambridge Primary",
+          "capacity_mode": "Fixed",
+          "max_seats": 52,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-05",
+          "division_id": "DIV-PRI",
+          "name": "Grade 5",
+          "programme": "Cambridge Primary",
+          "capacity_mode": "Fixed",
+          "max_seats": 56,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-06",
+          "division_id": "DIV-MID",
+          "name": "Grade 6",
+          "programme": "CBSE",
+          "capacity_mode": "Fixed",
+          "max_seats": 90,
+          "section_count": 3
+        },
+        {
+          "grade_id": "GRD-07",
+          "division_id": "DIV-MID",
+          "name": "Grade 7",
+          "programme": "CBSE",
+          "capacity_mode": "Fixed",
+          "max_seats": 90,
+          "section_count": 3
+        },
+        {
+          "grade_id": "GRD-08",
+          "division_id": "DIV-MID",
+          "name": "Grade 8",
+          "programme": "CBSE",
+          "capacity_mode": "Fixed",
+          "max_seats": 90,
+          "section_count": 3
+        },
+        {
+          "grade_id": "GRD-09",
+          "division_id": "DIV-SEN",
+          "name": "Grade 9",
+          "programme": "IGCSE",
+          "capacity_mode": "Fixed",
+          "max_seats": 90,
+          "section_count": 3
+        },
+        {
+          "grade_id": "GRD-10",
+          "division_id": "DIV-SEN",
+          "name": "Grade 10",
+          "programme": "IGCSE",
+          "capacity_mode": "Fixed",
+          "max_seats": 84,
+          "section_count": 3
+        },
+        {
+          "grade_id": "GRD-11",
+          "division_id": "DIV-SEN",
+          "name": "Grade 11",
+          "programme": "IBDP",
+          "capacity_mode": "Dynamic",
+          "max_seats": null,
+          "target_seats": 60,
+          "section_count": 2
+        },
+        {
+          "grade_id": "GRD-12",
+          "division_id": "DIV-SEN",
+          "name": "Grade 12",
+          "programme": "IBDP",
+          "capacity_mode": "Dynamic",
+          "max_seats": null,
+          "target_seats": 56,
+          "section_count": 2
+        }
+      ],
+      "sections": [
+        {
+          "section_id": "SEC-PKA",
+          "grade_id": "GRD-PK",
+          "name": "Pre-K A",
+          "capacity_mode": "Fixed",
+          "seat_count": 18,
+          "current_enrolment": 16,
+          "room_id": "RM-K01",
+          "class_teacher_ids": [
+            "FAC-015",
+            "FAC-012"
+          ],
+          "multi_class_teacher_note": "Co-class teachers assigned for Early Years ratio"
+        },
+        {
+          "section_id": "SEC-3A",
+          "grade_id": "GRD-03",
+          "name": "3A",
+          "capacity_mode": "Fixed",
+          "seat_count": 25,
+          "current_enrolment": 24,
+          "room_id": "RM-P01",
+          "class_teacher_ids": [
+            "FAC-012"
+          ]
+        },
+        {
+          "section_id": "SEC-5A",
+          "grade_id": "GRD-05",
+          "name": "5A",
+          "capacity_mode": "Fixed",
+          "seat_count": 28,
+          "current_enrolment": 26,
+          "room_id": "RM-P02",
+          "class_teacher_ids": [
+            "FAC-012"
+          ]
+        },
+        {
+          "section_id": "SEC-6A",
+          "grade_id": "GRD-06",
+          "name": "6A",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 28,
+          "room_id": "RM-001",
+          "class_teacher_ids": [
+            "FAC-009"
+          ]
+        },
+        {
+          "section_id": "SEC-6B",
+          "grade_id": "GRD-06",
+          "name": "6B",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 29,
+          "room_id": "RM-002",
+          "class_teacher_ids": [
+            "FAC-005"
+          ]
+        },
+        {
+          "section_id": "SEC-6C",
+          "grade_id": "GRD-06",
+          "name": "6C",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 27,
+          "room_id": "RM-003",
+          "class_teacher_ids": [
+            "FAC-013"
+          ]
+        },
+        {
+          "section_id": "SEC-8A",
+          "grade_id": "GRD-08",
+          "name": "8A",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 28,
+          "room_id": "RM-101",
+          "class_teacher_ids": [
+            "FAC-003"
+          ]
+        },
+        {
+          "section_id": "SEC-8B",
+          "grade_id": "GRD-08",
+          "name": "8B",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 27,
+          "room_id": "RM-102",
+          "class_teacher_ids": [
+            "FAC-007"
+          ]
+        },
+        {
+          "section_id": "SEC-8C",
+          "grade_id": "GRD-08",
+          "name": "8C",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 26,
+          "room_id": "RM-103",
+          "class_teacher_ids": [
+            "FAC-011"
+          ]
+        },
+        {
+          "section_id": "SEC-9A",
+          "grade_id": "GRD-09",
+          "name": "9A",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 29,
+          "room_id": "RM-201",
+          "class_teacher_ids": [
+            "FAC-008"
+          ]
+        },
+        {
+          "section_id": "SEC-9B",
+          "grade_id": "GRD-09",
+          "name": "9B",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 28,
+          "room_id": "RM-202",
+          "class_teacher_ids": [
+            "FAC-010"
+          ]
+        },
+        {
+          "section_id": "SEC-9C",
+          "grade_id": "GRD-09",
+          "name": "9C",
+          "capacity_mode": "Fixed",
+          "seat_count": 30,
+          "current_enrolment": 27,
+          "room_id": "RM-203",
+          "class_teacher_ids": [
+            "FAC-014"
+          ]
+        },
+        {
+          "section_id": "SEC-10A",
+          "grade_id": "GRD-10",
+          "name": "10A",
+          "capacity_mode": "Dynamic",
+          "seat_count": null,
+          "current_enrolment": 28,
+          "room_id": "RM-204",
+          "class_teacher_ids": [
+            "FAC-004"
+          ],
+          "capacity_combo_note": "Demonstrates valid Fixed Grade + Dynamic Section combination"
+        },
+        {
+          "section_id": "SEC-11A",
+          "grade_id": "GRD-11",
+          "name": "11A",
+          "capacity_mode": "Dynamic",
+          "seat_count": null,
+          "current_enrolment": 28,
+          "room_id": "RM-301",
+          "class_teacher_ids": [
+            "FAC-003",
+            "FAC-010"
+          ],
+          "multi_class_teacher_note": "IBDP Advisor Co-Teaching pair"
+        },
+        {
+          "section_id": "SEC-11B",
+          "grade_id": "GRD-11",
+          "name": "11B",
+          "capacity_mode": "Dynamic",
+          "seat_count": null,
+          "current_enrolment": 26,
+          "room_id": "RM-302",
+          "class_teacher_ids": [
+            "FAC-014"
+          ]
+        }
+      ]
+    },
+    "campus_infrastructure": {
+      "buildings": [
+        {
+          "building_id": "BLD-EYP-01",
+          "campus_id": "CMP-MAIN-01",
+          "name": "Foundations Wing (Pre-Primary & Primary)",
+          "floors": 2
+        },
+        {
+          "building_id": "BLD-ACA-A",
+          "campus_id": "CMP-MAIN-01",
+          "name": "Academic Block A (Middle & Senior)",
+          "floors": 4
+        },
+        {
+          "building_id": "BLD-SCI-B",
+          "campus_id": "CMP-MAIN-01",
+          "name": "STEM & Innovation Center",
+          "floors": 3
+        },
+        {
+          "building_id": "BLD-SPT-C",
+          "campus_id": "CMP-MAIN-01",
+          "name": "Sports & Aquatics Complex",
+          "floors": 1
+        }
+      ],
+      "facilities": [
+        {
+          "room_id": "RM-K01",
+          "building_id": "BLD-EYP-01",
+          "name": "Sunflower Studio (Pre-K A)",
+          "category": "General Classroom",
+          "capacity": 20,
+          "equipment": [
+            "Smart Board",
+            "Montessori Kits",
+            "Child-Safe Furniture"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-P01",
+          "building_id": "BLD-EYP-01",
+          "name": "Primary Room 104 (3A)",
+          "category": "General Classroom",
+          "capacity": 28,
+          "equipment": [
+            "Interactive Panel",
+            "Reading Corner"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-P02",
+          "building_id": "BLD-EYP-01",
+          "name": "Primary Room 204 (5A)",
+          "category": "General Classroom",
+          "capacity": 30,
+          "equipment": [
+            "Interactive Panel",
+            "Science Demo Cart"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-001",
+          "building_id": "BLD-ACA-A",
+          "name": "Room G01 (6A)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel",
+            "Document Camera"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-002",
+          "building_id": "BLD-ACA-A",
+          "name": "Room G02 (6B)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-003",
+          "building_id": "BLD-ACA-A",
+          "name": "Room G03 (6C)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-101",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 101 (8A)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel",
+            "Audio System"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-102",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 102 (8B)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-103",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 103 (8C)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-201",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 201 (9A)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel",
+            "Hybrid Lecture Mic"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-202",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 202 (9B)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-203",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 203 (9C)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-204",
+          "building_id": "BLD-ACA-A",
+          "name": "Room 204 (10A)",
+          "category": "General Classroom",
+          "capacity": 32,
+          "equipment": [
+            "Interactive Flat Panel"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-301",
+          "building_id": "BLD-ACA-A",
+          "name": "IB Seminar Hall 301 (11A)",
+          "category": "General Classroom",
+          "capacity": 30,
+          "equipment": [
+            "Dual Projector",
+            "Harkness Seminar Tables"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-302",
+          "building_id": "BLD-ACA-A",
+          "name": "IB Seminar Hall 302 (11B)",
+          "category": "General Classroom",
+          "capacity": 30,
+          "equipment": [
+            "Dual Projector",
+            "Collaborative Pods"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-LAB-PHY",
+          "building_id": "BLD-SCI-B",
+          "name": "Physics Lab - 1",
+          "category": "Physics Lab",
+          "capacity": 30,
+          "equipment": [
+            "Optical Benches",
+            "Vernier Sensors",
+            "CROs",
+            "Lab Workstations"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-LAB-CHM",
+          "building_id": "BLD-SCI-B",
+          "name": "Chemistry Lab - 1",
+          "category": "Chemistry Lab",
+          "capacity": 30,
+          "equipment": [
+            "Fume Hoods",
+            "Titration Burettes",
+            "Digital Balances",
+            "Safety Showers"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-LAB-MAT",
+          "building_id": "BLD-SCI-B",
+          "name": "Math Lab - 1",
+          "category": "Mathematics Lab",
+          "capacity": 30,
+          "equipment": [
+            "GeoGebra Workstations",
+            "3D Geometric Models",
+            "Graphing Calculators"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-LAB-CS",
+          "building_id": "BLD-SCI-B",
+          "name": "Computer Lab - 1",
+          "category": "Computer Lab",
+          "capacity": 35,
+          "equipment": [
+            "35 Workstations (i7/16GB)",
+            "Gigabit Fiber",
+            "Smart Display"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "RM-AUD-01",
+          "building_id": "BLD-ACA-A",
+          "name": "Main Auditorium",
+          "category": "Assembly & Performing Arts",
+          "capacity": 600,
+          "equipment": [
+            "Line-Array Audio",
+            "4K Laser Projection",
+            "Stage Lighting"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "FAC-POOL-01",
+          "building_id": "BLD-SPT-C",
+          "name": "Aquatics Center - Swimming Pool",
+          "category": "Swimming Pool",
+          "capacity": 40,
+          "equipment": [
+            "25m 6-Lane Heated Pool",
+            "Lifeguard Station",
+            "Changing Suites"
+          ],
+          "availability": "Available"
+        },
+        {
+          "room_id": "FAC-CRICKET-01",
+          "building_id": "BLD-SPT-C",
+          "name": "Vetriea Turf Cricket Field",
+          "category": "Cricket Field",
+          "capacity": 50,
+          "equipment": [
+            "3 Turf Wickets",
+            "Practice Nets",
+            "Electronic Scoreboard"
+          ],
+          "availability": "Available"
+        }
+      ]
+    }
+  },
+  "module_2_admissions_and_enrolment": {
+    "enquiry_and_application_funnel": {
+      "academic_year_id": "AY-2026-27",
+      "campus_id": "CMP-MAIN-01",
+      "funnel_stages": {
+        "total_enquiries": 640,
+        "applications_submitted": 412,
+        "document_verifications_completed": 348,
+        "entrance_tests_interviews_completed": 295,
+        "offers_issued": 224,
+        "confirmed_enrolments": 186,
+        "waitlisted": 28,
+        "overall_enquiry_to_enrolment_pct": 29.06
+      },
+      "program_wise_admissions": [
+        {
+          "programme": "Cambridge Early Years",
+          "enquiries": 165,
+          "applications": 110,
+          "confirmed_enrolments": 54
+        },
+        {
+          "programme": "Cambridge Primary",
+          "enquiries": 180,
+          "applications": 118,
+          "confirmed_enrolments": 52
+        },
+        {
+          "programme": "CBSE (Middle)",
+          "enquiries": 155,
+          "applications": 98,
+          "confirmed_enrolments": 44
+        },
+        {
+          "programme": "IGCSE (Grades 9-10)",
+          "enquiries": 82,
+          "applications": 52,
+          "confirmed_enrolments": 22
+        },
+        {
+          "programme": "IBDP (Grades 11-12)",
+          "enquiries": 58,
+          "applications": 34,
+          "confirmed_enrolments": 14
+        }
+      ]
+    },
+    "enquiry_sources": [
+      {
+        "source_id": "SRC-WEB",
+        "source_name": "Website",
+        "enquiries": 260,
+        "applications": 174,
+        "confirmed_enrolments": 82,
+        "conversion_pct": 31.54
+      },
+      {
+        "source_id": "SRC-REF",
+        "source_name": "Referrals",
+        "enquiries": 145,
+        "applications": 108,
+        "confirmed_enrolments": 56,
+        "conversion_pct": 38.62
+      },
+      {
+        "source_id": "SRC-SOC",
+        "source_name": "Social Media",
+        "enquiries": 155,
+        "applications": 82,
+        "confirmed_enrolments": 28,
+        "conversion_pct": 18.06
+      },
+      {
+        "source_id": "SRC-EVT",
+        "source_name": "Events",
+        "enquiries": 80,
+        "applications": 48,
+        "confirmed_enrolments": 20,
+        "conversion_pct": 25
+      }
+    ],
+    "applicant_records": [
+      {
+        "applicant_id": "APP-2026-001",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Aarav Deshpande",
+        "target_grade_id": "GRD-11",
+        "stream": "Science",
+        "stage": "Enrolled",
+        "source_id": "SRC-WEB",
+        "parent_name": "Sandeep Deshpande",
+        "parent_phone": "+91-98450-11223",
+        "application_fee_inr": 2500,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-03-14",
+        "linked_student_id": "STU-015"
+      },
+      {
+        "applicant_id": "APP-2026-002",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Meenakshi Iyer",
+        "target_grade_id": "GRD-11",
+        "stream": "Commerce",
+        "stage": "Offered",
+        "source_id": "SRC-REF",
+        "parent_name": "Venkatesh Iyer",
+        "parent_phone": "+91-98801-44321",
+        "application_fee_inr": 2500,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-04-02",
+        "offer_valid_until": "2026-06-20"
+      },
+      {
+        "applicant_id": "APP-2026-003",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Kabir Sengupta",
+        "target_grade_id": "GRD-11",
+        "stream": "Arts",
+        "stage": "Verified",
+        "source_id": "SRC-EVT",
+        "parent_name": "Rituparna Sengupta",
+        "parent_phone": "+91-99002-77654",
+        "application_fee_inr": 2500,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-05-10"
+      },
+      {
+        "applicant_id": "APP-2026-004",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Zara Fernandes",
+        "target_grade_id": "GRD-09",
+        "stream": "Science",
+        "stage": "Waitlisted",
+        "source_id": "SRC-SOC",
+        "parent_name": "Claire Fernandes",
+        "parent_phone": "+91-97410-88991",
+        "application_fee_inr": 2000,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-05-18"
+      },
+      {
+        "applicant_id": "APP-2026-005",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Vivaan Kulkarni",
+        "target_grade_id": "GRD-06",
+        "stream": "General",
+        "stage": "New",
+        "source_id": "SRC-WEB",
+        "parent_name": "Madhuri Kulkarni",
+        "parent_phone": "+91-96112-33445",
+        "application_fee_inr": 1500,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-06-05"
+      },
+      {
+        "applicant_id": "APP-2026-006",
+        "campus_id": "CMP-MAIN-01",
+        "academic_year_id": "AY-2026-27",
+        "applicant_name": "Saanvi Hegde",
+        "target_grade_id": "GRD-01",
+        "stream": "General",
+        "stage": "Offered",
+        "source_id": "SRC-REF",
+        "parent_name": "Prakash Hegde",
+        "parent_phone": "+91-99860-55678",
+        "application_fee_inr": 1500,
+        "assigned_officer_id": "FAC-019",
+        "submitted_at": "2026-05-25",
+        "offer_valid_until": "2026-06-25"
+      }
+    ]
+  },
+  "module_3_student_management_and_attendance": {
+    "parents_guardians": [
+      {
+        "parent_id": "PAR-001",
+        "full_name": "Rajesh Sharma",
+        "relation": "Father",
+        "email": "rajesh.sharma@techcorp.in",
+        "phone": "+91-98451-10001",
+        "linked_student_ids": [
+          "STU-006",
+          "STU-011"
+        ],
+        "multi_child_note": "Parent linked to 2 children across Grade 6A and Grade 9A"
+      },
+      {
+        "parent_id": "PAR-002",
+        "full_name": "Kavitha Nair",
+        "relation": "Mother",
+        "email": "kavitha.nair@mail.in",
+        "phone": "+91-98451-10002",
+        "linked_student_ids": [
+          "STU-001"
+        ]
+      },
+      {
+        "parent_id": "PAR-003",
+        "full_name": "Vikram Reddy",
+        "relation": "Father",
+        "email": "vikram.reddy@mail.in",
+        "phone": "+91-98451-10003",
+        "linked_student_ids": [
+          "STU-002"
+        ]
+      },
+      {
+        "parent_id": "PAR-004",
+        "full_name": "Sunanda Rao",
+        "relation": "Mother",
+        "email": "sunanda.rao@mail.in",
+        "phone": "+91-98451-10004",
+        "linked_student_ids": [
+          "STU-003"
+        ]
+      },
+      {
+        "parent_id": "PAR-005",
+        "full_name": "Ramesh Gowda",
+        "relation": "Father",
+        "email": "ramesh.gowda@mail.in",
+        "phone": "+91-98451-10005",
+        "linked_student_ids": [
+          "STU-004"
+        ]
+      },
+      {
+        "parent_id": "PAR-006",
+        "full_name": "Neha Agarwal",
+        "relation": "Mother",
+        "email": "neha.agarwal@mail.in",
+        "phone": "+91-98451-10006",
+        "linked_student_ids": [
+          "STU-005"
+        ]
+      },
+      {
+        "parent_id": "PAR-007",
+        "full_name": "Mahesh Patil",
+        "relation": "Father",
+        "email": "mahesh.patil@mail.in",
+        "phone": "+91-98451-10007",
+        "linked_student_ids": [
+          "STU-007"
+        ]
+      },
+      {
+        "parent_id": "PAR-008",
+        "full_name": "Rekha Banerjee",
+        "relation": "Mother",
+        "email": "rekha.banerjee@mail.in",
+        "phone": "+91-98451-10008",
+        "linked_student_ids": [
+          "STU-008"
+        ]
+      },
+      {
+        "parent_id": "PAR-009",
+        "full_name": "Siddharth Joshi",
+        "relation": "Father",
+        "email": "siddharth.joshi@mail.in",
+        "phone": "+91-98451-10009",
+        "linked_student_ids": [
+          "STU-009"
+        ]
+      },
+      {
+        "parent_id": "PAR-010",
+        "full_name": "Anita Dsouza",
+        "relation": "Mother",
+        "email": "anita.dsouza@mail.in",
+        "phone": "+91-98451-10010",
+        "linked_student_ids": [
+          "STU-010"
+        ]
+      },
+      {
+        "parent_id": "PAR-011",
+        "full_name": "Prashant Verma",
+        "relation": "Father",
+        "email": "prashant.verma@mail.in",
+        "phone": "+91-98451-10011",
+        "linked_student_ids": [
+          "STU-012"
+        ]
+      },
+      {
+        "parent_id": "PAR-012",
+        "full_name": "Lakshmi Krishnan",
+        "relation": "Mother",
+        "email": "lakshmi.k@mail.in",
+        "phone": "+91-98451-10012",
+        "linked_student_ids": [
+          "STU-013"
+        ]
+      },
+      {
+        "parent_id": "PAR-013",
+        "full_name": "Imran Khan",
+        "relation": "Father",
+        "email": "imran.khan@mail.in",
+        "phone": "+91-98451-10013",
+        "linked_student_ids": [
+          "STU-014"
+        ]
+      },
+      {
+        "parent_id": "PAR-014",
+        "full_name": "Sandeep Deshpande",
+        "relation": "Father",
+        "email": "sandeep.d@mail.in",
+        "phone": "+91-98450-11223",
+        "linked_student_ids": [
+          "STU-015"
+        ]
+      },
+      {
+        "parent_id": "PAR-015",
+        "full_name": "Meenakshi Menon",
+        "relation": "Mother",
+        "email": "meenakshi.m@mail.in",
+        "phone": "+91-98451-10015",
+        "linked_student_ids": [
+          "STU-016"
+        ]
+      },
+      {
+        "parent_id": "PAR-016",
+        "full_name": "Kiran Malhotra",
+        "relation": "Father",
+        "email": "kiran.malhotra@mail.in",
+        "phone": "+91-98451-10016",
+        "linked_student_ids": [
+          "STU-017"
+        ]
+      },
+      {
+        "parent_id": "PAR-017",
+        "full_name": "Shruti Bhatia",
+        "relation": "Mother",
+        "email": "shruti.bhatia@mail.in",
+        "phone": "+91-98451-10017",
+        "linked_student_ids": [
+          "STU-018"
+        ]
+      }
+    ],
+    "student_golden_records": [
+      {
+        "student_id": "STU-001",
+        "admission_number": "VGA-2024-0101",
+        "full_name": "Aditi Nair",
+        "dob": "2018-04-12",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-PRI",
+        "current_grade_id": "GRD-03",
+        "current_section_id": "SEC-3A",
+        "parent_guardian_ids": [
+          "PAR-002"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-002",
+        "admission_number": "VGA-2023-0084",
+        "full_name": "Reyansh Reddy",
+        "dob": "2016-07-19",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-PRI",
+        "current_grade_id": "GRD-05",
+        "current_section_id": "SEC-5A",
+        "parent_guardian_ids": [
+          "PAR-003"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-003",
+        "admission_number": "VGA-2023-0089",
+        "full_name": "Anika Rao",
+        "dob": "2016-09-03",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-PRI",
+        "current_grade_id": "GRD-05",
+        "current_section_id": "SEC-5A",
+        "parent_guardian_ids": [
+          "PAR-004"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-004",
+        "admission_number": "VGA-2025-0142",
+        "full_name": "Dhruv Gowda",
+        "dob": "2015-02-22",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-06",
+        "current_section_id": "SEC-6A",
+        "parent_guardian_ids": [
+          "PAR-005"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-005",
+        "admission_number": "VGA-2025-0149",
+        "full_name": "Tanvi Agarwal",
+        "dob": "2015-05-14",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-06",
+        "current_section_id": "SEC-6B",
+        "parent_guardian_ids": [
+          "PAR-006"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-006",
+        "admission_number": "VGA-2024-0211",
+        "full_name": "Riya Sharma",
+        "dob": "2015-08-30",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-06",
+        "current_section_id": "SEC-6A",
+        "parent_guardian_ids": [
+          "PAR-001"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-007",
+        "admission_number": "VGA-2022-0044",
+        "full_name": "Ishaan Patil",
+        "dob": "2013-01-11",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-08",
+        "current_section_id": "SEC-8A",
+        "parent_guardian_ids": [
+          "PAR-007"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-008",
+        "admission_number": "VGA-2022-0051",
+        "full_name": "Soham Banerjee",
+        "dob": "2013-03-27",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-08",
+        "current_section_id": "SEC-8A",
+        "parent_guardian_ids": [
+          "PAR-008"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-009",
+        "admission_number": "VGA-2022-0058",
+        "full_name": "Mira Joshi",
+        "dob": "2013-11-08",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-MID",
+        "current_grade_id": "GRD-08",
+        "current_section_id": "SEC-8B",
+        "parent_guardian_ids": [
+          "PAR-009"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-010",
+        "admission_number": "VGA-2021-0019",
+        "full_name": "Ethan Dsouza",
+        "dob": "2012-06-15",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-09",
+        "current_section_id": "SEC-9A",
+        "parent_guardian_ids": [
+          "PAR-010"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-011",
+        "admission_number": "VGA-2021-0024",
+        "full_name": "Arjun Sharma",
+        "dob": "2012-09-21",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-09",
+        "current_section_id": "SEC-9A",
+        "parent_guardian_ids": [
+          "PAR-001"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-012",
+        "admission_number": "VGA-2021-0031",
+        "full_name": "Kunal Verma",
+        "dob": "2012-04-04",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-09",
+        "current_section_id": "SEC-9B",
+        "parent_guardian_ids": [
+          "PAR-011"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-013",
+        "admission_number": "VGA-2021-0038",
+        "full_name": "Nandita Krishnan",
+        "dob": "2012-12-19",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-09",
+        "current_section_id": "SEC-9C",
+        "parent_guardian_ids": [
+          "PAR-012"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-014",
+        "admission_number": "VGA-2021-0045",
+        "full_name": "Zayd Khan",
+        "dob": "2012-02-28",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-09",
+        "current_section_id": "SEC-9A",
+        "parent_guardian_ids": [
+          "PAR-013"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-015",
+        "admission_number": "VGA-2026-0301",
+        "full_name": "Aarav Deshpande",
+        "dob": "2010-05-10",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-11",
+        "current_section_id": "SEC-11A",
+        "parent_guardian_ids": [
+          "PAR-014"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-016",
+        "admission_number": "VGA-2020-0012",
+        "full_name": "Diya Menon",
+        "dob": "2010-08-17",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-11",
+        "current_section_id": "SEC-11A",
+        "parent_guardian_ids": [
+          "PAR-015"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-017",
+        "admission_number": "VGA-2020-0018",
+        "full_name": "Rohan Malhotra",
+        "dob": "2010-10-03",
+        "gender": "Male",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-11",
+        "current_section_id": "SEC-11B",
+        "parent_guardian_ids": [
+          "PAR-016"
+        ],
+        "status": "Active"
+      },
+      {
+        "student_id": "STU-018",
+        "admission_number": "VGA-2020-0023",
+        "full_name": "Tara Bhatia",
+        "dob": "2010-03-25",
+        "gender": "Female",
+        "campus_id": "CMP-MAIN-01",
+        "division_id": "DIV-SEN",
+        "current_grade_id": "GRD-11",
+        "current_section_id": "SEC-11A",
+        "parent_guardian_ids": [
+          "PAR-017"
+        ],
+        "status": "Active"
+      }
+    ],
+    "class_membership_history": [
+      {
+        "membership_id": "MEM-001",
+        "student_id": "STU-001",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-03",
+        "section_id": "SEC-3A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-002",
+        "student_id": "STU-002",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-05",
+        "section_id": "SEC-5A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-003",
+        "student_id": "STU-003",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-05",
+        "section_id": "SEC-5A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-004",
+        "student_id": "STU-004",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-06",
+        "section_id": "SEC-6A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-005",
+        "student_id": "STU-005",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-06",
+        "section_id": "SEC-6B",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-006",
+        "student_id": "STU-006",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-06",
+        "section_id": "SEC-6A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-007",
+        "student_id": "STU-007",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-08",
+        "section_id": "SEC-8A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-008",
+        "student_id": "STU-009",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-08",
+        "section_id": "SEC-8B",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-009",
+        "student_id": "STU-010",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-09",
+        "section_id": "SEC-9A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-010",
+        "student_id": "STU-011",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-09",
+        "section_id": "SEC-9A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-011",
+        "student_id": "STU-012",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-09",
+        "section_id": "SEC-9B",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-012",
+        "student_id": "STU-013",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-09",
+        "section_id": "SEC-9C",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-013",
+        "student_id": "STU-014",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-09",
+        "section_id": "SEC-9A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-014",
+        "student_id": "STU-015",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-11",
+        "section_id": "SEC-11A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-015",
+        "student_id": "STU-016",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-11",
+        "section_id": "SEC-11A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-016",
+        "student_id": "STU-017",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-11",
+        "section_id": "SEC-11B",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-017",
+        "student_id": "STU-018",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-11",
+        "section_id": "SEC-11A",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Initial Placement"
+      },
+      {
+        "membership_id": "MEM-018",
+        "student_id": "STU-008",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-08",
+        "section_id": "SEC-8B",
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-07-14",
+        "is_current": false,
+        "event_type": "Initial Placement (Historical)"
+      },
+      {
+        "membership_id": "MEM-019",
+        "student_id": "STU-008",
+        "academic_year_id": "AY-2026-27",
+        "grade_id": "GRD-08",
+        "section_id": "SEC-8A",
+        "effective_from": "2026-07-15",
+        "effective_to": null,
+        "is_current": true,
+        "event_type": "Section Transfer",
+        "transfer_reason": "Robotics elective & Math Lab schedule alignment",
+        "approved_by_faculty_id": "FAC-009"
+      }
+    ],
+    "attendance_records": {
+      "daily_institutional_summary": {
+        "date": "2026-12-04",
+        "total_enrolled_students": 697,
+        "present_count": 662,
+        "absent_count": 29,
+        "late_count": 6,
+        "attendance_percentage": 94.98
+      },
+      "monthly_student_attendance": [
+        {
+          "student_id": "STU-005",
+          "section_id": "SEC-6B",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 15,
+          "absent_days": 2,
+          "attendance_pct": 88.24
+        },
+        {
+          "student_id": "STU-006",
+          "section_id": "SEC-6A",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 16,
+          "absent_days": 1,
+          "attendance_pct": 94.12
+        },
+        {
+          "student_id": "STU-007",
+          "section_id": "SEC-8A",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 17,
+          "absent_days": 0,
+          "attendance_pct": 100
+        },
+        {
+          "student_id": "STU-010",
+          "section_id": "SEC-9A",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 16,
+          "absent_days": 1,
+          "attendance_pct": 94.12
+        },
+        {
+          "student_id": "STU-011",
+          "section_id": "SEC-9A",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 16,
+          "absent_days": 1,
+          "attendance_pct": 94.12
+        },
+        {
+          "student_id": "STU-012",
+          "section_id": "SEC-9B",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 14,
+          "absent_days": 3,
+          "attendance_pct": 82.35
+        },
+        {
+          "student_id": "STU-015",
+          "section_id": "SEC-11A",
+          "month": "2026-11",
+          "working_days": 17,
+          "present_days": 16,
+          "absent_days": 1,
+          "attendance_pct": 94.12
+        }
+      ],
+      "chronic_absence_alerts": [
+        {
+          "alert_id": "CAA-001",
+          "student_id": "STU-012",
+          "grade_id": "GRD-09",
+          "section_id": "SEC-9B",
+          "rolling_30_day_absence_pct": 17.65,
+          "attendance_pct": 82.35,
+          "threshold_pct": 10,
+          "severity": "High",
+          "assigned_coordinator_id": "FAC-008",
+          "recommended_action": "Schedule Parent-Coordinator check-in for Kunal Verma"
+        },
+        {
+          "alert_id": "CAA-002",
+          "student_id": "STU-005",
+          "grade_id": "GRD-06",
+          "section_id": "SEC-6B",
+          "rolling_30_day_absence_pct": 11.76,
+          "attendance_pct": 88.24,
+          "threshold_pct": 10,
+          "severity": "Medium",
+          "assigned_coordinator_id": "FAC-009",
+          "recommended_action": "Verify medical leave certificate with parent PAR-006"
+        }
+      ],
+      "lesson_level_attendance": [
+        {
+          "lesson_attendance_id": "LAT-001",
+          "timetable_entry_id": "TTE-8A-MON-P1",
+          "scheduled_lesson_id": "SLN-001",
+          "date": "2026-12-04",
+          "section_id": "SEC-8A",
+          "subject_id": "MSMAT",
+          "teacher_id": "FAC-003",
+          "student_id": "STU-007",
+          "status": "Present"
+        },
+        {
+          "lesson_attendance_id": "LAT-002",
+          "timetable_entry_id": "TTE-8A-MON-P1",
+          "scheduled_lesson_id": "SLN-001",
+          "date": "2026-12-04",
+          "section_id": "SEC-8A",
+          "subject_id": "MSMAT",
+          "teacher_id": "FAC-003",
+          "student_id": "STU-008",
+          "status": "Present"
+        },
+        {
+          "lesson_attendance_id": "LAT-003",
+          "timetable_entry_id": "TTE-9A-MON-P1",
+          "scheduled_lesson_id": "SLN-002",
+          "date": "2026-12-04",
+          "section_id": "SEC-9A",
+          "subject_id": "IGPHY",
+          "teacher_id": "FAC-010",
+          "student_id": "STU-010",
+          "status": "Present"
+        },
+        {
+          "lesson_attendance_id": "LAT-004",
+          "timetable_entry_id": "TTE-9A-MON-P1",
+          "scheduled_lesson_id": "SLN-002",
+          "date": "2026-12-04",
+          "section_id": "SEC-9A",
+          "subject_id": "IGPHY",
+          "teacher_id": "FAC-010",
+          "student_id": "STU-011",
+          "status": "Late"
+        }
+      ]
+    }
+  },
+  "module_4_hr_and_workforce_management": {
+    "staff_master_records": [
+      {
+        "faculty_id": "FAC-001",
+        "employee_code": "VGA-STF-001",
+        "full_name": "Dr. Arvind Deshmukh",
+        "category": "Teaching",
+        "role": "Principal",
+        "designation": "Principal & Head of Institution",
+        "department_id": null,
+        "qualifications": [
+          "Ph.D. Education Leadership",
+          "M.Sc. Physics"
+        ],
+        "subject_eligibility_ids": [
+          "IGPHY"
+        ],
+        "max_weekly_lessons": 4,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-002",
+        "employee_code": "VGA-STF-002",
+        "full_name": "Meera Nair",
+        "category": "Teaching",
+        "role": "Vice Principal",
+        "designation": "Vice Principal & Senior Division Head",
+        "department_id": "DEPT-SCI",
+        "qualifications": [
+          "M.Sc. Chemistry",
+          "B.Ed.",
+          "IBDP Leadership"
+        ],
+        "subject_eligibility_ids": [
+          "IBCHM-HL",
+          "IGCHM"
+        ],
+        "max_weekly_lessons": 12,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-003",
+        "employee_code": "VGA-STF-003",
+        "full_name": "Rajeshwar Iyer",
+        "category": "Teaching",
+        "role": "HOD",
+        "designation": "Head of Department - Mathematics",
+        "department_id": "DEPT-MAT",
+        "qualifications": [
+          "M.Sc. Mathematics",
+          "B.Ed.",
+          "IB Math Cat 3"
+        ],
+        "subject_eligibility_ids": [
+          "IBMAT-HL",
+          "IGMAT",
+          "MSMAT"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-004",
+        "employee_code": "VGA-STF-004",
+        "full_name": "Dr. Sunita Kulkarni",
+        "category": "Teaching",
+        "role": "HOD",
+        "designation": "Head of Department - Sciences",
+        "department_id": "DEPT-SCI",
+        "qualifications": [
+          "Ph.D. Applied Sciences",
+          "M.Sc. Chemistry"
+        ],
+        "subject_eligibility_ids": [
+          "IBCHM-HL",
+          "IGCHM",
+          "MSSCI"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-005",
+        "employee_code": "VGA-STF-005",
+        "full_name": "Kavita Menon",
+        "category": "Teaching",
+        "role": "HOD",
+        "designation": "Head of Department - English & Middle Division Head",
+        "department_id": "DEPT-ENG",
+        "qualifications": [
+          "M.A. English Literature",
+          "PGCE"
+        ],
+        "subject_eligibility_ids": [
+          "IBENG-SL",
+          "IGENG",
+          "MSENG",
+          "IBTOK"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-006",
+        "employee_code": "VGA-STF-006",
+        "full_name": "Vikramaditya Rao",
+        "category": "Teaching",
+        "role": "HOD",
+        "designation": "Head of Department - Computer Science",
+        "department_id": "DEPT-CS",
+        "qualifications": [
+          "M.Tech. Computer Science",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "IBCS-HL",
+          "IGCS",
+          "MSCS",
+          "SSCS"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-007",
+        "employee_code": "VGA-STF-007",
+        "full_name": "Ananya Chatterjee",
+        "category": "Teaching",
+        "role": "HOD",
+        "designation": "Head of Department - Humanities",
+        "department_id": "DEPT-HUM",
+        "qualifications": [
+          "M.A. Economics",
+          "M.Phil.",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "IBECO-HL",
+          "IGECO",
+          "MSHUM"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-008",
+        "employee_code": "VGA-STF-008",
+        "full_name": "Rohan Verma",
+        "category": "Teaching",
+        "role": "Grade Coordinator",
+        "designation": "Grade 9-10 Coordinator & Math Subject Lead",
+        "department_id": "DEPT-MAT",
+        "qualifications": [
+          "M.Sc. Mathematics",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "IGMAT",
+          "MSMAT"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-009",
+        "employee_code": "VGA-STF-009",
+        "full_name": "Neha Kapoor",
+        "category": "Teaching",
+        "role": "Teacher",
+        "designation": "Senior Mathematics Teacher & Middle Coordinator",
+        "department_id": "DEPT-MAT",
+        "qualifications": [
+          "M.Sc. Applied Mathematics",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "IBMAT-HL",
+          "IGMAT",
+          "MSMAT"
+        ],
+        "max_weekly_lessons": 26,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-010",
+        "employee_code": "VGA-STF-010",
+        "full_name": "Sanjay Krishnan",
+        "category": "Teaching",
+        "role": "Subject Lead",
+        "designation": "Physics Subject Lead & Grade 11 Coordinator",
+        "department_id": "DEPT-SCI",
+        "qualifications": [
+          "M.Sc. Physics",
+          "IBDP Physics Workshop Leader"
+        ],
+        "subject_eligibility_ids": [
+          "IBPHY-HL",
+          "IGPHY",
+          "PYPHY",
+          "MSSCI"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-011",
+        "employee_code": "VGA-STF-011",
+        "full_name": "Deepa Joshi",
+        "category": "Teaching",
+        "role": "Teacher",
+        "designation": "Science & Chemistry Teacher",
+        "department_id": "DEPT-SCI",
+        "qualifications": [
+          "M.Sc. Chemistry",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "IGCHM",
+          "MSSCI",
+          "IBCHM-HL"
+        ],
+        "max_weekly_lessons": 28,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-012",
+        "employee_code": "VGA-STF-012",
+        "full_name": "Priya Sundaram",
+        "category": "Teaching",
+        "role": "Subject Lead",
+        "designation": "Primary Division Head & English Lead",
+        "department_id": "DEPT-ENG",
+        "qualifications": [
+          "M.A. English",
+          "Cambridge Primary Lead"
+        ],
+        "subject_eligibility_ids": [
+          "PYENG",
+          "MSENG",
+          "IGENG"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-013",
+        "employee_code": "VGA-STF-013",
+        "full_name": "Karthik Subramanian",
+        "category": "Teaching",
+        "role": "Teacher",
+        "designation": "Computer Science Teacher",
+        "department_id": "DEPT-CS",
+        "qualifications": [
+          "B.E. Computer Science",
+          "M.Sc. Data Science"
+        ],
+        "subject_eligibility_ids": [
+          "SSCS",
+          "MSCS",
+          "IGCS",
+          "IBCS-HL"
+        ],
+        "max_weekly_lessons": 28,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-014",
+        "employee_code": "VGA-STF-014",
+        "full_name": "Farhan Siddiqui",
+        "category": "Teaching",
+        "role": "Teacher",
+        "designation": "Humanities & Languages Educator",
+        "department_id": "DEPT-HUM",
+        "qualifications": [
+          "M.A. History & Hindi",
+          "B.Ed."
+        ],
+        "subject_eligibility_ids": [
+          "MSHUM",
+          "MSHIN",
+          "MSSAN",
+          "IGECO",
+          "MSPE"
+        ],
+        "max_weekly_lessons": 28,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-015",
+        "employee_code": "VGA-STF-015",
+        "full_name": "Shalini Gupta",
+        "category": "Teaching",
+        "role": "Grade Coordinator",
+        "designation": "Early Years Head & Language/Arts Lead",
+        "department_id": "DEPT-ENG",
+        "qualifications": [
+          "M.A. Child Development",
+          "Montessori Diploma"
+        ],
+        "subject_eligibility_ids": [
+          "PYENG",
+          "PYPHY",
+          "MSFRE",
+          "MSART"
+        ],
+        "max_weekly_lessons": 24,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-016",
+        "employee_code": "VGA-STF-016",
+        "full_name": "Suresh Babu",
+        "category": "Non-Teaching",
+        "role": "School Admin",
+        "designation": "Chief School Administrator",
+        "department_id": null,
+        "qualifications": [
+          "MBA Operations",
+          "EdTech Systems Cert"
+        ],
+        "subject_eligibility_ids": [],
+        "max_weekly_lessons": 0,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-017",
+        "employee_code": "VGA-STF-017",
+        "full_name": "Nandini Rao",
+        "category": "Non-Teaching",
+        "role": "HR Manager",
+        "designation": "Human Resources Manager",
+        "department_id": null,
+        "qualifications": [
+          "MBA HR",
+          "SHRM-SCP"
+        ],
+        "subject_eligibility_ids": [],
+        "max_weekly_lessons": 0,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-018",
+        "employee_code": "VGA-STF-018",
+        "full_name": "Harishankar Menon",
+        "category": "Non-Teaching",
+        "role": "Accounts Officer",
+        "designation": "Senior Accounts & Finance Officer",
+        "department_id": null,
+        "qualifications": [
+          "CA Inter",
+          "M.Com"
+        ],
+        "subject_eligibility_ids": [],
+        "max_weekly_lessons": 0,
+        "status": "Active"
+      },
+      {
+        "faculty_id": "FAC-019",
+        "employee_code": "VGA-STF-019",
+        "full_name": "Pooja Malhotra",
+        "category": "Non-Teaching",
+        "role": "Admissions Officer",
+        "designation": "Admissions & Enrolment Lead",
+        "department_id": null,
+        "qualifications": [
+          "MBA Marketing",
+          "PGDM"
+        ],
+        "subject_eligibility_ids": [],
+        "max_weekly_lessons": 0,
+        "status": "Active"
+      }
+    ],
+    "leave_and_attendance": {
+      "daily_staff_attendance_overview": {
+        "date": "2026-12-07",
+        "total_employees": 19,
+        "teaching_staff_count": 15,
+        "non_teaching_staff_count": 4,
+        "present_count": 18,
+        "on_leave_count": 1,
+        "late_checkins": 0,
+        "attendance_pct": 94.74
+      },
+      "leave_requests": [
+        {
+          "leave_id": "LVR-001",
+          "faculty_id": "FAC-009",
+          "leave_type": "Sick Leave",
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-07",
+          "days": 1,
+          "reason": "Viral fever recovery",
+          "status": "Approved",
+          "approved_by_id": "FAC-003"
+        },
+        {
+          "leave_id": "LVR-002",
+          "faculty_id": "FAC-011",
+          "leave_type": "Casual Leave",
+          "start_date": "2026-12-11",
+          "end_date": "2026-12-11",
+          "days": 1,
+          "reason": "Family ceremony",
+          "status": "Pending",
+          "approved_by_id": null
+        },
+        {
+          "leave_id": "LVR-003",
+          "faculty_id": "FAC-013",
+          "leave_type": "Privilege Leave",
+          "start_date": "2026-12-18",
+          "end_date": "2026-12-21",
+          "days": 2,
+          "reason": "Outstation travel",
+          "status": "Pending",
+          "approved_by_id": null
+        },
+        {
+          "leave_id": "LVR-004",
+          "faculty_id": "FAC-018",
+          "leave_type": "Casual Leave",
+          "start_date": "2026-11-20",
+          "end_date": "2026-11-20",
+          "days": 1,
+          "reason": "Personal errand",
+          "status": "Approved",
+          "approved_by_id": "FAC-016"
+        }
+      ]
+    },
+    "recruitment_and_appraisals": {
+      "open_positions": [
+        {
+          "position_id": "REC-001",
+          "title": "IBDP Chemistry Educator",
+          "department_id": "DEPT-SCI",
+          "vacancies": 1,
+          "applicants_in_pipeline": 14,
+          "stage": "Final Panel",
+          "hiring_manager_id": "FAC-004"
+        },
+        {
+          "position_id": "REC-002",
+          "title": "Primary Art & Design Facilitator",
+          "department_id": "DEPT-ENG",
+          "vacancies": 1,
+          "applicants_in_pipeline": 9,
+          "stage": "Demo Lesson",
+          "hiring_manager_id": "FAC-012"
+        },
+        {
+          "position_id": "REC-003",
+          "title": "Student Wellness Counsellor",
+          "department_id": null,
+          "vacancies": 1,
+          "applicants_in_pipeline": 11,
+          "stage": "Screening",
+          "hiring_manager_id": "FAC-017"
+        }
+      ],
+      "interview_panel_tasks": [
+        {
+          "task_id": "INT-001",
+          "position_id": "REC-001",
+          "candidate_name": "Dr. Bhavana Shetty",
+          "scheduled_date": "2026-12-09",
+          "panel_faculty_ids": [
+            "FAC-002",
+            "FAC-004",
+            "FAC-017"
+          ],
+          "status": "Scheduled"
+        },
+        {
+          "task_id": "INT-002",
+          "position_id": "REC-002",
+          "candidate_name": "Aarti Kulkarni",
+          "scheduled_date": "2026-12-10",
+          "panel_faculty_ids": [
+            "FAC-012",
+            "FAC-015",
+            "FAC-017"
+          ],
+          "status": "Scheduled"
+        }
+      ],
+      "kra_kpi_appraisals": [
+        {
+          "appraisal_id": "APR-001",
+          "faculty_id": "FAC-003",
+          "cycle": "AY 2026-27 Mid-Year",
+          "kra_score": 4.8,
+          "status": "Completed",
+          "reviewer_id": "FAC-001"
+        },
+        {
+          "appraisal_id": "APR-002",
+          "faculty_id": "FAC-008",
+          "cycle": "AY 2026-27 Mid-Year",
+          "kra_score": 4.5,
+          "status": "Completed",
+          "reviewer_id": "FAC-002"
+        },
+        {
+          "appraisal_id": "APR-003",
+          "faculty_id": "FAC-010",
+          "cycle": "AY 2026-27 Mid-Year",
+          "kra_score": 4.6,
+          "status": "In Review",
+          "reviewer_id": "FAC-004"
+        },
+        {
+          "appraisal_id": "APR-004",
+          "faculty_id": "FAC-013",
+          "cycle": "AY 2026-27 Mid-Year",
+          "kra_score": null,
+          "status": "Pending Self-Assessment",
+          "reviewer_id": "FAC-006"
+        }
+      ]
+    }
+  },
+  "module_5_curriculum_and_academic_management": {
+    "departments_and_hods": [
+      {
+        "department_id": "DEPT-MAT",
+        "name": "Mathematics",
+        "hod_faculty_id": "FAC-003"
+      },
+      {
+        "department_id": "DEPT-SCI",
+        "name": "Sciences",
+        "hod_faculty_id": "FAC-004"
+      },
+      {
+        "department_id": "DEPT-ENG",
+        "name": "English",
+        "hod_faculty_id": "FAC-005"
+      },
+      {
+        "department_id": "DEPT-CS",
+        "name": "Computer Science",
+        "hod_faculty_id": "FAC-006"
+      },
+      {
+        "department_id": "DEPT-HUM",
+        "name": "Humanities",
+        "hod_faculty_id": "FAC-007"
+      }
+    ],
+    "subjects_and_paper_components": [
+      {
+        "subject_id": "PYENG",
+        "code": "PYENG",
+        "name": "Primary English",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-PRI",
+        "subject_lead_id": "FAC-012",
+        "paper_components": []
+      },
+      {
+        "subject_id": "PYPHY",
+        "code": "PYPHY",
+        "name": "Primary Foundation Physics & Inquiry",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-PRI",
+        "subject_lead_id": "FAC-010",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSENG",
+        "code": "MSENG",
+        "name": "Middle School English",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-005",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSMAT",
+        "code": "MSMAT",
+        "name": "Middle School Mathematics",
+        "department_id": "DEPT-MAT",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-003",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSSCI",
+        "code": "MSSCI",
+        "name": "Middle School Integrated Science",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-004",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSHUM",
+        "code": "MSHUM",
+        "name": "Middle School Social Science & Humanities",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-007",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSCS",
+        "code": "MSCS",
+        "name": "Middle School Computer Science",
+        "department_id": "DEPT-CS",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-006",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSHIN",
+        "code": "MSHIN",
+        "name": "Hindi (Second Language)",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-014",
+        "option_group": "Second Language",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSFRE",
+        "code": "MSFRE",
+        "name": "French (Second Language)",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-015",
+        "option_group": "Second Language",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSSAN",
+        "code": "MSSAN",
+        "name": "Sanskrit (Third Language)",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-014",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSART",
+        "code": "MSART",
+        "name": "Visual & Performing Arts",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-015",
+        "paper_components": []
+      },
+      {
+        "subject_id": "MSPE",
+        "code": "MSPE",
+        "name": "Physical Education & Aquatics",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-MID",
+        "subject_lead_id": "FAC-014",
+        "paper_components": []
+      },
+      {
+        "subject_id": "IGENG",
+        "code": "IGENG",
+        "name": "IGCSE First Language English (0500)",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-005",
+        "paper_components": [
+          {
+            "component_code": "0500/12",
+            "name": "Paper 1: Reading",
+            "weight_pct": 50
+          },
+          {
+            "component_code": "0500/22",
+            "name": "Paper 2: Directed Writing & Composition",
+            "weight_pct": 50
+          }
+        ]
+      },
+      {
+        "subject_id": "IGMAT",
+        "code": "IGMAT",
+        "name": "IGCSE Mathematics (0580)",
+        "department_id": "DEPT-MAT",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-008",
+        "paper_components": [
+          {
+            "component_code": "0580/22",
+            "name": "Paper 2 (Extended Short Answer)",
+            "weight_pct": 35
+          },
+          {
+            "component_code": "0580/42",
+            "name": "Paper 4 (Extended Structured)",
+            "weight_pct": 65
+          }
+        ]
+      },
+      {
+        "subject_id": "IGPHY",
+        "code": "IGPHY",
+        "name": "IGCSE Physics (0625)",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-010",
+        "paper_components": [
+          {
+            "component_code": "0625/22",
+            "name": "Paper 2: Multiple Choice (Extended)",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "0625/42",
+            "name": "Paper 4: Theory (Extended)",
+            "weight_pct": 50
+          },
+          {
+            "component_code": "0625/62",
+            "name": "Paper 6: Alternative to Practical",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IGCHM",
+        "code": "IGCHM",
+        "name": "IGCSE Chemistry (0620)",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-004",
+        "paper_components": [
+          {
+            "component_code": "0620/22",
+            "name": "Paper 2: MCQ (Extended)",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "0620/42",
+            "name": "Paper 4: Theory (Extended)",
+            "weight_pct": 50
+          },
+          {
+            "component_code": "0620/62",
+            "name": "Paper 6: Alternative to Practical",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IGCS",
+        "code": "IGCS",
+        "name": "IGCSE Computer Science (0478)",
+        "department_id": "DEPT-CS",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-006",
+        "paper_components": [
+          {
+            "component_code": "0478/12",
+            "name": "Paper 1: Computer Systems",
+            "weight_pct": 50
+          },
+          {
+            "component_code": "0478/22",
+            "name": "Paper 2: Algorithms & Programming",
+            "weight_pct": 50
+          }
+        ]
+      },
+      {
+        "subject_id": "IGECO",
+        "code": "IGECO",
+        "name": "IGCSE Economics (0455)",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-007",
+        "paper_components": [
+          {
+            "component_code": "0455/12",
+            "name": "Paper 1: Multiple Choice",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "0455/22",
+            "name": "Paper 2: Structured Questions",
+            "weight_pct": 70
+          }
+        ]
+      },
+      {
+        "subject_id": "SSCS",
+        "code": "SSCS",
+        "name": "Senior Computer Science Bridge & Applied AI",
+        "department_id": "DEPT-CS",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-006",
+        "paper_components": []
+      },
+      {
+        "subject_id": "IBENG-SL",
+        "code": "IBENG-SL",
+        "name": "IBDP English A: Lang & Lit SL",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-005",
+        "paper_components": [
+          {
+            "component_code": "ENG-SL-P1",
+            "name": "Paper 1: Guided Textual Analysis",
+            "weight_pct": 35
+          },
+          {
+            "component_code": "ENG-SL-P2",
+            "name": "Paper 2: Comparative Essay",
+            "weight_pct": 35
+          },
+          {
+            "component_code": "ENG-SL-IO",
+            "name": "Individual Oral (IA)",
+            "weight_pct": 30
+          }
+        ]
+      },
+      {
+        "subject_id": "IBMAT-HL",
+        "code": "IBMAT-HL",
+        "name": "IBDP Mathematics: Analysis & Approaches HL",
+        "department_id": "DEPT-MAT",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-003",
+        "paper_components": [
+          {
+            "component_code": "MAA-HL-P1",
+            "name": "Paper 1 (No Technology)",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "MAA-HL-P2",
+            "name": "Paper 2 (Technology Required)",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "MAA-HL-P3",
+            "name": "Paper 3 (Problem Solving)",
+            "weight_pct": 20
+          },
+          {
+            "component_code": "MAA-HL-IA",
+            "name": "Math Exploration (IA)",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IBPHY-HL",
+        "code": "IBPHY-HL",
+        "name": "IBDP Physics HL",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-010",
+        "paper_components": [
+          {
+            "component_code": "PHY-HL-P1",
+            "name": "Paper 1",
+            "weight_pct": 36
+          },
+          {
+            "component_code": "PHY-HL-P2",
+            "name": "Paper 2",
+            "weight_pct": 44
+          },
+          {
+            "component_code": "PHY-HL-IA",
+            "name": "Scientific Investigation (IA)",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IBCHM-HL",
+        "code": "IBCHM-HL",
+        "name": "IBDP Chemistry HL",
+        "department_id": "DEPT-SCI",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-004",
+        "paper_components": [
+          {
+            "component_code": "CHM-HL-P1",
+            "name": "Paper 1",
+            "weight_pct": 36
+          },
+          {
+            "component_code": "CHM-HL-P2",
+            "name": "Paper 2",
+            "weight_pct": 44
+          },
+          {
+            "component_code": "CHM-HL-IA",
+            "name": "Scientific Investigation (IA)",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IBCS-HL",
+        "code": "IBCS-HL",
+        "name": "IBDP Computer Science HL",
+        "department_id": "DEPT-CS",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-006",
+        "paper_components": [
+          {
+            "component_code": "CS-HL-P1",
+            "name": "Paper 1: System Fundamentals",
+            "weight_pct": 40
+          },
+          {
+            "component_code": "CS-HL-P2",
+            "name": "Paper 2: OOP / Case Study",
+            "weight_pct": 40
+          },
+          {
+            "component_code": "CS-HL-IA",
+            "name": "Solution (IA)",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IBECO-HL",
+        "code": "IBECO-HL",
+        "name": "IBDP Economics HL",
+        "department_id": "DEPT-HUM",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-007",
+        "paper_components": [
+          {
+            "component_code": "ECO-HL-P1",
+            "name": "Paper 1: Extended Response",
+            "weight_pct": 20
+          },
+          {
+            "component_code": "ECO-HL-P2",
+            "name": "Paper 2: Data Response",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "ECO-HL-P3",
+            "name": "Paper 3: Policy Paper",
+            "weight_pct": 30
+          },
+          {
+            "component_code": "ECO-HL-IA",
+            "name": "Portfolio (IA)",
+            "weight_pct": 20
+          }
+        ]
+      },
+      {
+        "subject_id": "IBTOK",
+        "code": "IBTOK",
+        "name": "IBDP Theory of Knowledge (TOK)",
+        "department_id": "DEPT-ENG",
+        "division_id": "DIV-SEN",
+        "subject_lead_id": "FAC-005",
+        "paper_components": [
+          {
+            "component_code": "TOK-ESSAY",
+            "name": "TOK Prescribed Title Essay",
+            "weight_pct": 67
+          },
+          {
+            "component_code": "TOK-EXH",
+            "name": "TOK Exhibition",
+            "weight_pct": 33
+          }
+        ]
+      }
+    ],
+    "grade_wise_curriculum_structure": {
+      "grade_6_complete_45_lessons": {
+        "grade_id": "GRD-06",
+        "programme": "CBSE",
+        "total_weekly_lessons": 45,
+        "subjects": [
+          {
+            "subject_id": "MSENG",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 7,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSMAT",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 8,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSSCI",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 7,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSHUM",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 6,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSCS",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 4,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSHIN",
+            "type": "Optional",
+            "option_group": "Second Language",
+            "lessons_per_week": 5,
+            "counted_in_grade_total": true,
+            "option_group_note": "Second Language option group counted once (5/wk)"
+          },
+          {
+            "subject_id": "MSFRE",
+            "type": "Optional",
+            "option_group": "Second Language",
+            "lessons_per_week": 5,
+            "counted_in_grade_total": false,
+            "option_group_note": "Parallel block with MSHIN"
+          },
+          {
+            "subject_id": "MSSAN",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 3,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSART",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 3,
+            "counted_in_grade_total": true
+          },
+          {
+            "subject_id": "MSPE",
+            "type": "Compulsory",
+            "option_group": null,
+            "lessons_per_week": 2,
+            "counted_in_grade_total": true
+          }
+        ]
+      },
+      "other_sample_grades_core": [
+        {
+          "grade_id": "GRD-08",
+          "programme": "CBSE",
+          "core_subjects": [
+            {
+              "subject_id": "MSENG",
+              "lessons_per_week": 7
+            },
+            {
+              "subject_id": "MSMAT",
+              "lessons_per_week": 8
+            },
+            {
+              "subject_id": "MSSCI",
+              "lessons_per_week": 7
+            },
+            {
+              "subject_id": "MSHUM",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "MSCS",
+              "lessons_per_week": 4
+            }
+          ]
+        },
+        {
+          "grade_id": "GRD-09",
+          "programme": "IGCSE",
+          "core_subjects": [
+            {
+              "subject_id": "IGENG",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IGMAT",
+              "lessons_per_week": 7
+            },
+            {
+              "subject_id": "IGPHY",
+              "lessons_per_week": 5
+            },
+            {
+              "subject_id": "IGCHM",
+              "lessons_per_week": 5
+            },
+            {
+              "subject_id": "IGCS",
+              "lessons_per_week": 5
+            },
+            {
+              "subject_id": "IGECO",
+              "lessons_per_week": 5
+            }
+          ]
+        },
+        {
+          "grade_id": "GRD-11",
+          "programme": "IBDP",
+          "core_subjects": [
+            {
+              "subject_id": "IBENG-SL",
+              "lessons_per_week": 4
+            },
+            {
+              "subject_id": "IBMAT-HL",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IBPHY-HL",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IBCHM-HL",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IBCS-HL",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IBECO-HL",
+              "lessons_per_week": 6
+            },
+            {
+              "subject_id": "IBTOK",
+              "lessons_per_week": 3
+            }
+          ]
+        }
+      ]
+    },
+    "versioned_curriculum_hierarchy": {
+      "curriculum_frameworks": [
+        {
+          "framework_id": "FW-CEY",
+          "name": "Cambridge Early Years"
+        },
+        {
+          "framework_id": "FW-CP",
+          "name": "Cambridge Primary"
+        },
+        {
+          "framework_id": "FW-CBSE",
+          "name": "CBSE"
+        },
+        {
+          "framework_id": "FW-IGCSE",
+          "name": "Cambridge IGCSE"
+        },
+        {
+          "framework_id": "FW-IBDP",
+          "name": "IB Diploma Programme"
+        }
+      ],
+      "curricula": [
+        {
+          "curriculum_id": "CUR-MSMAT-08",
+          "framework_id": "FW-CBSE",
+          "subject_id": "MSMAT",
+          "grade_id": "GRD-08",
+          "title": "CBSE Grade 8 Mathematics"
+        },
+        {
+          "curriculum_id": "CUR-IGPHY-09",
+          "framework_id": "FW-IGCSE",
+          "subject_id": "IGPHY",
+          "grade_id": "GRD-09",
+          "title": "IGCSE Physics 0625 (Grade 9)"
+        },
+        {
+          "curriculum_id": "CUR-IBMAT-11",
+          "framework_id": "FW-IBDP",
+          "subject_id": "IBMAT-HL",
+          "grade_id": "GRD-11",
+          "title": "IBDP Math AA HL (Year 1)"
+        }
+      ],
+      "curriculum_versions": [
+        {
+          "curriculum_version_id": "CV-MSMAT-08-V1",
+          "curriculum_id": "CUR-MSMAT-08",
+          "version": "v1",
+          "status": "Active",
+          "approved_by_id": "FAC-003",
+          "approved_at": "2026-05-20"
+        },
+        {
+          "curriculum_version_id": "CV-IGPHY-09-V1",
+          "curriculum_id": "CUR-IGPHY-09",
+          "version": "v1",
+          "status": "Active",
+          "approved_by_id": "FAC-004",
+          "approved_at": "2026-05-21"
+        },
+        {
+          "curriculum_version_id": "CV-IBMAT-11-V1",
+          "curriculum_id": "CUR-IBMAT-11",
+          "version": "v1",
+          "status": "Active",
+          "approved_by_id": "FAC-003",
+          "approved_at": "2026-05-22"
+        }
+      ],
+      "units": [
+        {
+          "unit_id": "UNT-8M-01",
+          "curriculum_version_id": "CV-MSMAT-08-V1",
+          "code": "U1",
+          "title": "Linear Equations & Algebraic Identities",
+          "sequence": 1
+        },
+        {
+          "unit_id": "UNT-9P-01",
+          "curriculum_version_id": "CV-IGPHY-09-V1",
+          "code": "U1",
+          "title": "Motion, Forces & Energy",
+          "sequence": 1
+        },
+        {
+          "unit_id": "UNT-11M-01",
+          "curriculum_version_id": "CV-IBMAT-11-V1",
+          "code": "U1",
+          "title": "Differential Calculus & Optimization",
+          "sequence": 1
+        }
+      ],
+      "topics": [
+        {
+          "topic_id": "TOP-8M-01",
+          "unit_id": "UNT-8M-01",
+          "title": "Solving Linear Equations in One Variable"
+        },
+        {
+          "topic_id": "TOP-9P-01",
+          "unit_id": "UNT-9P-01",
+          "title": "Kinematics: Speed-Time Graphs & Acceleration"
+        },
+        {
+          "topic_id": "TOP-11M-01",
+          "unit_id": "UNT-11M-01",
+          "title": "First Principles & Chain Rule Applications"
+        }
+      ],
+      "concepts": [
+        {
+          "concept_id": "CON-8M-01",
+          "topic_id": "TOP-8M-01",
+          "title": "Transposition & Fractional Coefficient Equations"
+        },
+        {
+          "concept_id": "CON-9P-01",
+          "topic_id": "TOP-9P-01",
+          "title": "Area Under Speed-Time Graph = Distance"
+        },
+        {
+          "concept_id": "CON-11M-01",
+          "topic_id": "TOP-11M-01",
+          "title": "Stationary Points & Second Derivative Test"
+        }
+      ],
+      "learning_outcomes": [
+        {
+          "lo_id": "LO-8M-01",
+          "concept_id": "CON-8M-01",
+          "code": "LO-CBSE-8M-1.1",
+          "statement": "Solve multi-step linear equations with fractional coefficients.",
+          "bloom_level": "Apply",
+          "prerequisite_lo_ids": []
+        },
+        {
+          "lo_id": "LO-9P-01",
+          "concept_id": "CON-9P-01",
+          "code": "LO-IG-9P-1.2",
+          "statement": "Determine acceleration from gradient and distance from area under a speed-time graph.",
+          "bloom_level": "Analyze",
+          "prerequisite_lo_ids": []
+        },
+        {
+          "lo_id": "LO-11M-01",
+          "concept_id": "CON-11M-01",
+          "code": "LO-IB-11M-5.3",
+          "statement": "Optimize real-world geometric functions using first and second derivatives.",
+          "bloom_level": "Evaluate",
+          "prerequisite_lo_ids": [
+            "LO-8M-01"
+          ]
+        }
+      ]
+    },
+    "academic_offerings": [
+      {
+        "offering_id": "OFR-001",
+        "section_id": "SEC-8A",
+        "subject_id": "MSMAT",
+        "term_id": "TRM-2026-T1",
+        "curriculum_version_id": "CV-MSMAT-08-V1",
+        "primary_teacher_id": "FAC-003",
+        "co_teacher_ids": []
+      },
+      {
+        "offering_id": "OFR-002",
+        "section_id": "SEC-9A",
+        "subject_id": "IGPHY",
+        "term_id": "TRM-2026-T1",
+        "curriculum_version_id": "CV-IGPHY-09-V1",
+        "primary_teacher_id": "FAC-010",
+        "co_teacher_ids": []
+      },
+      {
+        "offering_id": "OFR-003",
+        "section_id": "SEC-11A",
+        "subject_id": "IBMAT-HL",
+        "term_id": "TRM-2026-T1",
+        "curriculum_version_id": "CV-IBMAT-11-V1",
+        "primary_teacher_id": "FAC-003",
+        "co_teacher_ids": [
+          "FAC-009"
+        ]
+      },
+      {
+        "offering_id": "OFR-004",
+        "section_id": "SEC-9A",
+        "subject_id": "IGMAT",
+        "term_id": "TRM-2026-T1",
+        "curriculum_version_id": null,
+        "primary_teacher_id": "FAC-008",
+        "co_teacher_ids": []
+      },
+      {
+        "offering_id": "OFR-005",
+        "section_id": "SEC-8A",
+        "subject_id": "MSENG",
+        "term_id": "TRM-2026-T1",
+        "curriculum_version_id": null,
+        "primary_teacher_id": "FAC-005",
+        "co_teacher_ids": []
+      }
+    ],
+    "staff_workload_sheet": [
+      {
+        "workload_id": "WKL-MAT-01",
+        "department_id": "DEPT-MAT",
+        "grade_id": "GRD-08",
+        "subject_id": "MSMAT",
+        "sections_count": 3,
+        "lessons_per_week_per_section": 8,
+        "total_lessons_required": 24,
+        "lesson_split_pattern": "DDD",
+        "additional_resources": [
+          "Math Lab - 1"
+        ],
+        "is_split_teaching": false,
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-003",
+            "sections": [
+              "SEC-8A"
+            ],
+            "assigned_lessons": 8
+          },
+          {
+            "faculty_id": "FAC-009",
+            "sections": [
+              "SEC-8B",
+              "SEC-8C"
+            ],
+            "assigned_lessons": 16
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": true
+      },
+      {
+        "workload_id": "WKL-MAT-02",
+        "department_id": "DEPT-MAT",
+        "grade_id": "GRD-09",
+        "subject_id": "IGMAT",
+        "sections_count": 3,
+        "lessons_per_week_per_section": 7,
+        "total_lessons_required": 21,
+        "lesson_split_pattern": "DDSSS",
+        "additional_resources": [
+          "Math Lab - 1"
+        ],
+        "is_split_teaching": false,
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-008",
+            "sections": [
+              "SEC-9A",
+              "SEC-9B"
+            ],
+            "assigned_lessons": 14
+          },
+          {
+            "faculty_id": "FAC-009",
+            "sections": [
+              "SEC-9C"
+            ],
+            "assigned_lessons": 7
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": true
+      },
+      {
+        "workload_id": "WKL-MAT-03",
+        "department_id": "DEPT-MAT",
+        "grade_id": "GRD-11",
+        "subject_id": "IBMAT-HL",
+        "sections_count": 1,
+        "lessons_per_week_per_section": 6,
+        "total_lessons_required": 6,
+        "lesson_split_pattern": "DSSSS",
+        "additional_resources": [
+          "Math Lab - 1"
+        ],
+        "is_split_teaching": true,
+        "split_teaching_note": "Split between Calculus (4 lessons - FAC-003) and Algebra/Proofs (2 lessons - FAC-009)",
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-003",
+            "sections": [
+              "SEC-11A"
+            ],
+            "assigned_lessons": 4,
+            "strand": "Calculus & Functions"
+          },
+          {
+            "faculty_id": "FAC-009",
+            "sections": [
+              "SEC-11A"
+            ],
+            "assigned_lessons": 2,
+            "strand": "Vectors & Proofs"
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": true
+      },
+      {
+        "workload_id": "WKL-SCI-01",
+        "department_id": "DEPT-SCI",
+        "grade_id": "GRD-09",
+        "subject_id": "IGPHY",
+        "sections_count": 3,
+        "lessons_per_week_per_section": 5,
+        "total_lessons_required": 15,
+        "lesson_split_pattern": "DSSS",
+        "additional_resources": [
+          "Physics Lab - 1"
+        ],
+        "is_split_teaching": false,
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-010",
+            "sections": [
+              "SEC-9A",
+              "SEC-9B",
+              "SEC-9C"
+            ],
+            "assigned_lessons": 15
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": true
+      },
+      {
+        "workload_id": "WKL-ENG-01",
+        "department_id": "DEPT-ENG",
+        "grade_id": "GRD-08",
+        "subject_id": "MSENG",
+        "sections_count": 3,
+        "lessons_per_week_per_section": 7,
+        "total_lessons_required": 21,
+        "lesson_split_pattern": "DDSSS",
+        "additional_resources": [],
+        "is_split_teaching": false,
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-005",
+            "sections": [
+              "SEC-8A",
+              "SEC-8B"
+            ],
+            "assigned_lessons": 14
+          },
+          {
+            "faculty_id": "FAC-012",
+            "sections": [
+              "SEC-8C"
+            ],
+            "assigned_lessons": 7
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": false
+      },
+      {
+        "workload_id": "WKL-CS-01",
+        "department_id": "DEPT-CS",
+        "grade_id": "GRD-11",
+        "subject_id": "IBCS-HL",
+        "sections_count": 1,
+        "lessons_per_week_per_section": 6,
+        "total_lessons_required": 6,
+        "lesson_split_pattern": "DDSS",
+        "additional_resources": [
+          "Computer Lab - 1"
+        ],
+        "is_split_teaching": false,
+        "teacher_distribution": [
+          {
+            "faculty_id": "FAC-006",
+            "sections": [
+              "SEC-11A"
+            ],
+            "assigned_lessons": 6
+          }
+        ],
+        "hod_approved": true,
+        "principal_signed_off": true
+      }
+    ],
+    "lesson_planning_and_delivery": {
+      "planned_lesson_plans": [
+        {
+          "lesson_plan_id": "LPL-001",
+          "offering_id": "OFR-001",
+          "topic_id": "TOP-8M-01",
+          "lo_id": "LO-8M-01",
+          "title": "Solving Fractional Linear Equations",
+          "planned_duration_minutes": 40,
+          "author_faculty_id": "FAC-003",
+          "status": "Approved"
+        },
+        {
+          "lesson_plan_id": "LPL-002",
+          "offering_id": "OFR-002",
+          "topic_id": "TOP-9P-01",
+          "lo_id": "LO-9P-01",
+          "title": "Deriving Distance from Speed-Time Graphs",
+          "planned_duration_minutes": 80,
+          "author_faculty_id": "FAC-010",
+          "status": "Approved"
+        },
+        {
+          "lesson_plan_id": "LPL-003",
+          "offering_id": "OFR-003",
+          "topic_id": "TOP-11M-01",
+          "lo_id": "LO-11M-01",
+          "title": "Optimization of Constrained Volumes",
+          "planned_duration_minutes": 40,
+          "author_faculty_id": "FAC-003",
+          "status": "Approved"
+        }
+      ],
+      "scheduled_lessons": [
+        {
+          "scheduled_lesson_id": "SLN-001",
+          "lesson_plan_id": "LPL-001",
+          "timetable_entry_id": "TTE-8A-MON-P1",
+          "scheduled_date": "2026-12-04",
+          "room_id": "RM-101",
+          "teacher_id": "FAC-003"
+        },
+        {
+          "scheduled_lesson_id": "SLN-002",
+          "lesson_plan_id": "LPL-002",
+          "timetable_entry_id": "TTE-9A-MON-P1",
+          "scheduled_date": "2026-12-04",
+          "room_id": "RM-LAB-PHY",
+          "teacher_id": "FAC-010"
+        },
+        {
+          "scheduled_lesson_id": "SLN-003",
+          "lesson_plan_id": "LPL-003",
+          "timetable_entry_id": "TTE-11A-MON-P2",
+          "scheduled_date": "2026-12-04",
+          "room_id": "RM-301",
+          "teacher_id": "FAC-003"
+        }
+      ],
+      "actual_lesson_delivery": [
+        {
+          "delivery_id": "ALD-001",
+          "scheduled_lesson_id": "SLN-001",
+          "delivered_by_faculty_id": "FAC-003",
+          "planned_minutes": 40,
+          "actual_minutes": 40,
+          "variance_minutes": 0,
+          "completion_status": "Completed",
+          "homework_assigned": "NCERT Ex 2.5 Q1-Q8 in Math Notebook",
+          "teaching_resources": [
+            "GeoGebra Linear Balance Applet",
+            "Worksheet 8M-U1"
+          ]
+        },
+        {
+          "delivery_id": "ALD-002",
+          "scheduled_lesson_id": "SLN-002",
+          "delivered_by_faculty_id": "FAC-010",
+          "planned_minutes": 80,
+          "actual_minutes": 70,
+          "variance_minutes": -10,
+          "completion_status": "Partial",
+          "variance_reason": "Sensor calibration took 10 mins extra; graphical integration problem deferred to next slot",
+          "homework_assigned": "Past Paper 0625/42/M/J/24 Q2",
+          "teaching_resources": [
+            "Vernier Motion Sensor",
+            "Physics Lab - 1 Track"
+          ]
+        }
+      ]
+    }
+  },
+  "module_6_assessment_question_bank_and_progress": {
+    "question_bank": [
+      {
+        "question_id": "QBN-001",
+        "version": 2,
+        "subject_id": "MSMAT",
+        "topic_id": "TOP-8M-01",
+        "lo_id": "LO-8M-01",
+        "difficulty": "Medium",
+        "cognitive_level": "Apply",
+        "marks": 3,
+        "stem": "Solve for x: (x - 3)/5 + (x - 4)/7 = 6 - (2x - 1)/35"
+      },
+      {
+        "question_id": "QBN-002",
+        "version": 1,
+        "subject_id": "IGPHY",
+        "topic_id": "TOP-9P-01",
+        "lo_id": "LO-9P-01",
+        "difficulty": "Hard",
+        "cognitive_level": "Analyze",
+        "marks": 6,
+        "stem": "From the provided speed-time graph of a train, calculate deceleration between t=20s and t=35s and total distance traveled."
+      },
+      {
+        "question_id": "QBN-003",
+        "version": 1,
+        "subject_id": "IBMAT-HL",
+        "topic_id": "TOP-11M-01",
+        "lo_id": "LO-11M-01",
+        "difficulty": "Hard",
+        "cognitive_level": "Evaluate",
+        "marks": 8,
+        "stem": "A closed cylindrical tank of fixed volume 1000 cm^3 is built from sheet metal. Find exact dimensions minimizing surface area."
+      }
+    ],
+    "assessments_and_blueprints": [
+      {
+        "assessment_id": "ASM-001",
+        "title": "Grade 8 Mathematics Unit Test 1",
+        "type": "Unit Test",
+        "subject_id": "MSMAT",
+        "section_ids": [
+          "SEC-8A",
+          "SEC-8B",
+          "SEC-8C"
+        ],
+        "term_id": "TRM-2026-T1",
+        "max_score": 40,
+        "passing_score": 16,
+        "weight_percentage": 20,
+        "blueprint": [
+          {
+            "lo_id": "LO-8M-01",
+            "question_ids": [
+              "QBN-001"
+            ],
+            "target_marks": 15
+          }
+        ],
+        "rubric": "Stepwise method marks (60%) + final numerical accuracy (40%)",
+        "scheduled_date": "2026-09-18",
+        "status": "Published"
+      },
+      {
+        "assessment_id": "ASM-002",
+        "title": "IGCSE Grade 9 Physics Formative Quiz 2",
+        "type": "Formative Quiz",
+        "subject_id": "IGPHY",
+        "section_ids": [
+          "SEC-9A",
+          "SEC-9B",
+          "SEC-9C"
+        ],
+        "term_id": "TRM-2026-T1",
+        "max_score": 25,
+        "passing_score": 10,
+        "weight_percentage": 10,
+        "blueprint": [
+          {
+            "lo_id": "LO-9P-01",
+            "question_ids": [
+              "QBN-002"
+            ],
+            "target_marks": 15
+          }
+        ],
+        "rubric": "Unit conversion accuracy, gradient sign convention, and significant figures",
+        "scheduled_date": "2026-10-12",
+        "status": "Published"
+      },
+      {
+        "assessment_id": "ASM-003",
+        "title": "IBDP Math AA HL Term 1 Exam",
+        "type": "Term Exam",
+        "subject_id": "IBMAT-HL",
+        "section_ids": [
+          "SEC-11A"
+        ],
+        "term_id": "TRM-2026-T1",
+        "max_score": 80,
+        "passing_score": 36,
+        "weight_percentage": 40,
+        "blueprint": [
+          {
+            "lo_id": "LO-11M-01",
+            "question_ids": [
+              "QBN-003"
+            ],
+            "target_marks": 24
+          }
+        ],
+        "rubric": "IBDP Paper 1 & Paper 2 analytical markscheme",
+        "scheduled_date": "2026-10-26",
+        "status": "Published"
+      },
+      {
+        "assessment_id": "ASM-004",
+        "title": "Grade 9 Physics Lab Investigation Project",
+        "type": "Project",
+        "subject_id": "IGPHY",
+        "section_ids": [
+          "SEC-9A"
+        ],
+        "term_id": "TRM-2026-T2",
+        "max_score": 30,
+        "passing_score": 12,
+        "weight_percentage": 15,
+        "blueprint": [
+          {
+            "lo_id": "LO-9P-01",
+            "question_ids": [],
+            "target_marks": 30
+          }
+        ],
+        "rubric": "Experimental setup (10), Error bars & graph (10), Evaluation (10)",
+        "scheduled_date": "2026-12-12",
+        "status": "Pending Grading"
+      }
+    ],
+    "grading_schemes_and_gradebook": {
+      "grading_scheme": [
+        {
+          "grade": "A+",
+          "min_pct": 90,
+          "max_pct": 100,
+          "descriptor": "Distinction"
+        },
+        {
+          "grade": "A",
+          "min_pct": 80,
+          "max_pct": 89.99,
+          "descriptor": "Excellent"
+        },
+        {
+          "grade": "B+",
+          "min_pct": 70,
+          "max_pct": 79.99,
+          "descriptor": "Very Good"
+        },
+        {
+          "grade": "B",
+          "min_pct": 60,
+          "max_pct": 69.99,
+          "descriptor": "Good"
+        },
+        {
+          "grade": "C",
+          "min_pct": 50,
+          "max_pct": 59.99,
+          "descriptor": "Satisfactory"
+        },
+        {
+          "grade": "D",
+          "min_pct": 40,
+          "max_pct": 49.99,
+          "descriptor": "Developing"
+        },
+        {
+          "grade": "F",
+          "min_pct": 0,
+          "max_pct": 39.99,
+          "descriptor": "Needs Support"
+        }
+      ],
+      "student_assessment_results": [
+        {
+          "result_id": "RES-001",
+          "assessment_id": "ASM-001",
+          "student_id": "STU-007",
+          "subject_id": "MSMAT",
+          "score": 37,
+          "max_score": 40,
+          "percentage": 92.5,
+          "grade_band": "A+",
+          "graded_by_faculty_id": "FAC-003",
+          "feedback": {
+            "strength": "Clean LCD elimination and algebraic verification steps.",
+            "improvement_area": "Watch sign inversion when distributing negative numerators.",
+            "next_step": "Attempt Challenge Set B word problems."
+          }
+        },
+        {
+          "result_id": "RES-002",
+          "assessment_id": "ASM-001",
+          "student_id": "STU-008",
+          "subject_id": "MSMAT",
+          "score": 23,
+          "max_score": 40,
+          "percentage": 57.5,
+          "grade_band": "C",
+          "graded_by_faculty_id": "FAC-003",
+          "feedback": {
+            "strength": "Correct identification of variables in word problems.",
+            "improvement_area": "Denominator errors when combining fractional terms.",
+            "next_step": "Complete guided remediation worksheet WS-8M-LCM."
+          }
+        },
+        {
+          "result_id": "RES-003",
+          "assessment_id": "ASM-002",
+          "student_id": "STU-011",
+          "subject_id": "IGPHY",
+          "score": 21,
+          "max_score": 25,
+          "percentage": 84,
+          "grade_band": "A",
+          "graded_by_faculty_id": "FAC-010",
+          "feedback": {
+            "strength": "Accurate area-under-curve partitioning into trapezium and rectangle.",
+            "improvement_area": "Include m/s^2 units consistently on intermediate workings.",
+            "next_step": "Practice non-uniform acceleration tangent problems."
+          }
+        },
+        {
+          "result_id": "RES-004",
+          "assessment_id": "ASM-003",
+          "student_id": "STU-015",
+          "subject_id": "IBMAT-HL",
+          "score": 74,
+          "max_score": 80,
+          "percentage": 92.5,
+          "grade_band": "A+",
+          "graded_by_faculty_id": "FAC-003",
+          "feedback": {
+            "strength": "Rigorous justification via second derivative test and boundary check.",
+            "improvement_area": "Concise communication in Paper 1 non-calculator limits.",
+            "next_step": "Begin IA Math Exploration topic proposal."
+          }
+        }
+      ]
+    },
+    "learning_evidence_and_outcome_progress": [
+      {
+        "progress_id": "LOP-001",
+        "student_id": "STU-007",
+        "lo_id": "LO-8M-01",
+        "attainment_level": "Advanced",
+        "trend_scores_pct": [
+          78,
+          86,
+          92.5
+        ],
+        "last_assessed_at": "2026-09-18"
+      },
+      {
+        "progress_id": "LOP-002",
+        "student_id": "STU-008",
+        "lo_id": "LO-8M-01",
+        "attainment_level": "Developing",
+        "trend_scores_pct": [
+          48,
+          52,
+          57.5
+        ],
+        "last_assessed_at": "2026-09-18"
+      },
+      {
+        "progress_id": "LOP-003",
+        "student_id": "STU-011",
+        "lo_id": "LO-9P-01",
+        "attainment_level": "Proficient",
+        "trend_scores_pct": [
+          72,
+          79,
+          84
+        ],
+        "last_assessed_at": "2026-10-12"
+      },
+      {
+        "progress_id": "LOP-004",
+        "student_id": "STU-012",
+        "lo_id": "LO-9P-01",
+        "attainment_level": "Emerging",
+        "trend_scores_pct": [
+          45,
+          42
+        ],
+        "last_assessed_at": "2026-10-12"
+      },
+      {
+        "progress_id": "LOP-005",
+        "student_id": "STU-015",
+        "lo_id": "LO-11M-01",
+        "attainment_level": "Advanced",
+        "trend_scores_pct": [
+          85,
+          89,
+          92.5
+        ],
+        "last_assessed_at": "2026-10-26"
+      },
+      {
+        "progress_id": "LOP-006",
+        "student_id": "STU-016",
+        "lo_id": "LO-11M-01",
+        "attainment_level": "Not Assessed",
+        "trend_scores_pct": [],
+        "last_assessed_at": null
+      }
+    ],
+    "learning_gaps_and_interventions": {
+      "learning_gaps": [
+        {
+          "gap_id": "GAP-001",
+          "student_id": "STU-008",
+          "lo_id": "LO-8M-01",
+          "lifecycle_state": "Resolved",
+          "detected_on": "2026-09-20",
+          "resolved_on": "2026-11-05",
+          "summary": "Difficulty clearing compound denominators in linear equations."
+        },
+        {
+          "gap_id": "GAP-002",
+          "student_id": "STU-012",
+          "lo_id": "LO-9P-01",
+          "lifecycle_state": "Confirmed",
+          "detected_on": "2026-10-14",
+          "resolved_on": null,
+          "summary": "Confuses gradient of distance-time vs speed-time graphs."
+        },
+        {
+          "gap_id": "GAP-003",
+          "student_id": "STU-005",
+          "lo_id": "LO-8M-01",
+          "lifecycle_state": "Candidate",
+          "detected_on": "2026-12-01",
+          "resolved_on": null,
+          "summary": "Flagged by Vetriea AI from missed classwork sequence."
+        }
+      ],
+      "intervention_plans": [
+        {
+          "intervention_id": "INTV-001",
+          "gap_id": "GAP-001",
+          "student_id": "STU-008",
+          "owner_faculty_id": "FAC-003",
+          "actions": [
+            "2x 20-min Math Lab clinic sessions",
+            "Scaffolded LCM balance cards"
+          ],
+          "ai_worksheet_id": "AI-WS-8M-04",
+          "effectiveness_review": {
+            "before_score_pct": 57.5,
+            "after_score_pct": 82,
+            "delta_pct": 24.5,
+            "outcome": "Target Achieved"
+          }
+        },
+        {
+          "intervention_id": "INTV-002",
+          "gap_id": "GAP-002",
+          "student_id": "STU-012",
+          "owner_faculty_id": "FAC-010",
+          "actions": [
+            "Assign visual PhET kinematics matching drill",
+            "Peer buddy review with STU-011"
+          ],
+          "ai_worksheet_id": "AI-WS-9P-07",
+          "effectiveness_review": {
+            "before_score_pct": 42,
+            "after_score_pct": null,
+            "delta_pct": null,
+            "outcome": "In Progress"
+          }
+        }
+      ]
+    }
+  },
+  "module_7_timetable_and_substitution": {
+    "subject_choices_and_option_blocks_grade_11": {
+      "grade_id": "GRD-11",
+      "choice_groups": [
+        {
+          "choice_group_id": "CG-11-COMP",
+          "name": "Compulsory Core",
+          "selection_rule": "All Required",
+          "subject_ids": [
+            "IBENG-SL",
+            "IBTOK"
+          ]
+        },
+        {
+          "choice_group_id": "CG-11-OPTA",
+          "name": "Option Group A (STEM & Quantitative)",
+          "selection_rule": "Select 2",
+          "subject_ids": [
+            "IBMAT-HL",
+            "IBPHY-HL",
+            "IBECO-HL"
+          ]
+        },
+        {
+          "choice_group_id": "CG-11-OPTB",
+          "name": "Option Group B (Lab Sciences & Computing)",
+          "selection_rule": "Select 1",
+          "subject_ids": [
+            "IBCHM-HL",
+            "IBCS-HL"
+          ]
+        }
+      ],
+      "student_subject_selections": [
+        {
+          "student_id": "STU-015",
+          "selected_subject_ids": [
+            "IBENG-SL",
+            "IBTOK",
+            "IBMAT-HL",
+            "IBPHY-HL",
+            "IBCS-HL"
+          ],
+          "status": "Confirmed"
+        },
+        {
+          "student_id": "STU-016",
+          "selected_subject_ids": [
+            "IBENG-SL",
+            "IBTOK",
+            "IBMAT-HL",
+            "IBECO-HL",
+            "IBCS-HL"
+          ],
+          "status": "Confirmed"
+        },
+        {
+          "student_id": "STU-017",
+          "selected_subject_ids": [
+            "IBENG-SL",
+            "IBTOK",
+            "IBPHY-HL",
+            "IBECO-HL",
+            "IBCHM-HL"
+          ],
+          "status": "Confirmed"
+        },
+        {
+          "student_id": "STU-018",
+          "selected_subject_ids": [
+            "IBENG-SL",
+            "IBTOK",
+            "IBMAT-HL",
+            "IBPHY-HL",
+            "IBCS-HL"
+          ],
+          "status": "Waitlisted (IBCS-HL); Fallback IBCHM-HL"
+        }
+      ],
+      "demand_analysis": [
+        {
+          "subject_id": "IBMAT-HL",
+          "seat_capacity": 30,
+          "requests": 26,
+          "confirmed": 26,
+          "waitlisted": 0,
+          "status": "Balanced"
+        },
+        {
+          "subject_id": "IBPHY-HL",
+          "seat_capacity": 30,
+          "requests": 24,
+          "confirmed": 24,
+          "waitlisted": 0,
+          "status": "Balanced"
+        },
+        {
+          "subject_id": "IBECO-HL",
+          "seat_capacity": 30,
+          "requests": 21,
+          "confirmed": 21,
+          "waitlisted": 0,
+          "status": "Balanced"
+        },
+        {
+          "subject_id": "IBCHM-HL",
+          "seat_capacity": 30,
+          "requests": 22,
+          "confirmed": 22,
+          "waitlisted": 0,
+          "status": "Balanced"
+        },
+        {
+          "subject_id": "IBCS-HL",
+          "seat_capacity": 24,
+          "requests": 27,
+          "confirmed": 24,
+          "waitlisted": 3,
+          "waitlisted_student_ids": [
+            "STU-018"
+          ],
+          "status": "Oversubscribed"
+        }
+      ],
+      "teaching_groups_and_option_blocks": [
+        {
+          "block_id": "BLK-11A",
+          "name": "Grade 11 Option Block A",
+          "subjects": [
+            "IBMAT-HL",
+            "IBECO-HL"
+          ],
+          "clash_free_verified": true
+        },
+        {
+          "block_id": "BLK-11B",
+          "name": "Grade 11 Option Block B",
+          "subjects": [
+            "IBCS-HL",
+            "IBCHM-HL"
+          ],
+          "clash_free_verified": true
+        }
+      ]
+    },
+    "constraints_and_timetable_versions": {
+      "hard_constraints": [
+        "No teacher double-booked in the same period",
+        "No room/lab double-booked in the same period",
+        "No student enrolled in two simultaneous option block classes",
+        "Teacher max_weekly_lessons cap never exceeded"
+      ],
+      "soft_constraints": [
+        {
+          "constraint": "Minimize consecutive heavy-theory periods per section",
+          "weight": 85
+        },
+        {
+          "constraint": "Prefer Morning Periods (P1-P4) for Core Mathematics",
+          "weight": 80
+        },
+        {
+          "constraint": "Keep at least 1 free preparation period daily per faculty",
+          "weight": 90
+        }
+      ],
+      "locked_placements": [
+        {
+          "division_id": "DIV-PP",
+          "day": "Monday",
+          "period": 1,
+          "label": "Pre-Primary Assembly",
+          "room_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-PRI",
+          "day": "Tuesday",
+          "period": 1,
+          "label": "Primary Assembly",
+          "room_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-MID",
+          "day": "Wednesday",
+          "period": 1,
+          "label": "Middle School Assembly",
+          "room_id": "RM-AUD-01"
+        },
+        {
+          "division_id": "DIV-SEN",
+          "day": "Thursday",
+          "period": 1,
+          "label": "Senior School Assembly",
+          "room_id": "RM-AUD-01"
+        }
+      ],
+      "timetable_versions": [
+        {
+          "timetable_version_id": "TT-V1.0",
+          "term_id": "TRM-2026-T1",
+          "label": "V1.0",
+          "status": "Superseded",
+          "published_at": "2026-05-28"
+        },
+        {
+          "timetable_version_id": "TT-V1.2",
+          "term_id": "TRM-2026-T1",
+          "label": "V1.2",
+          "status": "Active",
+          "published_at": "2026-07-15",
+          "approved_by_id": "FAC-001"
+        }
+      ]
+    },
+    "weekly_timetable_grid": [
+      {
+        "timetable_entry_id": "TTE-8A-MON-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSMAT",
+        "teacher_id": "FAC-003",
+        "room_id": "RM-101",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-8A-MON-P2",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 2,
+        "start_time": "08:40",
+        "end_time": "09:20",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSENG",
+        "teacher_id": "FAC-005",
+        "room_id": "RM-101",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-8A-TUE-P2",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Tuesday",
+        "period": 2,
+        "start_time": "08:40",
+        "end_time": "09:20",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSSCI",
+        "teacher_id": "FAC-011",
+        "room_id": "RM-LAB-CHM",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-8A-WED-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Wednesday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSHUM",
+        "teacher_id": "FAC-007",
+        "room_id": "RM-AUD-01",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ],
+        "note": "Middle School Assembly"
+      },
+      {
+        "timetable_entry_id": "TTE-8A-THU-P3",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Thursday",
+        "period": 3,
+        "start_time": "09:20",
+        "end_time": "10:00",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSCS",
+        "teacher_id": "FAC-013",
+        "room_id": "RM-LAB-CS",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-8A-FRI-P4",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Friday",
+        "period": 4,
+        "start_time": "10:10",
+        "end_time": "10:50",
+        "section_or_block_id": "SEC-8A",
+        "subject_id": "MSMAT",
+        "teacher_id": "FAC-003",
+        "room_id": "RM-LAB-MAT",
+        "student_ids": [
+          "STU-007",
+          "STU-008"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-9A-MON-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGPHY",
+        "teacher_id": "FAC-010",
+        "room_id": "RM-LAB-PHY",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-9A-MON-P3",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 3,
+        "start_time": "09:20",
+        "end_time": "10:00",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGMAT",
+        "teacher_id": "FAC-008",
+        "room_id": "RM-201",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-9A-TUE-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Tuesday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGENG",
+        "teacher_id": "FAC-005",
+        "room_id": "RM-201",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-9A-WED-P4",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Wednesday",
+        "period": 4,
+        "start_time": "10:10",
+        "end_time": "10:50",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGCS",
+        "teacher_id": "FAC-006",
+        "room_id": "RM-LAB-CS",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-9A-THU-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Thursday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGECO",
+        "teacher_id": "FAC-007",
+        "room_id": "RM-AUD-01",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ],
+        "note": "Senior School Assembly"
+      },
+      {
+        "timetable_entry_id": "TTE-9A-FRI-P2",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Friday",
+        "period": 2,
+        "start_time": "08:40",
+        "end_time": "09:20",
+        "section_or_block_id": "SEC-9A",
+        "subject_id": "IGCHM",
+        "teacher_id": "FAC-004",
+        "room_id": "RM-LAB-CHM",
+        "student_ids": [
+          "STU-010",
+          "STU-011",
+          "STU-014"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-MON-P2",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 2,
+        "start_time": "08:40",
+        "end_time": "09:20",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBMAT-HL",
+        "teacher_id": "FAC-003",
+        "room_id": "RM-301",
+        "student_ids": [
+          "STU-015",
+          "STU-016",
+          "STU-018"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-MON-P4",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 4,
+        "start_time": "10:10",
+        "end_time": "10:50",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBMAT-HL",
+        "teacher_id": "FAC-009",
+        "room_id": "RM-301",
+        "student_ids": [
+          "STU-015",
+          "STU-016",
+          "STU-018"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-MON-P6",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Monday",
+        "period": 6,
+        "start_time": "11:30",
+        "end_time": "12:10",
+        "section_or_block_id": "SEC-8B",
+        "subject_id": "MSMAT",
+        "teacher_id": "FAC-009",
+        "room_id": "RM-102",
+        "student_ids": [
+          "STU-009"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-TUE-P3",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Tuesday",
+        "period": 3,
+        "start_time": "09:20",
+        "end_time": "10:00",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBECO-HL",
+        "teacher_id": "FAC-007",
+        "room_id": "RM-302",
+        "student_ids": [
+          "STU-016",
+          "STU-017"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-WED-P2",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Wednesday",
+        "period": 2,
+        "start_time": "08:40",
+        "end_time": "09:20",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBMAT-HL",
+        "teacher_id": "FAC-003",
+        "room_id": "RM-LAB-MAT",
+        "student_ids": [
+          "STU-015",
+          "STU-016",
+          "STU-018"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-THU-P5",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Thursday",
+        "period": 5,
+        "start_time": "10:50",
+        "end_time": "11:30",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBMAT-HL",
+        "teacher_id": "FAC-009",
+        "room_id": "RM-301",
+        "student_ids": [
+          "STU-015",
+          "STU-016",
+          "STU-018"
+        ]
+      },
+      {
+        "timetable_entry_id": "TTE-11A-FRI-P1",
+        "timetable_version_id": "TT-V1.2",
+        "day": "Friday",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:40",
+        "section_or_block_id": "BLK-11A",
+        "subject_id": "IBMAT-HL",
+        "teacher_id": "FAC-003",
+        "room_id": "RM-301",
+        "student_ids": [
+          "STU-015",
+          "STU-016",
+          "STU-018"
+        ]
+      }
+    ],
+    "substitution_workflow": {
+      "absence_event": {
+        "absence_id": "ABS-001",
+        "leave_id": "LVR-001",
+        "absent_faculty_id": "FAC-009",
+        "date": "2026-12-07",
+        "day": "Monday",
+        "duration": "Full Day",
+        "reason": "Sick Leave"
+      },
+      "affected_lessons": [
+        {
+          "timetable_entry_id": "TTE-11A-MON-P4",
+          "section_or_block_id": "BLK-11A",
+          "subject_id": "IBMAT-HL",
+          "period": 4,
+          "room_id": "RM-301"
+        },
+        {
+          "timetable_entry_id": "TTE-11A-MON-P6",
+          "section_or_block_id": "SEC-8B",
+          "subject_id": "MSMAT",
+          "period": 6,
+          "room_id": "RM-102"
+        }
+      ],
+      "ai_substitute_recommendations": [
+        {
+          "timetable_entry_id": "TTE-11A-MON-P4",
+          "candidates": [
+            {
+              "rank": 1,
+              "candidate_faculty_id": "FAC-003",
+              "match_score": 97,
+              "subject_eligible": true,
+              "current_weekly_load": 12,
+              "free_on_slot": true,
+              "reason": "Co-teacher for IBMAT-HL in BLK-11A and free during Monday P4"
+            },
+            {
+              "rank": 2,
+              "candidate_faculty_id": "FAC-008",
+              "match_score": 79,
+              "subject_eligible": false,
+              "current_weekly_load": 14,
+              "free_on_slot": true,
+              "reason": "IGMAT Lead free on P4; suitable for supervised practice"
+            }
+          ]
+        },
+        {
+          "timetable_entry_id": "TTE-11A-MON-P6",
+          "candidates": [
+            {
+              "rank": 1,
+              "candidate_faculty_id": "FAC-008",
+              "match_score": 94,
+              "subject_eligible": true,
+              "current_weekly_load": 14,
+              "free_on_slot": true,
+              "reason": "Eligible for MSMAT, below 24h cap, free during Monday P6"
+            },
+            {
+              "rank": 2,
+              "candidate_faculty_id": "FAC-003",
+              "match_score": 88,
+              "subject_eligible": true,
+              "current_weekly_load": 12,
+              "free_on_slot": true,
+              "reason": "Math HOD and Grade 8 Lead teacher"
+            }
+          ]
+        }
+      ],
+      "confirmed_assignments": [
+        {
+          "substitution_id": "SUB-001",
+          "absence_id": "ABS-001",
+          "timetable_entry_id": "TTE-11A-MON-P4",
+          "substitute_faculty_id": "FAC-003",
+          "assigned_by_faculty_id": "FAC-002",
+          "acknowledgement_status": "Acknowledged",
+          "acknowledged_at": "2026-12-06T18:15:00+05:30",
+          "continuity_brief": {
+            "topic": "Vectors & Proofs - Dot Product Angle Problems",
+            "learning_outcome_id": "LO-11M-01",
+            "activity": "Complete Worksheet IB-MAT-V2 (Q1-Q6); pair verification in RM-301",
+            "resources": [
+              "IBDP Questionbank Pack 4B"
+            ]
+          }
+        },
+        {
+          "substitution_id": "SUB-002",
+          "absence_id": "ABS-001",
+          "timetable_entry_id": "TTE-11A-MON-P6",
+          "substitute_faculty_id": "FAC-008",
+          "assigned_by_faculty_id": "FAC-002",
+          "acknowledgement_status": "Acknowledged",
+          "acknowledged_at": "2026-12-06T18:22:00+05:30",
+          "continuity_brief": {
+            "topic": "Linear Equations Fractional Coefficient Drill",
+            "learning_outcome_id": "LO-8M-01",
+            "activity": "Conduct 20-min practice quiz + peer check using answer key on portal",
+            "resources": [
+              "Worksheet 8M-U1"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "module_8_finance_and_accounts": {
+    "fee_structures_and_invoices": {
+      "currency": "INR",
+      "division_fee_structures_inr": [
+        {
+          "division_id": "DIV-PP",
+          "annual_tuition_inr": 145000,
+          "term_1_inr": 75000,
+          "term_2_inr": 70000,
+          "lab_and_activity_inr": 12000
+        },
+        {
+          "division_id": "DIV-PRI",
+          "annual_tuition_inr": 175000,
+          "term_1_inr": 90000,
+          "term_2_inr": 85000,
+          "lab_and_activity_inr": 15000
+        },
+        {
+          "division_id": "DIV-MID",
+          "annual_tuition_inr": 210000,
+          "term_1_inr": 110000,
+          "term_2_inr": 100000,
+          "lab_and_activity_inr": 18000
+        },
+        {
+          "division_id": "DIV-SEN",
+          "programme": "IGCSE",
+          "annual_tuition_inr": 285000,
+          "term_1_inr": 145000,
+          "term_2_inr": 140000,
+          "lab_and_activity_inr": 24000
+        },
+        {
+          "division_id": "DIV-SEN",
+          "programme": "IBDP",
+          "annual_tuition_inr": 395000,
+          "term_1_inr": 200000,
+          "term_2_inr": 195000,
+          "lab_and_activity_inr": 30000
+        }
+      ],
+      "invoices": [
+        {
+          "invoice_id": "INV-2026-001",
+          "student_id": "STU-006",
+          "parent_id": "PAR-001",
+          "term_id": "TRM-2026-T2",
+          "amount_inr": 100000,
+          "due_date": "2026-11-15",
+          "paid_inr": 100000,
+          "balance_inr": 0,
+          "status": "Collected"
+        },
+        {
+          "invoice_id": "INV-2026-002",
+          "student_id": "STU-011",
+          "parent_id": "PAR-001",
+          "term_id": "TRM-2026-T2",
+          "amount_inr": 140000,
+          "due_date": "2026-11-15",
+          "paid_inr": 95000,
+          "balance_inr": 45000,
+          "status": "Pending"
+        },
+        {
+          "invoice_id": "INV-2026-003",
+          "student_id": "STU-012",
+          "parent_id": "PAR-011",
+          "term_id": "TRM-2026-T2",
+          "amount_inr": 140000,
+          "due_date": "2026-11-15",
+          "paid_inr": 0,
+          "balance_inr": 140000,
+          "status": "Overdue"
+        },
+        {
+          "invoice_id": "INV-2026-004",
+          "student_id": "STU-015",
+          "parent_id": "PAR-014",
+          "term_id": "TRM-2026-T2",
+          "amount_inr": 195000,
+          "due_date": "2026-11-15",
+          "paid_inr": 195000,
+          "balance_inr": 0,
+          "status": "Collected"
+        }
+      ]
+    },
+    "collections_and_receivables": {
+      "academic_year_id": "AY-2026-27",
+      "total_billed_inr": 148500000,
+      "total_collections_inr": 132450000,
+      "outstanding_receivables_inr": 16050000,
+      "collection_rate_pct": 89.19,
+      "monthly_collection_trends_inr": [
+        {
+          "month": "2026-06",
+          "collected_inr": 48500000
+        },
+        {
+          "month": "2026-07",
+          "collected_inr": 14200000
+        },
+        {
+          "month": "2026-08",
+          "collected_inr": 8100000
+        },
+        {
+          "month": "2026-09",
+          "collected_inr": 6400000
+        },
+        {
+          "month": "2026-10",
+          "collected_inr": 9250000
+        },
+        {
+          "month": "2026-11",
+          "collected_inr": 46000000
+        }
+      ]
+    },
+    "expenses_and_reconciliation": {
+      "operating_expenses": [
+        {
+          "expense_id": "EXP-2026-11-01",
+          "category": "Faculty & Staff Payroll",
+          "vendor_name": "Internal Payroll",
+          "amount_inr": 6850000,
+          "date": "2026-11-30",
+          "status": "Paid",
+          "approved_by_id": "FAC-016"
+        },
+        {
+          "expense_id": "EXP-2026-11-02",
+          "category": "STEM Lab Equipment & Sensors",
+          "vendor_name": "Vernier India Scientific Pvt Ltd",
+          "amount_inr": 485000,
+          "date": "2026-11-18",
+          "status": "Paid",
+          "approved_by_id": "FAC-004"
+        },
+        {
+          "expense_id": "EXP-2026-11-03",
+          "category": "Aquatics & Turf Maintenance",
+          "vendor_name": "BlueWave Sports Infra",
+          "amount_inr": 192000,
+          "date": "2026-11-24",
+          "status": "Pending Payment",
+          "approved_by_id": "FAC-016"
+        }
+      ],
+      "reconciliation_tasks": [
+        {
+          "task_id": "REC-FIN-01",
+          "month": "2026-11",
+          "bank_account": "HDFC Escrow Main",
+          "unmatched_entries": 3,
+          "owner_faculty_id": "FAC-018",
+          "status": "In Progress",
+          "due_date": "2026-12-08"
+        },
+        {
+          "task_id": "REC-FIN-02",
+          "month": "2026-10",
+          "bank_account": "HDFC Escrow Main",
+          "unmatched_entries": 0,
+          "owner_faculty_id": "FAC-018",
+          "status": "Reconciled",
+          "due_date": "2026-11-07"
+        }
+      ]
+    }
+  },
+  "module_9_communication_notifications_and_workflows": {
+    "notifications_and_announcements": [
+      {
+        "notification_id": "NTF-001",
+        "type": "Assessment Published",
+        "title": "IBDP Math AA HL Term 1 Results Published",
+        "message": "Results and teacher feedback for ASM-003 are now live on Parent & Student portals.",
+        "reference_id": "ASM-003",
+        "channels": [
+          "In-app",
+          "Email",
+          "Push"
+        ],
+        "recipient_ids": [
+          "STU-015",
+          "PAR-014"
+        ],
+        "sent_at": "2026-11-02T10:00:00+05:30",
+        "read_status": true,
+        "acknowledged_status": true
+      },
+      {
+        "notification_id": "NTF-002",
+        "type": "PTM Reminder",
+        "title": "Senior & Middle School PTM - Saturday 12 Dec 2026",
+        "message": "Please book your 15-minute slot with Grade Coordinators via the Parent Portal.",
+        "reference_id": "AY-2026-27",
+        "channels": [
+          "In-app",
+          "Email",
+          "WhatsApp"
+        ],
+        "recipient_ids": [
+          "PAR-001",
+          "PAR-011"
+        ],
+        "sent_at": "2026-12-04T09:30:00+05:30",
+        "read_status": true,
+        "acknowledged_status": false
+      },
+      {
+        "notification_id": "NTF-003",
+        "type": "Timetable / Room Change",
+        "title": "Grade 8A Friday Math P4 Moved to Math Lab - 1",
+        "message": "Grade 8A Mathematics Period 4 on Friday will be held in RM-LAB-MAT.",
+        "reference_id": "TTE-8A-FRI-P4",
+        "channels": [
+          "In-app",
+          "Push"
+        ],
+        "recipient_ids": [
+          "STU-007",
+          "STU-008",
+          "FAC-003"
+        ],
+        "sent_at": "2026-12-04T14:00:00+05:30",
+        "read_status": true,
+        "acknowledged_status": true
+      },
+      {
+        "notification_id": "NTF-004",
+        "type": "Substitution Request",
+        "title": "Substitution Assigned for Monday P4 (BLK-11A)",
+        "message": "Assigned to Rajeshwar Iyer covering Neha Kapoor (ABS-001). Continuity brief attached.",
+        "reference_id": "SUB-001",
+        "channels": [
+          "In-app",
+          "Push",
+          "WhatsApp"
+        ],
+        "recipient_ids": [
+          "FAC-003"
+        ],
+        "sent_at": "2026-12-06T18:05:00+05:30",
+        "read_status": true,
+        "acknowledged_status": true
+      }
+    ],
+    "approval_workflows_and_audit_logs": [
+      {
+        "workflow_id": "WFL-001",
+        "workflow_type": "Curriculum Approval",
+        "entity_id": "CV-IBMAT-11-V1",
+        "initiated_by_id": "FAC-003",
+        "current_approver_id": "FAC-001",
+        "state": "Approved",
+        "updated_at": "2026-05-22T15:10:00+05:30"
+      },
+      {
+        "workflow_id": "WFL-002",
+        "workflow_type": "Workload Sign-off",
+        "entity_id": "WKL-ENG-01",
+        "initiated_by_id": "FAC-005",
+        "current_approver_id": "FAC-001",
+        "state": "Pending Principal Sign-Off",
+        "updated_at": "2026-12-03T11:20:00+05:30"
+      },
+      {
+        "workflow_id": "WFL-003",
+        "workflow_type": "Result Publication",
+        "entity_id": "ASM-003",
+        "initiated_by_id": "FAC-003",
+        "current_approver_id": "FAC-002",
+        "state": "Published",
+        "updated_at": "2026-11-02T09:50:00+05:30"
+      },
+      {
+        "workflow_id": "WFL-004",
+        "workflow_type": "Timetable Publishing",
+        "entity_id": "TT-V1.2",
+        "initiated_by_id": "FAC-008",
+        "current_approver_id": "FAC-001",
+        "state": "Published",
+        "updated_at": "2026-07-15T16:40:00+05:30"
+      }
+    ]
+  },
+  "module_10_vetriea_intelligence_and_role_dashboards": {
+    "super_admin": {
+      "role": "Super Admin",
+      "scope": "Platform-wide Enterprise Intelligence",
+      "kpis": {
+        "total_institutions": 128,
+        "active_users": 26430,
+        "platform_uptime_pct": 99.98,
+        "module_adoption_pct": 91.4
+      },
+      "charts_and_trends": {
+        "module_adoption": [
+          {
+            "module": "Admissions & CRM",
+            "adoption_pct": 94
+          },
+          {
+            "module": "Curriculum & Workload",
+            "adoption_pct": 92
+          },
+          {
+            "module": "AI Timetable & Substitution",
+            "adoption_pct": 89
+          },
+          {
+            "module": "Finance & INR Ledgers",
+            "adoption_pct": 95
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "SA-T1",
+          "title": "Review multi-tenant Redis cluster failover audit",
+          "priority": "High"
+        },
+        {
+          "task_id": "SA-T2",
+          "title": "Approve IBDP 2027 curriculum pack rollout to 18 schools",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Provision New Institution",
+        "Inspect Tenant Telemetry",
+        "Manage Global Feature Flags"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-SA-01",
+          "title": "AI Substitution Engine Saved 412 Coordinator Hours/Month",
+          "confidence": 0.94,
+          "rationale": "Automated rank-matching across 128 institutions reduced manual substitution turnaround from 28 mins to 2.4 mins.",
+          "recommended_action": "Enable auto-notify on WhatsApp channel for Tier-1 campuses."
+        }
+      ]
+    },
+    "school_admin": {
+      "role": "School Admin",
+      "persona_faculty_id": "FAC-016",
+      "institution_id": "INST-VGA-001",
+      "kpis": {
+        "total_enrolment": 697,
+        "total_staff": 19,
+        "student_attendance_pct": 94.98,
+        "fee_collection_inr": 132450000,
+        "academic_progress_pct": 84.6
+      },
+      "charts_and_trends": {
+        "daily_attendance_7d": [
+          94.2,
+          95.1,
+          93.8,
+          94.7,
+          94.98
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "ADM-T1",
+          "title": "Approve Aquatics Center vendor invoice EXP-2026-11-03 (₹1,92,000)",
+          "priority": "High"
+        },
+        {
+          "task_id": "ADM-T2",
+          "title": "Review Grade 11 IBCS-HL waitlist capacity (+3 seats)",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Broadcast Campus Notice",
+        "Inspect Daily Attendance",
+        "Open Facility Schedule"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-ADM-01",
+          "title": "Computer Lab - 1 Utilization Reached 92% Peak",
+          "confidence": 0.91,
+          "rationale": "IBCS-HL oversubscription (+3 students) and IGCSE 0478 practicals coincide on Wed/Thu mornings.",
+          "recommended_action": "Open secondary 15-seat seminar pod or shift MSCS to Friday P2."
+        }
+      ]
+    },
+    "principal": {
+      "role": "Principal",
+      "persona_faculty_id": "FAC-001",
+      "institution_id": "INST-VGA-001",
+      "kpis": {
+        "institutional_health_pulse": 91.2,
+        "avg_grade_performance_pct": 82.4,
+        "learning_outcome_mastery_pct": 79.8,
+        "workload_signoffs_pending": 1
+      },
+      "charts_and_trends": {
+        "grade_performance_index": [
+          {
+            "division": "Primary",
+            "avg_pct": 86.2
+          },
+          {
+            "division": "Middle School",
+            "avg_pct": 81.5
+          },
+          {
+            "division": "Senior IGCSE",
+            "avg_pct": 79.4
+          },
+          {
+            "division": "Senior IBDP",
+            "avg_pct": 82.6
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "PRN-T1",
+          "title": "Sign off English Department Workload Sheet (WKL-ENG-01)",
+          "priority": "High"
+        },
+        {
+          "task_id": "PRN-T2",
+          "title": "Finalize IBDP Chemistry Educator offer panel (REC-001)",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Review Workload Approvals",
+        "Inspect Learning Gap Trends",
+        "Convene HOD Sync"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-PRN-01",
+          "title": "Grade 9 Physics Formative Intervention Opportunity",
+          "confidence": 0.89,
+          "rationale": "14% of Grade 9 cohort remains Emerging on LO-9P-01 (Speed-Time Graphs), correlating with >10% absence in SEC-9B.",
+          "recommended_action": "Approve weekly Physics clinic led by FAC-010."
+        }
+      ]
+    },
+    "grade_coordinator": {
+      "role": "Grade Coordinator",
+      "persona_faculty_id": "FAC-008",
+      "assigned_grade_id": "GRD-09",
+      "kpis": {
+        "grade_students": 84,
+        "sections_count": 3,
+        "grade_attendance_pct": 93.4,
+        "active_attendance_alerts": 1
+      },
+      "charts_and_trends": {
+        "section_comparison": [
+          {
+            "section_id": "SEC-9A",
+            "attendance_pct": 95.8,
+            "avg_assessment_pct": 84.2
+          },
+          {
+            "section_id": "SEC-9B",
+            "attendance_pct": 89.6,
+            "avg_assessment_pct": 75.8
+          },
+          {
+            "section_id": "SEC-9C",
+            "attendance_pct": 94.8,
+            "avg_assessment_pct": 81.9
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "GC-T1",
+          "title": "Follow up on chronic absence alert CAA-001 (Kunal Verma - 9B, 82.35%)",
+          "priority": "High"
+        },
+        {
+          "task_id": "GC-T2",
+          "title": "Confirm Grade 9 PTM parent slot allocation",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Call Parent PAR-011",
+        "Compare Section Mastery",
+        "Send Grade 9 Advisory"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-GC-01",
+          "title": "Section 9B Morning Absence Pattern Detected",
+          "confidence": 0.87,
+          "rationale": "Section 9B attendance trails 9A by 6.2% predominantly during Monday/Wednesday Period 1.",
+          "recommended_action": "Trigger automated PTM outreach for flagged 9B families."
+        }
+      ]
+    },
+    "hod": {
+      "role": "Head of Department (HOD)",
+      "persona_faculty_id": "FAC-003",
+      "department_id": "DEPT-MAT",
+      "kpis": {
+        "department_faculty_count": 3,
+        "total_weekly_dept_lessons": 51,
+        "curriculum_coverage_pct": 78.5,
+        "assessment_pass_rate_pct": 94.2
+      },
+      "charts_and_trends": {
+        "subject_coverage": [
+          {
+            "subject_id": "MSMAT",
+            "planned_pct": 80,
+            "actual_pct": 80
+          },
+          {
+            "subject_id": "IGMAT",
+            "planned_pct": 78,
+            "actual_pct": 76
+          },
+          {
+            "subject_id": "IBMAT-HL",
+            "planned_pct": 80,
+            "actual_pct": 79.5
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "HOD-T1",
+          "title": "Acknowledge Monday P4 IB Math HL substitution SUB-001",
+          "priority": "High"
+        },
+        {
+          "task_id": "HOD-T2",
+          "title": "Review Grade 8 intervention progress for STU-008 (Resolved +24.5%)",
+          "priority": "Low"
+        }
+      ],
+      "quick_actions": [
+        "Approve Lesson Plans",
+        "Balance Split Teaching Load",
+        "Audit Question Bank"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-HOD-01",
+          "title": "Split Teaching Model Improved IB Math HL Coverage Velocity",
+          "confidence": 0.92,
+          "rationale": "Dividing Calculus (FAC-003) and Vectors/Proofs (FAC-009) eliminated topic backlog across Term 1.",
+          "recommended_action": "Replicate split-strand structure for Term 2 Statistics & Probability."
+        }
+      ]
+    },
+    "teacher": {
+      "role": "Teacher",
+      "persona_faculty_id": "FAC-010",
+      "kpis": {
+        "todays_lessons": 4,
+        "assigned_classes_count": 4,
+        "pending_assessments_to_grade": 1,
+        "active_interventions": 1
+      },
+      "todays_schedule": [
+        {
+          "timetable_entry_id": "TTE-9A-MON-P1",
+          "time": "08:00-08:40",
+          "section_id": "SEC-9A",
+          "subject_id": "IGPHY",
+          "room_id": "RM-LAB-PHY"
+        }
+      ],
+      "my_classes": [
+        "SEC-9A",
+        "SEC-9B",
+        "SEC-9C",
+        "SEC-11A"
+      ],
+      "charts_and_trends": {
+        "class_lo_mastery": [
+          {
+            "lo_id": "LO-9P-01",
+            "proficient_or_advanced_pct": 76
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "TCH-T1",
+          "title": "Grade ASM-004 Physics Lab Investigation submissions (29 pending)",
+          "priority": "High"
+        },
+        {
+          "task_id": "TCH-T2",
+          "title": "Recover 10-min variance from SLN-002 in next lab slot",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Mark Lesson Attendance",
+        "Open Gradebook",
+        "Launch AI Worksheet Generator"
+      ],
+      "ai_assistant_prompts": [
+        "Generate 3 IGCSE Paper 6 speed-time graph remediation questions for LO-9P-01",
+        "Summarize common misconceptions from ASM-002 Section 9B"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-TCH-01",
+          "title": "AI Worksheet Ready for STU-012 Kinematics Gap",
+          "confidence": 0.9,
+          "rationale": "STU-012 scored 42% on LO-9P-01 and prefers scaffolded visual graph comparison.",
+          "recommended_action": "Assign AI-WS-9P-07 directly from Intervention INTV-002."
+        }
+      ]
+    },
+    "hr_manager": {
+      "role": "HR Manager",
+      "persona_faculty_id": "FAC-017",
+      "kpis": {
+        "total_employees": 19,
+        "present_today": 18,
+        "pending_leave_requests": 2,
+        "open_positions": 3,
+        "appraisals_completed_pct": 50
+      },
+      "charts_and_trends": {
+        "leave_breakdown_term": [
+          {
+            "leave_type": "Casual Leave",
+            "count": 2
+          },
+          {
+            "leave_type": "Sick Leave",
+            "count": 1
+          },
+          {
+            "leave_type": "Privilege Leave",
+            "count": 1
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "HR-T1",
+          "title": "Process Casual Leave LVR-002 for Deepa Joshi (FAC-011)",
+          "priority": "High"
+        },
+        {
+          "task_id": "HR-T2",
+          "title": "Confirm Dec 9 Final Panel calendar for Dr. Bhavana Shetty (REC-001)",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Approve Leave Queue",
+        "Schedule Panel Interview",
+        "Track KRA Completions"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-HR-01",
+          "title": "Critical Hire Impact on Senior Chemistry Capacity",
+          "confidence": 0.93,
+          "rationale": "Closing REC-001 before Term 2 exam prep frees 8 hrs/wk of Vice Principal FAC-002 teaching load.",
+          "recommended_action": "Fast-track background check immediately after Dec 9 panel."
+        }
+      ]
+    },
+    "accounts_team": {
+      "role": "Accounts Team",
+      "persona_faculty_id": "FAC-018",
+      "kpis": {
+        "total_collections_inr": 132450000,
+        "outstanding_receivables_inr": 16050000,
+        "monthly_operating_expenses_inr": 7527000,
+        "pending_reconciliation_entries": 3
+      },
+      "charts_and_trends": {
+        "monthly_collection_trends_inr": [
+          {
+            "month": "2026-06",
+            "collected_inr": 48500000
+          },
+          {
+            "month": "2026-07",
+            "collected_inr": 14200000
+          },
+          {
+            "month": "2026-08",
+            "collected_inr": 8100000
+          },
+          {
+            "month": "2026-09",
+            "collected_inr": 6400000
+          },
+          {
+            "month": "2026-10",
+            "collected_inr": 9250000
+          },
+          {
+            "month": "2026-11",
+            "collected_inr": 46000000
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "ACC-T1",
+          "title": "Clear 3 unmatched HDFC Escrow entries (REC-FIN-01)",
+          "priority": "High"
+        },
+        {
+          "task_id": "ACC-T2",
+          "title": "Send Term 2 overdue notice for INV-2026-003 (₹1,40,000)",
+          "priority": "High"
+        }
+      ],
+      "quick_actions": [
+        "Trigger Fee Reminders",
+        "Export GST/TDS Ledger",
+        "Reconcile Bank Feed"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-ACC-01",
+          "title": "Overdue Fee Risk Clustered in Non-AutoPay Accounts",
+          "confidence": 0.88,
+          "rationale": "74% of Term 2 overdue balances belong to manual NEFT payers lacking WhatsApp payment links.",
+          "recommended_action": "Attach one-click UPI/NetBanking link to NTF reminders."
+        }
+      ]
+    },
+    "admissions_team": {
+      "role": "Admissions Team",
+      "persona_faculty_id": "FAC-019",
+      "kpis": {
+        "total_enquiries": 640,
+        "confirmed_enrolments": 186,
+        "conversion_rate_pct": 29.06,
+        "waitlisted_applicants": 28
+      },
+      "charts_and_trends": {
+        "program_wise_admissions": [
+          {
+            "programme": "Cambridge Early Years",
+            "enquiries": 165,
+            "applications": 110,
+            "confirmed_enrolments": 54
+          },
+          {
+            "programme": "Cambridge Primary",
+            "enquiries": 180,
+            "applications": 118,
+            "confirmed_enrolments": 52
+          },
+          {
+            "programme": "CBSE (Middle)",
+            "enquiries": 155,
+            "applications": 98,
+            "confirmed_enrolments": 44
+          },
+          {
+            "programme": "IGCSE (Grades 9-10)",
+            "enquiries": 82,
+            "applications": 52,
+            "confirmed_enrolments": 22
+          },
+          {
+            "programme": "IBDP (Grades 11-12)",
+            "enquiries": 58,
+            "applications": 34,
+            "confirmed_enrolments": 14
+          }
+        ],
+        "top_sources": [
+          {
+            "source_id": "SRC-WEB",
+            "source_name": "Website",
+            "enquiries": 260,
+            "applications": 174,
+            "confirmed_enrolments": 82,
+            "conversion_pct": 31.54
+          },
+          {
+            "source_id": "SRC-REF",
+            "source_name": "Referrals",
+            "enquiries": 145,
+            "applications": 108,
+            "confirmed_enrolments": 56,
+            "conversion_pct": 38.62
+          },
+          {
+            "source_id": "SRC-SOC",
+            "source_name": "Social Media",
+            "enquiries": 155,
+            "applications": 82,
+            "confirmed_enrolments": 28,
+            "conversion_pct": 18.06
+          },
+          {
+            "source_id": "SRC-EVT",
+            "source_name": "Events",
+            "enquiries": 80,
+            "applications": 48,
+            "confirmed_enrolments": 20,
+            "conversion_pct": 25
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "ADM-T1",
+          "title": "Follow up Offer APP-2026-002 (Meenakshi Iyer, expires 20-Jun)",
+          "priority": "High"
+        },
+        {
+          "task_id": "ADM-T2",
+          "title": "Schedule campus tour for New applicant APP-2026-005",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Log New Enquiry",
+        "Issue Offer Letter",
+        "Update Waitlist"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-ADMT-01",
+          "title": "Parent Referrals Yield 2.1x Higher Conversion Than Social Ads",
+          "confidence": 0.95,
+          "rationale": "Referral enquiries convert at 38.62% vs 18.06% for paid social campaigns.",
+          "recommended_action": "Allocate Term 2 Open House ambassador incentives to active PTA parents."
+        }
+      ]
+    },
+    "student": {
+      "role": "Student",
+      "persona_student_id": "STU-015",
+      "section_id": "SEC-11A",
+      "kpis": {
+        "attendance_pct": 94.12,
+        "overall_average_pct": 92.5,
+        "upcoming_assignments_count": 1,
+        "learning_outcomes_advanced": 1
+      },
+      "personal_schedule_monday": [
+        {
+          "timetable_entry_id": "TTE-11A-MON-P2",
+          "time": "08:40-09:20",
+          "subject_id": "IBMAT-HL",
+          "teacher_id": "FAC-003",
+          "room_id": "RM-301"
+        },
+        {
+          "timetable_entry_id": "TTE-11A-MON-P4",
+          "time": "10:10-10:50",
+          "subject_id": "IBMAT-HL",
+          "teacher_id": "FAC-003",
+          "room_id": "RM-301",
+          "note": "Substitute FAC-003 covering FAC-009"
+        }
+      ],
+      "charts_and_trends": {
+        "subject_performance": [
+          {
+            "subject_id": "IBMAT-HL",
+            "latest_pct": 92.5,
+            "grade_band": "A+"
+          }
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "STU-T1",
+          "title": "Prepare IB Math AA HL Exploration (IA) Topic Proposal",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Download Practice Past Papers",
+        "View Exam Blueprints",
+        "Ask Vetriea Study Tutor"
+      ],
+      "ai_learning_assistant": {
+        "suggested_focus": "Paper 1 non-calculator algebraic limit fluency",
+        "sample_prompt": "Quiz me on 3 constrained optimization problems matching LO-11M-01."
+      },
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-STU-01",
+          "title": "Ready for IBDP Math HL Paper 3 Extension Track",
+          "confidence": 0.93,
+          "rationale": "Consistent upward trend (85% -> 89% -> 92.5%) in LO-11M-01 Optimization mastery.",
+          "recommended_action": "Explore Olympiad calculus extension pack on portal."
+        }
+      ]
+    },
+    "parent": {
+      "role": "Parent",
+      "persona_parent_id": "PAR-001",
+      "linked_children": [
+        {
+          "student_id": "STU-006",
+          "name": "Riya Sharma",
+          "grade_id": "GRD-06",
+          "section_id": "SEC-6A",
+          "attendance_pct": 94.12,
+          "fee_balance_inr": 0
+        },
+        {
+          "student_id": "STU-011",
+          "name": "Arjun Sharma",
+          "grade_id": "GRD-09",
+          "section_id": "SEC-9A",
+          "attendance_pct": 94.12,
+          "fee_balance_inr": 45000
+        }
+      ],
+      "kpis": {
+        "combined_fee_balance_inr": 45000,
+        "avg_children_attendance_pct": 94.12,
+        "unread_updates": 1
+      },
+      "charts_and_trends": {
+        "performance_trend_arjun_igphy": [
+          72,
+          79,
+          84
+        ]
+      },
+      "pending_tasks": [
+        {
+          "task_id": "PAR-T1",
+          "title": "Clear pending Term 2 balance ₹45,000 for INV-2026-002 (Arjun Sharma)",
+          "priority": "High"
+        },
+        {
+          "task_id": "PAR-T2",
+          "title": "Acknowledge Senior/Middle School PTM notice NTF-002",
+          "priority": "Medium"
+        }
+      ],
+      "quick_actions": [
+        "Pay ₹45,000 Online",
+        "Book Dec 12 PTM Slot",
+        "View Arjun Gradebook"
+      ],
+      "important_updates": [
+        "NTF-002: Senior & Middle School PTM - Saturday 12 Dec 2026"
+      ],
+      "vetriea_ai_insights": [
+        {
+          "card_id": "AI-PAR-01",
+          "title": "Arjun Showing +12% Improvement in IGCSE Physics Kinematics",
+          "confidence": 0.91,
+          "rationale": "Scored 84% (Grade A) on ASM-002 after mastering speed-time area partitioning.",
+          "recommended_action": "Encourage consistent SI unit checks on multi-step calculations."
+        }
+      ]
+    }
+  }
+}

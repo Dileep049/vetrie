@@ -63,7 +63,7 @@ async function main() {
     createdAt: now,
     updatedAt: now,
   })
-  const { INITIAL_ROLES, INITIAL_USERS, INITIAL_AUDIT_LOGS } = await import('../../../frontend/src/features/access-control/data/mockData.js')
+  const { INITIAL_ROLES, INITIAL_USERS, INITIAL_AUDIT_LOGS } = await import('../../../Vetrie-Final-Frontend-main/src/features/access-control/data/mockData.js')
   await Role.insertMany(INITIAL_ROLES)
   const [
     { INITIAL_TENANTS, INITIAL_SCHOOLS, INITIAL_PLANS, INITIAL_SUBSCRIPTIONS },
@@ -73,12 +73,12 @@ async function main() {
     { INITIAL_TRANSACTIONS, INITIAL_FEE_STRUCTURES, INITIAL_FEE_PAYMENTS },
     { INITIAL_TICKETS },
   ] = await Promise.all([
-    import('../../../frontend/src/features/super-admin/data/mockData.js'),
-    import('../../../frontend/src/features/school/data/mockData.js'),
-    import('../../../frontend/src/features/academics/data/mockData.js'),
-    import('../../../frontend/src/features/operations/data/mockData.js'),
-    import('../../../frontend/src/features/finance/data/mockData.js'),
-    import('../../../frontend/src/features/support/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/super-admin/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/school/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/academics/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/operations/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/finance/data/mockData.js'),
+    import('../../../Vetrie-Final-Frontend-main/src/features/support/data/mockData.js'),
   ])
   await seedCollection(TenantModel, INITIAL_TENANTS)
   await seedCollection(SchoolModel, INITIAL_SCHOOLS)

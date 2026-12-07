@@ -17,6 +17,9 @@ dump.rdb
 logs/
 *.log
 
+# Archives
+*.zip
+
 # OS & editor files
 .DS_Store
 .vscode/*
