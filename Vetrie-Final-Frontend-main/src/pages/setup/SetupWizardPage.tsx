@@ -259,7 +259,7 @@ function WizardShell({ state, isSuperAdmin, query }: { state: SetupState; isSupe
                   )}
                 </div>
                 <p className="text-xs text-[var(--color-muted)]">
-                  Step {index + 1} of {steps.length}: {def.label} — {state.schoolName || 'Vetriea School'}
+                  Step {index + 1} of {steps.length}: {def.label} — {state.schoolName || 'Vetriea Eduverse'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

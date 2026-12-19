@@ -14,14 +14,14 @@ interface DummyAccount {
 export const DUMMY_ACCOUNTS: DummyAccount[] = [
   {
     email: 'superadmin@mbw.in',
-    password: 'Superadmin@123',
+    password: 'Vtr!Sup#8kP2$mN9',
     role: 'super_admin',
     firstName: 'Super',
     lastName: 'Admin',
   },
   {
     email: 'admin@mbw.in',
-    password: 'Admin@123',
+    password: 'Vtr!Adm#4qL7$xR5',
     role: 'admin',
     firstName: 'School',
     lastName: 'Admin',
@@ -31,7 +31,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'hr@mbw.in',
-    password: 'Hr@123',
+    password: 'Vtr!Hrm#6wT3$vB8',
     role: 'hr',
     firstName: 'HR',
     lastName: 'Manager',
@@ -41,7 +41,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'principal@mbw.in',
-    password: 'Principal@123',
+    password: 'Vtr!Prn#9zJ4$cK2',
     role: 'principal',
     firstName: 'School',
     lastName: 'Principal',
@@ -51,7 +51,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'hod@mbw.in',
-    password: 'Hod@123',
+    password: 'Vtr!Hod#3nM8$pW6',
     role: 'hod',
     firstName: 'Head of',
     lastName: 'Department',
@@ -61,7 +61,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'crm@mbw.in',
-    password: 'Crm@123',
+    password: 'Vtr!Cre#5yG9$fD4',
     role: 'crm',
     firstName: 'CRE',
     lastName: 'Executive',
@@ -71,7 +71,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'accounts@mbw.in',
-    password: 'Accounts@123',
+    password: 'Vtr!Acc#7hS2$tQ9',
     role: 'accounts',
     firstName: 'Chief',
     lastName: 'Accountant',
@@ -81,7 +81,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'staff@mbw.in',
-    password: 'Staff@123',
+    password: 'Vtr!Stf#2rV6$bN3',
     role: 'staff',
     firstName: 'Office',
     lastName: 'Staff',
@@ -91,7 +91,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'dileep.kumar@school.edu',
-    password: 'Teacher@123',
+    password: 'Vtr!Tch#8mK5$jL7',
     role: 'teacher',
     firstName: 'Dileep',
     lastName: 'Kumar',
@@ -101,7 +101,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'parent@mbw.in',
-    password: 'Parent@123',
+    password: 'Vtr!Par#4dX9$wZ6',
     role: 'parent',
     firstName: 'Sarah',
     lastName: 'Parent',
@@ -111,7 +111,7 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
   },
   {
     email: 'student@mbw.in',
-    password: 'Student@123',
+    password: 'Vtr!Stu#6cF3$gH8',
     role: 'student',
     firstName: 'Alex',
     lastName: 'Student',

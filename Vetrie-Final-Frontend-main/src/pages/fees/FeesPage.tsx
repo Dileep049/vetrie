@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IndianRupee, Plus, Pencil, Trash2, CreditCard } from 'lucide-react'
+import { IndianRupee, Plus, CreditCard } from 'lucide-react'
 import type { FeeStructure, FeePayment } from '@/features/finance/types/fees'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -14,7 +14,7 @@ import { RecordPaymentDialog } from '@/features/finance/components/RecordPayment
 import { FeeStructureStatusBadge, FeePaymentStatusBadge } from '@/features/finance/components/StatusBadges'
 import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Tabs, TabsList, TabsTrigger, TabsContent,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -148,15 +148,18 @@ export default function FeesPage() {
                     )}
                   </div>
                 )}
-                rowActions={(row) => (
-                  <RowActionsMenu>
-                    {can('fees.create') && row.dueAmount > 0 && (
-                      <DropdownMenuItem onClick={() => setRecording(row)}>
-                        <CreditCard className="mr-2 h-4 w-4" /> Record Payment
-                      </DropdownMenuItem>
-                    )}
-                  </RowActionsMenu>
-                )}
+                rowActions={(row) =>
+                  can('fees.create') && row.dueAmount > 0 ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setRecording(row)}
+                      className="gap-1.5 border-[#BFE6EE] text-[#082B4C] hover:bg-[#E6F4F9]"
+                    >
+                      <CreditCard className="h-3.5 w-3.5 text-[#008C95]" /> Record
+                    </Button>
+                  ) : null
+                }
               />
             </CardContent>
           </Card>
@@ -187,18 +190,12 @@ export default function FeesPage() {
                   </div>
                 )}
                 rowActions={(row) => (
-                  <RowActionsMenu>
-                    {can('fees.update') && (
-                      <DropdownMenuItem onClick={() => { setEditingStructure(row); setStructureFormOpen(true) }}>
-                        <Pencil className="mr-2 h-4 w-4" /> Edit
-                      </DropdownMenuItem>
-                    )}
-                    {can('fees.delete') && (
-                      <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeletingStructure(row)}>
-                        <Trash2 className="mr-2 h-4 w-4" /> Delete
-                      </DropdownMenuItem>
-                    )}
-                  </RowActionsMenu>
+                  <TableRowActions
+                    editLabel="Edit fee structure"
+                    deleteLabel="Delete fee structure"
+                    onEdit={can('fees.update') ? () => { setEditingStructure(row); setStructureFormOpen(true) } : undefined}
+                    onDelete={can('fees.delete') ? () => setDeletingStructure(row) : undefined}
+                  />
                 )}
               />
             </CardContent>

@@ -66,11 +66,11 @@ export function LeadFormDialog({ open, onOpenChange, lead, onSubmit, isLoading }
         <DialogHeader><DialogTitle>{lead ? 'Edit Lead' : 'New Lead'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Name" error={errors.name?.message} {...register('name')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
             <Input label="Phone" error={errors.phone?.message} {...register('phone')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Source</label>
               <Select value={source} onValueChange={(v) => setValue('source', v as LeadSource)}>
@@ -86,7 +86,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, onSubmit, isLoading }
             </div>
             <Input label="Interested Class" {...register('interestedClass')} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Status</label>
               <Select value={status} onValueChange={(v) => setValue('status', v as LeadStatus)}>

@@ -50,21 +50,24 @@ export default function AcademicSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Academic setup</h1>
-        <p className="mt-1 text-sm text-[#4B6580]">Everything configured during school setup, editable at any time.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-[#D5E6F2] bg-white px-5 py-4 shadow-[var(--shadow-sm)]">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#082B4C] via-[#008C95] to-[#00C9D2]" />
+        <div className="pl-1">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Academic setup</h1>
+          <p className="mt-1 text-sm text-[#52677D]">Everything configured during school setup, editable at any time.</p>
+        </div>
       </div>
 
-      <nav className="flex gap-1.5 overflow-x-auto rounded-xl border border-[#D8E7F3] bg-[#EAF2F8] p-1">
+      <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#D5E6F2] bg-[#E4F2F8] p-1.5">
         {tabs.map((t) => (
           <Link
             key={t.slug}
             to={`/settings/academic/${t.slug}${query}`}
             className={cn(
-              'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-all',
+              'whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-all',
               t.slug === active.slug
-                ? 'bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-sm'
-                : 'text-[#4B6580] hover:text-[#071C3D]',
+                ? 'bg-gradient-to-r from-[#082B4C] to-[#008C95] text-white shadow-sm'
+                : 'text-[#52677D] hover:bg-white/60 hover:text-[#0B1F3A]',
             )}
           >
             {t.label}

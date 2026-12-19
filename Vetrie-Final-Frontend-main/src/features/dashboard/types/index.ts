@@ -24,8 +24,53 @@ export interface DashboardEvent {
   type: string
 }
 
+export interface StudentDistributionSlice {
+  name: string
+  count: number
+  pct: number
+  color: string
+}
+
+export interface AttendanceOverviewBar {
+  day: string
+  date: string
+  pct: number
+  present: number
+  total: number
+}
+
+export interface RecentStudentRow {
+  id: string
+  admissionNumber: string
+  name: string
+  class: string
+  division: string
+  gender: string
+  admissionDate: string
+  status: string
+  avatarUrl?: string
+}
+
+export interface DashboardScheduleItem {
+  id: string
+  time: string
+  subject: string
+  classSection: string
+  kind: 'lesson' | 'break'
+}
+
 export interface DashboardData {
+  academicYearLabel?: string
   stats: DashboardStat[]
+  studentDistribution?: StudentDistributionSlice[]
+  attendanceOverview?: AttendanceOverviewBar[]
+  examStatus?: {
+    upcoming: number
+    ongoing: number
+    completed: number
+  }
+  recentStudents?: RecentStudentRow[]
+  todaySchedule?: DashboardScheduleItem[]
   revenueData: { month: string; revenue: number; admissions: number }[]
   attendanceData: { name: string; value: number; color: string }[]
   recentActivities: DashboardActivity[]

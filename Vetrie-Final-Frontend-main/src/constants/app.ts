@@ -1,5 +1,5 @@
-export const APP_NAME = 'Vetriea'
-export const APP_TAGLINE = 'Enterprise School ERP Platform'
+export const APP_NAME = 'Vetriea Eduverse'
+export const APP_TAGLINE = 'Enterprise Education Platform'
 export const APP_VERSION = '1.0.0'
 
 export const BRAND_COLORS = {

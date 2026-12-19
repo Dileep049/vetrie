@@ -10,46 +10,49 @@
 }
 
 :root {
-  --color-primary: #00a8b5;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #07547b;
-  --color-secondary-foreground: #ffffff;
-  --color-tertiary: #062b55;
-  --color-tertiary-foreground: #e5f5fc;
-  --color-dark: #062b55;
-  --color-turquoise: #00c9cc;
-  --color-cyan: #35e8f2;
-  --color-ice: #e5f5fc;
-  --color-background: #f2f8fc;
-  --color-surface-subtle: #eaf4fb;
-  --color-foreground: #071c3d;
-  --color-muted: #4b6580;
-  --color-muted-foreground: #7b93ab;
-  --color-card: #ffffff;
-  --color-card-foreground: #071c3d;
-  --color-border: #d8e7f3;
-  --color-input: #cfe0ee;
-  --color-ring: #00c9cc;
-  --color-sidebar: #ffffff;
-  --color-sidebar-foreground: #071c3d;
-  --color-sidebar-accent: #e5f5fc;
-  --color-navbar: #ffffff;
-  --color-navbar-foreground: #071c3d;
-  --color-button: #07547b;
-  --color-button-foreground: #ffffff;
-  --color-hover: #008c9e;
-  --color-success: #16a34a;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-  --color-chart-1: #00b4c2;
-  --color-chart-2: #07547b;
-  --color-chart-3: #10b981;
-  --color-chart-4: #f59e0b;
-  --color-chart-5: #6366f1;
-  --shadow-sm: 0 2px 6px -1px rgb(6 43 85 / 0.05), 0 1px 2px -1px rgb(6 43 85 / 0.04);
-  --shadow-md: 0 8px 20px -6px rgb(6 43 85 / 0.08), 0 2px 6px -2px rgb(6 43 85 / 0.04);
-  --shadow-lg: 0 16px 34px -10px rgb(6 43 85 / 0.11), 0 6px 14px -6px rgb(0 168 181 / 0.08);
-  --shadow-xl: 0 24px 52px -14px rgb(6 43 85 / 0.16), 0 8px 20px -8px rgb(0 168 181 / 0.1);
+  --color-primary: #008C95;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #082B4C;
+  --color-secondary-foreground: #FFFFFF;
+  --color-tertiary: #061D35;
+  --color-tertiary-foreground: #E5F5FC;
+  --color-dark: #061D35;
+  --color-navy: #082B4C;
+  --color-navy-dark: #061D35;
+  --color-teal: #008C95;
+  --color-turquoise: #00C9D2;
+  --color-cyan: #00C9D2;
+  --color-ice: #E6F4F9;
+  --color-background: #EDF6FA;
+  --color-surface-subtle: #E4F2F8;
+  --color-foreground: #0B1F3A;
+  --color-muted: #52677D;
+  --color-muted-foreground: #748CA3;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0B1F3A;
+  --color-border: #D5E6F2;
+  --color-input: #C9DFEE;
+  --color-ring: #00C9D2;
+  --color-sidebar: #061D35;
+  --color-sidebar-foreground: #F0F8FF;
+  --color-sidebar-accent: #008C95;
+  --color-navbar: #FFFFFF;
+  --color-navbar-foreground: #0B1F3A;
+  --color-button: #082B4C;
+  --color-button-foreground: #FFFFFF;
+  --color-hover: #008C95;
+  --color-success: #16A34A;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-chart-1: #008C95;
+  --color-chart-2: #00C9D2;
+  --color-chart-3: #082B4C;
+  --color-chart-4: #10B981;
+  --color-chart-5: #F59E0B;
+  --shadow-sm: 0 2px 10px -2px rgb(6 29 53 / 0.06), 0 1px 3px -1px rgb(6 29 53 / 0.04);
+  --shadow-md: 0 10px 26px -8px rgb(6 29 53 / 0.10), 0 4px 10px -4px rgb(0 140 149 / 0.06);
+  --shadow-lg: 0 18px 40px -12px rgb(6 29 53 / 0.14), 0 8px 18px -6px rgb(0 140 149 / 0.10);
+  --shadow-xl: 0 28px 60px -16px rgb(6 29 53 / 0.22), 0 10px 24px -8px rgb(0 201 210 / 0.14);
 }
 
 * {
@@ -89,7 +92,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8fb4d1;
+  background: #008C95;
 }
 
 @keyframes shimmer {
@@ -97,15 +100,30 @@ body {
   100% { background-position: 200% 0; }
 }
 
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #e5eff7 25%,
-    #f5faff 50%,
-    #e5eff7 75%
+    #e2eff7 25%,
+    #f5fbff 50%,
+    #e2eff7 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Safe area insets for notched devices & PWA */
@@ -134,7 +152,8 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .animate-fade-up {
     animation: none;
   }
 }
@@ -150,7 +169,7 @@ body {
 
   body {
     background: #ffffff !important;
-    color: #071c3d !important;
+    color: #0B1F3A !important;
   }
 
   main {
@@ -158,8 +177,8 @@ body {
   }
 
   .timetable-print-area {
+    border: none !important;
     box-shadow: none !important;
-    border: 1px solid #cbd5e1 !important;
-    break-inside: avoid;
+    padding: 0 !important;
   }
 }

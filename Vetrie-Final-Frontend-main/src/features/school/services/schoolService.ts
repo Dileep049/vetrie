@@ -7,13 +7,50 @@ import type { CampusTour, CampusTourInput } from '../types/campusTour'
 import type { ListParams, PaginatedResult } from '../types'
 import { apiGet, apiGetPaginated, apiPost, apiPut, apiPatch, apiDelete } from '@/lib/http'
 
+export interface StudentFilterParams extends ListParams {
+  tenantId?: string
+  schoolId?: string
+  searchBy?: string
+  class?: string
+  section?: string
+  gender?: string
+  enrollmentDate?: string
+}
+
+export interface StudentFilterOptions {
+  classes: string[]
+  sections: string[]
+  classSections: Record<string, string[]>
+  statuses: string[]
+  genders: string[]
+}
+
+export interface AdmissionFilterParams extends ListParams {
+  tenantId?: string
+  schoolId?: string
+  searchBy?: string
+  applyingForClass?: string
+  preferredAcademicYear?: string
+  applicationDate?: string
+}
+
+export interface AdmissionFilterOptions {
+  classes: string[]
+  academicYears: string[]
+  statuses: string[]
+}
+
 export const schoolService = {
   async getStats(tenantId?: string, schoolId?: string): Promise<SchoolEntityStats> {
     return apiGet<SchoolEntityStats>('/school/stats', { tenantId, schoolId })
   },
 
-  async getStudents(params: ListParams & { tenantId?: string; schoolId?: string } = {}): Promise<PaginatedResult<Student>> {
+  async getStudents(params: StudentFilterParams = {}): Promise<PaginatedResult<Student>> {
     return apiGetPaginated<Student>('/school/students', params)
+  },
+
+  async getStudentFilterOptions(params: { tenantId?: string; schoolId?: string } = {}): Promise<StudentFilterOptions> {
+    return apiGet<StudentFilterOptions>('/school/students/filter-options', params)
   },
 
   async getStudent(id: string): Promise<Student> {
@@ -382,8 +419,12 @@ export const schoolService = {
     await apiDelete(`/school/parents/${id}`)
   },
 
-  async getAdmissions(params: ListParams & { tenantId?: string; schoolId?: string } = {}): Promise<PaginatedResult<Admission>> {
+  async getAdmissions(params: AdmissionFilterParams = {}): Promise<PaginatedResult<Admission>> {
     return apiGetPaginated<Admission>('/school/admissions', params)
+  },
+
+  async getAdmissionFilterOptions(params: { tenantId?: string; schoolId?: string } = {}): Promise<AdmissionFilterOptions> {
+    return apiGet<AdmissionFilterOptions>('/school/admissions/filter-options', params)
   },
 
   async createAdmission(data: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'>): Promise<Admission> {

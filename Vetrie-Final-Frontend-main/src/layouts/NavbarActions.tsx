@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, ChevronDown, LogOut, Search, Settings, User } from 'lucide-react'
+import { ArrowRight, Bell, ChevronDown, KeyRound, LogOut, Search, Settings, User } from 'lucide-react'
+import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordModal'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { ThemeSwitcher } from '@/features/theme/components/ThemeSwitcher'
@@ -62,6 +63,7 @@ export function NavbarActions({ compact = false }: NavbarActionsProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const searchBoxRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -152,13 +154,13 @@ export function NavbarActions({ compact = false }: NavbarActionsProps) {
                   setMobileSearchOpen(false)
                 }
               }}
-              placeholder={compact ? 'Jump to...' : 'Search modules, pages...'}
+              placeholder={compact ? 'Search...' : 'Search modules, pages...'}
               aria-label="Global module search"
-              className="h-9 w-full rounded-xl border border-[#D2E3F0] bg-[#F4F9FD]/90 pl-9 pr-12 text-xs font-medium text-[#071C3D] placeholder:text-[#7B93AB] transition-all focus:border-[#00A8B5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#00C9CC]/15 sm:text-sm"
+              className="h-9 w-full rounded-xl border border-[#D2E3F0] bg-[#EDF6FA]/90 pl-9 pr-20 text-xs font-medium text-[#0B1F3A] placeholder:text-[#748CA3] transition-all focus:border-[#008C95] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#00C9D2]/20 sm:text-sm"
             />
             {!compact && (
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#D2E3F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#647D98] xl:inline-block">
-                Ctrl K
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#D2E3F0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#52677D] xl:inline-block">
+                Ctrl + K
               </kbd>
             )}
 
@@ -316,6 +318,13 @@ export function NavbarActions({ compact = false }: NavbarActionsProps) {
                 Profile
               </Link>
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => setChangePasswordOpen(true)}
+              className="cursor-pointer"
+            >
+              <KeyRound className="mr-2 h-4 w-4 text-[#007D91]" />
+              Change Password
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to="/settings/themes" className="cursor-pointer">
                 <Settings className="mr-2 h-4 w-4 text-[#07547B]" />
@@ -330,6 +339,7 @@ export function NavbarActions({ compact = false }: NavbarActionsProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <ChangePasswordModal open={changePasswordOpen} onOpenChange={setChangePasswordOpen} />
     </>
   )
 }

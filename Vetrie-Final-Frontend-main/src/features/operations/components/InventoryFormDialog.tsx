@@ -57,7 +57,7 @@ export function InventoryFormDialog({ open, onOpenChange, item, onSubmit, isLoad
         <DialogHeader><DialogTitle>{item ? 'Edit Item' : 'Add Inventory Item'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Item Name" error={errors.name?.message} {...register('name')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="SKU" error={errors.sku?.message} {...register('sku')} required />
             <div>
               <label className="block text-sm font-medium mb-1.5">Category</label>
@@ -74,12 +74,12 @@ export function InventoryFormDialog({ open, onOpenChange, item, onSubmit, isLoad
               </Select>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Quantity" type="number" error={errors.quantity?.message} {...register('quantity', { valueAsNumber: true })} required />
             <Input label="Unit" error={errors.unit?.message} {...register('unit')} required />
             <Input label="Reorder Level" type="number" {...register('reorderLevel', { valueAsNumber: true })} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Location" {...register('location')} />
             <Input label="Supplier" {...register('supplier')} />
           </div>

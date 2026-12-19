@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react'
-import { FileText, Plus, Pencil, Trash2, Clock, MapPin } from 'lucide-react'
+import { FileText, Plus, Clock, MapPin } from 'lucide-react'
 import type { Exam } from '@/features/academics/types/exams'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -11,7 +11,7 @@ import { ExamFormDialog } from '@/features/academics/components/ExamFormDialog'
 import { ExamStatusBadge, ExamTypeBadge } from '@/features/academics/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
@@ -153,18 +153,12 @@ export default function ExamsPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('exams.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('exams.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit exam"
+                deleteLabel="Delete exam"
+                onEdit={can('exams.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('exams.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

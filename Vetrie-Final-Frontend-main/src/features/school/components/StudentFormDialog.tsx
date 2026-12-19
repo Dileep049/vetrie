@@ -10,7 +10,7 @@ import type { Parent } from '../types/parent'
 import { schoolService } from '../services/schoolService'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
   Button, Input, Checkbox,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -233,20 +233,25 @@ export function StudentFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+        <DialogHeader module="student">
           <DialogTitle>{student ? 'Edit Student' : 'Add Student'}</DialogTitle>
+          <DialogDescription>
+            {student
+              ? 'Update student profile, guardian details, and enrollment records.'
+              : 'Register a new student profile with academic, guardian, and contact details.'}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <p className="text-xs font-medium text-[var(--color-muted)]">Personal</p>
-          <div className="grid grid-cols-2 gap-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#008C95]">Personal Details</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
             <Input label="Last Name" error={errors.lastName?.message} {...register('lastName')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Student ID / Code" {...register('studentCode')} placeholder="Auto from admission no. if blank" />
             <Input label="Admission No." error={errors.admissionNumber?.message} {...register('admissionNumber')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Roll No." error={errors.rollNumber?.message} {...register('rollNumber')} required />
             <div className="space-y-2">
               <label className="block text-sm font-medium">Photograph</label>
@@ -266,7 +271,7 @@ export function StudentFormDialog({
               <Input label="Or paste image URL" {...register('photographUrl')} placeholder="https://… or /api/uploads/…" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Date of Birth"
               type="date"
@@ -277,11 +282,10 @@ export function StudentFormDialog({
             />
             <Input label="Enrollment Date" type="date" error={errors.enrollmentDate?.message} {...register('enrollmentDate')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium mb-1.5">Gender</label>
               <Select value={gender} onValueChange={(v) => setValue('gender', v as StudentFormData['gender'])}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger label="Gender"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="male">Male</SelectItem>
                   <SelectItem value="female">Female</SelectItem>
@@ -300,7 +304,7 @@ export function StudentFormDialog({
               <input type="hidden" {...register('status')} />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Nationality" {...register('nationality')} />
             <Input label="Religion" {...register('religion')} />
             <Input label="Mother tongue" {...register('motherTongue')} />
@@ -310,16 +314,15 @@ export function StudentFormDialog({
           <p className="text-xs text-[var(--color-muted)]">
             Program, subjects, electives, and timetable are managed in the student hub → Academic Enrollment tab.
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Class" error={errors.class?.message} {...register('class')} required />
             <Input label="Section" error={errors.section?.message} {...register('section')} required />
           </div>
 
-          <p className="text-xs font-medium text-[var(--color-muted)] pt-2">Parent / emergency</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#008C95] pt-2">Parent / Emergency</p>
           <div>
-            <label className="block text-sm font-medium mb-1.5">Parent / Guardian</label>
             <Select value={parentId ?? ''} onValueChange={(v) => setValue('parentId', v)}>
-              <SelectTrigger><SelectValue placeholder="Select parent" /></SelectTrigger>
+              <SelectTrigger label="Parent / Guardian"><SelectValue placeholder="Select parent" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="">None</SelectItem>
                 {parents.map((p) => (
@@ -328,7 +331,7 @@ export function StudentFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Guardian name" {...register('guardianName')} />
             <Input label="Guardian phone" {...register('guardianPhone')} />
             <Input label="Guardian relation" {...register('guardianRelation')} />
@@ -361,7 +364,7 @@ export function StudentFormDialog({
                     </Button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input label="Name" {...register(`emergencyContacts.${index}.name`)} />
                   <Input label="Phone" {...register(`emergencyContacts.${index}.phone`)} />
                   <Input label="Relation" {...register(`emergencyContacts.${index}.relation`)} />
@@ -375,7 +378,7 @@ export function StudentFormDialog({
           <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
           <Input label="Phone" error={errors.phone?.message} {...register('phone')} />
           <Input label="Address" error={errors.address?.message} {...register('address')} required />
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="City" error={errors.city?.message} {...register('city')} required />
             <Input label="State" error={errors.state?.message} {...register('state')} required />
             <Input label="Pincode" error={errors.pincode?.message} {...register('pincode')} required />
@@ -391,7 +394,7 @@ export function StudentFormDialog({
             onCheckedChange={(c) => setValue('hostelRequired', !!c)}
           />
           {hostelRequired && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input label="Hostel block" {...register('hostelBlock')} />
               <Input label="Hostel room" {...register('hostelRoom')} />
             </div>
@@ -402,7 +405,7 @@ export function StudentFormDialog({
             onCheckedChange={(c) => setValue('transportRequired', !!c)}
           />
           {transportRequired && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input label="Transport route" {...register('transportRoute')} />
               <Input label="Pickup stop" {...register('transportStop')} />
             </div>

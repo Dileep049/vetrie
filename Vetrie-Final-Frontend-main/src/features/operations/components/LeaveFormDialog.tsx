@@ -76,7 +76,7 @@ export function LeaveFormDialog({ open, onOpenChange, leave, staff, onSubmit, is
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Leave Type</label>
               <Select value={leaveType} onValueChange={(v) => setValue('leaveType', v as FormData['leaveType'])}>
@@ -92,7 +92,7 @@ export function LeaveFormDialog({ open, onOpenChange, leave, staff, onSubmit, is
             </div>
             <Input label="Days" type="number" error={errors.days?.message} {...register('days', { valueAsNumber: true })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Start Date" type="date" error={errors.startDate?.message} {...register('startDate')} required />
             <Input label="End Date" type="date" error={errors.endDate?.message} {...register('endDate')} required />
           </div>

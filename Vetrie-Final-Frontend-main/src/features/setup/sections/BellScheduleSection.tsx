@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Clock, Columns3, Plus, Rows3, Trash2 } from 'lucide-react'
+import { CalendarDays, Clock, Columns3, Rows3, Trash2 } from 'lucide-react'
 import { Button, PageLoader } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import {
@@ -14,9 +14,11 @@ import {
   useWorkload,
 } from '../hooks/useSetupData'
 import { Field, NativeSelect, Panel, PrerequisiteNotice, Stat, StepIntro, TextInput } from '../components/fields'
+import { DivisionBreaksPanel } from '../components/DivisionBreaksPanel'
+import { validateDivisionBreaks } from '../utils/breakValidation'
 import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
 import { breakMinutes, isTemp, syncCollection, tempId, toMinutes, toTime, WEEKDAY_LABELS } from '../utils/setupUtils'
-import type { BellSchedule, BreakSlot, DayTiming, TimetableDisplayPreferences } from '../types'
+import type { BellSchedule, DayTiming, TimetableDisplayPreferences } from '../types'
 
 function defaultDayTimings(dayStart = '08:00', dayEnd = '15:30', weekends?: boolean[]): DayTiming[] {
   return Array.from({ length: 7 }, (_, i) => ({
@@ -140,18 +142,11 @@ function generateDaySlots(schedule: BellSchedule, dayStartOverride?: string): Ge
   return slots
 }
 
-function breakProblems(s: BellSchedule): string[] {
+function scheduleBoundaryProblems(s: BellSchedule): string[] {
   const out: string[] = []
   const start = toMinutes(s.dayStart)
   const end = toMinutes(s.dayEnd)
   if (end <= start) out.push('School end time must be after start time.')
-  const sorted = [...s.breaks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
-  sorted.forEach((b, i) => {
-    if (!b.label.trim()) out.push('Every break needs a name.')
-    if (toMinutes(b.end) <= toMinutes(b.start)) out.push(`${b.label}: must end after it starts.`)
-    if (toMinutes(b.start) < start || toMinutes(b.end) > end) out.push(`${b.label}: falls outside school hours.`)
-    if (i > 0 && toMinutes(b.start) < toMinutes(sorted[i - 1].end)) out.push(`${b.label}: overlaps ${sorted[i - 1].label}.`)
-  })
   const slots = generateDaySlots(s)
   const finish = slots.length ? slots[slots.length - 1].end : s.dayStart
   if (finish > s.dayEnd) out.push(`Generated schedule runs until ${finish}, past the ${s.dayEnd} end time.`)
@@ -214,6 +209,15 @@ export function BellScheduleSection() {
     () =>
       run(async () => {
         if (!draft || !year) return
+        for (const sched of draft) {
+          const breakValidation = validateDivisionBreaks(sched.breaks, sched.dayStart, sched.dayEnd)
+          if (breakValidation.errors.length > 0) {
+            const schedLabel = sched.divisionId
+              ? divisions.find((d) => d.id === sched.divisionId)?.name ?? sched.name
+              : 'School Default'
+            throw new Error(`${schedLabel}: ${breakValidation.errors[0]}`)
+          }
+        }
         const saved = (schedulesQ.data ?? []).filter((s) => s.academicYearId === year.id)
         await syncCollection('bellSchedules', saved, draft, (s) => ({
           ...s,
@@ -283,8 +287,6 @@ export function BellScheduleSection() {
   const current = draft.find((s) => s.id === activeId) ?? draft.find((s) => !s.divisionId) ?? draft[0]
   const patch = (p: Partial<BellSchedule>) =>
     setDraft((list) => list.map((s) => (s.id === current.id ? { ...s, ...p } : s)))
-  const patchBreak = (id: string, p: Partial<BreakSlot>) =>
-    patch({ breaks: current.breaks.map((b) => (b.id === id ? { ...b, ...p } : b)) })
   const patchDisplay = (p: Partial<TimetableDisplayPreferences>) =>
     patch({ displayPreferences: { ...(current.displayPreferences ?? {}), ...p } })
 
@@ -303,7 +305,7 @@ export function BellScheduleSection() {
 
   const activeDayIndices = WEEKDAY_LABELS.map((_, i) => i).filter((i) => workingDays[i])
   const slots = generateDaySlots(current)
-  const problems = breakProblems(current)
+  const problems = scheduleBoundaryProblems(current)
   const freeDivisions = divisions.filter((d) => !draft.some((s) => s.divisionId === d.id))
 
   const applyBulkTimings = () => {
@@ -590,50 +592,13 @@ export function BellScheduleSection() {
 
       {/* Breaks (Division-Wise) & School Assembly */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel
-          title="Breaks (Division-Wise)"
-          description="Short Break, Lunch Break, and any Custom Breaks for this schedule."
-          actions={
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                patch({ breaks: [...current.breaks, { id: tempId('brk'), label: 'Custom Break', start: '14:00', end: '14:15' }] })
-              }
-            >
-              <Plus className="h-4 w-4" /> Break
-            </Button>
-          }
-        >
-          {current.breaks.map((b) => (
-            <div key={b.id} className="grid gap-2 sm:grid-cols-[1.3fr_1fr_1fr_auto] sm:items-end">
-              <Field label="Break Name">
-                <TextInput value={b.label} onChange={(e) => patchBreak(b.id, { label: e.target.value })} />
-              </Field>
-              <Field label="Start">
-                <TextInput type="time" value={b.start} onChange={(e) => patchBreak(b.id, { start: e.target.value })} />
-              </Field>
-              <Field label="End">
-                <TextInput type="time" value={b.end} onChange={(e) => patchBreak(b.id, { end: e.target.value })} />
-              </Field>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label="Remove break"
-                onClick={() => patch({ breaks: current.breaks.filter((x) => x.id !== b.id) })}
-              >
-                <Trash2 className="h-4 w-4 text-[var(--color-danger)]" />
-              </Button>
-            </div>
-          ))}
-          {problems.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-xs text-[var(--color-danger)]">
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+        <DivisionBreaksPanel
+          breaks={current.breaks}
+          dayStart={current.dayStart}
+          dayEnd={current.dayEnd}
+          extraErrors={problems}
+          onChange={(nextBreaks) => patch({ breaks: nextBreaks })}
+        />
 
         <Panel title="School Assembly Slot" description="Choose a common school-wide slot or division-wise assembly slot (e.g. Primary Monday L3).">
           <div className="flex gap-2">

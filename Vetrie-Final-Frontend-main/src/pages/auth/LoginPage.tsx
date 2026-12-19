@@ -263,7 +263,7 @@ export default function LoginPage() {
         className="vetriea-login-card flex w-full max-w-[464px] shrink-0 flex-col justify-between px-[clamp(22px,2vw,34px)] py-[clamp(22px,3.2dvh,34px)] min-[1180px]:min-h-[clamp(560px,76dvh,740px)] min-[1180px]:w-[clamp(355px,27.8vw,475px)]"
       >
         <div>
-          {/* Original Vetriea Logo + SCHOOL ERP Capsule */}
+          {/* Original Vetriea Logo + EDUVERSE Capsule */}
           <div className="flex flex-col items-center text-center">
             <VetrieaBrandLogo size="md" />
             <h2
@@ -273,7 +273,7 @@ export default function LoginPage() {
               Welcome Back
             </h2>
             <p className="mt-1 text-[clamp(12.5px,1.5dvh,14px)] font-medium text-[#425D78]">
-              Sign in to your Vetriea account
+              Sign in to your Vetriea Eduverse account
             </p>
           </div>
 

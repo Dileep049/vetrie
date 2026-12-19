@@ -96,7 +96,7 @@ export function UserFormDialog({
           <DialogTitle>{user ? 'Edit User' : 'Add User'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
             <Input label="Last Name" error={errors.lastName?.message} {...register('lastName')} required />
           </div>

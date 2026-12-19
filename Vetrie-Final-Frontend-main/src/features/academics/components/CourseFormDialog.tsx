@@ -79,7 +79,7 @@ export function CourseFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Course Title" error={errors.title?.message} {...register('title')} required />
           <Textarea label="Description" error={errors.description?.message} {...register('description')} required />
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Subject" error={errors.subject?.message} {...register('subject')} required />
             <Input label="Class" error={errors.class?.message} {...register('class')} required />
             <Input label="Section" error={errors.section?.message} {...register('section')} required />
@@ -106,7 +106,7 @@ export function CourseFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Chapters" type="number" {...register('chaptersCount', { valueAsNumber: true })} />
             <Input label="Duration (minutes)" type="number" {...register('durationMinutes', { valueAsNumber: true })} />
           </div>

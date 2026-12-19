@@ -83,7 +83,7 @@ export function HomeworkFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Title" error={errors.title?.message} {...register('title')} required />
           <Textarea label="Description" error={errors.description?.message} {...register('description')} rows={3} required />
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input label="Subject" {...register('subject')} required />
             <Input label="Class" {...register('class')} required />
             <Input label="Section" {...register('section')} required />
@@ -94,7 +94,7 @@ export function HomeworkFormDialog({
               {teachers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
             </SelectContent>
           </Select>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Assigned Date" type="date" {...register('assignedDate')} required />
             <Input label="Due Date" type="date" {...register('dueDate')} required />
           </div>

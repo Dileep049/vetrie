@@ -83,13 +83,13 @@ export function ParentFormDialog({ open, onOpenChange, parent, onSubmit, isLoadi
           <DialogTitle>{parent ? 'Edit Parent' : 'Add Parent'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
             <Input label="Last Name" error={errors.lastName?.message} {...register('lastName')} required />
           </div>
           <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
           <Input label="Phone" error={errors.phone?.message} {...register('phone')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Relation</label>
               <Select value={relation} onValueChange={(v) => setValue('relation', v as ParentRelation)}>
@@ -114,7 +114,7 @@ export function ParentFormDialog({ open, onOpenChange, parent, onSubmit, isLoadi
           </div>
           <Input label="Occupation" error={errors.occupation?.message} {...register('occupation')} required />
           <Input label="Address" error={errors.address?.message} {...register('address')} required />
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="City" error={errors.city?.message} {...register('city')} required />
             <Input label="State" error={errors.state?.message} {...register('state')} required />
             <Input label="Pincode" error={errors.pincode?.message} {...register('pincode')} required />

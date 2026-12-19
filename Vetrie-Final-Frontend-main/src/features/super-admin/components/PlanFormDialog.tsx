@@ -95,7 +95,7 @@ export function PlanFormDialog({ open, onOpenChange, plan, onSubmit, isLoading }
         </DialogHeader>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
           <Input label="Plan Name" error={errors.name?.message} {...register('name')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Tier</label>
               <Select value={tier} onValueChange={(v) => setValue('tier', v as PlanTier)}>
@@ -121,7 +121,7 @@ export function PlanFormDialog({ open, onOpenChange, plan, onSubmit, isLoading }
           </div>
           <Textarea label="Description" error={errors.description?.message} {...register('description')} required />
           <Input label="Price (INR)" type="number" error={errors.price?.message} {...register('price', { valueAsNumber: true })} required />
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Max Students" type="number" {...register('maxStudents', { valueAsNumber: true })} />
             <Input label="Max Staff" type="number" {...register('maxStaff', { valueAsNumber: true })} />
             <Input label="Storage (GB)" type="number" {...register('maxStorage', { valueAsNumber: true })} />

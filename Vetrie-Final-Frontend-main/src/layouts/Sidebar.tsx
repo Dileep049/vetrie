@@ -13,7 +13,6 @@ import { cn } from '@/utils/cn'
 import type { NavItem } from '@/types/common'
 import {
   filterNavByRole,
-  getNavIconColor,
   isRouteActive,
   NAV_CATEGORIES,
 } from './sidebarNav'
@@ -29,7 +28,6 @@ function NavLinkItem({
   const location = useLocation()
   const reduceMotion = useReducedMotion()
   const Icon = getNavIcon(item.icon)
-  const iconColor = getNavIconColor(item.id)
   const hasChildren = Boolean(item.children && item.children.length > 0)
   const hasActiveChild = Boolean(
     item.children?.some((child) => isRouteActive(location.pathname, child.path)),
@@ -64,16 +62,18 @@ function NavLinkItem({
             />
           )}
           <Icon
-            className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
-            style={{ color: hasActiveChild ? '#008C9E' : iconColor }}
+            className={cn(
+              'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
+              hasActiveChild ? 'text-white' : 'text-[#89B4D4] group-hover:text-[#00C9D2]',
+            )}
           />
           {!collapsed && (
             <>
               <span className="flex-1 truncate text-left">{item.label}</span>
               <ChevronDown
                 className={cn(
-                  'h-4 w-4 shrink-0 text-[#5C7793] transition-transform duration-200',
-                  expanded && 'rotate-180 text-[#008C9E]',
+                  'h-4 w-4 shrink-0 text-[#89B4D4] transition-transform duration-200',
+                  expanded && 'rotate-180 text-white',
                 )}
               />
             </>
@@ -93,7 +93,6 @@ function NavLinkItem({
                 {item.children!.map((child) => {
                   const ChildIcon = getNavIcon(child.icon)
                   const childActive = isRouteActive(location.pathname, child.path)
-                  const childColor = getNavIconColor(child.id, iconColor)
                   return (
                     <Link
                       key={child.id}
@@ -103,12 +102,12 @@ function NavLinkItem({
                         childActive && 'vetriea-subnav-item-active',
                       )}
                     >
-                      {childActive && (
-                        <span className="vetriea-nav-indicator" />
-                      )}
+                      {childActive && <span className="vetriea-nav-indicator" />}
                       <ChildIcon
-                        className="vetriea-nav-icon h-4 w-4 shrink-0"
-                        style={{ color: childActive ? '#008C9E' : childColor }}
+                        className={cn(
+                          'vetriea-nav-icon h-4 w-4 shrink-0',
+                          childActive ? 'text-[#35E8F2]' : 'text-[#7FA9CA] group-hover:text-[#35E8F2]',
+                        )}
                       />
                       <span className="truncate">{child.label}</span>
                     </Link>
@@ -144,8 +143,10 @@ function NavLinkItem({
         />
       )}
       <Icon
-        className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
-        style={{ color: isActive ? '#008C9E' : iconColor }}
+        className={cn(
+          'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
+          isActive ? 'text-white' : 'text-[#89B4D4] group-hover:text-[#00C9D2]',
+        )}
       />
       {!collapsed && (
         <>
@@ -174,41 +175,48 @@ export function Sidebar() {
   return (
     <motion.aside
       initial={false}
-      animate={{ width: collapsed ? 74 : 260 }}
+      animate={{ width: collapsed ? 76 : 260 }}
       transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
       className="vetriea-sidebar relative hidden h-dvh sticky top-0 shrink-0 flex-col lg:flex overflow-hidden"
     >
-      {/* Brand Header (clean white, original Vetriea logo with no capsule or ERP badge) */}
+      {/* Decorative cyan/teal glow wave in bottom-left */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 260 220"
+        className="pointer-events-none absolute bottom-0 left-0 w-full opacity-35"
+      >
+        <path d="M0,120 C75,85 135,165 260,130 L260,220 L0,220 Z" fill="#008C95" />
+        <path d="M0,160 C65,135 120,200 220,175 L220,220 L0,220 Z" fill="#00C9D2" opacity="0.65" />
+      </svg>
+
+      {/* Brand Header */}
       <div
         className={cn(
-          'vetriea-sidebar-header flex h-16 shrink-0 items-center px-4',
+          'vetriea-sidebar-header relative z-10 flex h-16 shrink-0 items-center px-4',
           collapsed && 'justify-center px-2',
         )}
       >
         <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
-          <BrandMark
-            showName={!collapsed}
-            nameClassName="max-w-[175px] text-base text-[#071C3D]"
-          />
+          <BrandMark variant="sidebar" showName={!collapsed} />
         </Link>
       </div>
 
       {/* Categorized Navigation */}
       <nav
-        className="vetriea-sidebar-scroll flex-1 overflow-y-auto px-3 py-3.5 space-y-4"
+        className="vetriea-sidebar-scroll relative z-10 flex-1 overflow-y-auto px-3 py-4 space-y-4"
         aria-label="Main navigation"
       >
         {NAV_CATEGORIES.map((category) => {
           const items = navItems.filter((item) => category.ids.includes(item.id))
           if (items.length === 0) return null
           return (
-            <div key={category.title} className="space-y-0.5">
+            <div key={category.title} className="space-y-1">
               {!collapsed ? (
-                <p className="px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#6E89A3]">
+                <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7FA9CA]">
                   {category.title}
                 </p>
               ) : (
-                <div className="mx-auto my-1.5 h-px w-6 bg-[#DCEAF4]" aria-hidden="true" />
+                <div className="mx-auto my-1.5 h-px w-6 bg-white/15" aria-hidden="true" />
               )}
               {items.map((item) => (
                 <NavLinkItem key={item.id} item={item} collapsed={collapsed} />
@@ -218,7 +226,7 @@ export function Sidebar() {
         })}
 
         {uncategorized.length > 0 && (
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {uncategorized.map((item) => (
               <NavLinkItem key={item.id} item={item} collapsed={collapsed} />
             ))}
@@ -226,8 +234,8 @@ export function Sidebar() {
         )}
       </nav>
 
-      {/* Modern Collapse Toggle Button */}
-      <div className="border-t border-[#E6F1F8] bg-white/75 p-3">
+      {/* Collapse Toggle Button */}
+      <div className="relative z-10 border-t border-white/10 bg-[#061D35]/70 p-3 backdrop-blur-md">
         <button
           type="button"
           onClick={() => dispatch(toggleSidebar())}
@@ -241,7 +249,7 @@ export function Sidebar() {
           <motion.span
             animate={{ rotate: collapsed ? 180 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-[#008C9E] shadow-2xs border border-[#D8E7F3]"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/12 text-[#35E8F2]"
           >
             <ChevronsLeft className="h-4 w-4" />
           </motion.span>

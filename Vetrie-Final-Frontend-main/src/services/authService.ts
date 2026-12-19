@@ -1,5 +1,13 @@
-import type { LoginCredentials, StudentOtpCredentials, AuthResponse } from '@/types/auth'
-import { apiDelete, apiGet, apiPost } from '@/lib/http'
+import type {
+  AuthResponse,
+  ChangePasswordPayload,
+  LoginCredentials,
+  ProfileActivityItem,
+  RichProfileResponse,
+  StudentOtpCredentials,
+  UpdateMyProfilePayload,
+} from '@/types/auth'
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/http'
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
@@ -12,6 +20,10 @@ export const authService = {
 
   async verifyStudentOtp(credentials: StudentOtpCredentials): Promise<AuthResponse> {
     return apiPost<AuthResponse>('/auth/student/verify-otp', credentials)
+  },
+
+  async changePassword(payload: ChangePasswordPayload): Promise<{ token: string }> {
+    return apiPost<{ token: string }>('/auth/change-password', payload)
   },
 
   async logout(): Promise<void> {
@@ -43,5 +55,17 @@ export const authService = {
 
   async removeAvatar(): Promise<{ avatarUrl: null; user?: AuthResponse['user'] }> {
     return apiDelete('/auth/profile/avatar')
+  },
+
+  async getRichProfile(): Promise<RichProfileResponse> {
+    return apiGet<RichProfileResponse>('/auth/profile')
+  },
+
+  async updateMyProfile(payload: UpdateMyProfilePayload): Promise<RichProfileResponse> {
+    return apiPatch<RichProfileResponse>('/auth/profile', payload)
+  },
+
+  async getMyActivity(): Promise<{ items: ProfileActivityItem[] }> {
+    return apiGet<{ items: ProfileActivityItem[] }>('/auth/profile/activity')
   },
 }

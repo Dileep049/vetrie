@@ -59,12 +59,12 @@ export function JobFormDialog({ open, onOpenChange, job, onSubmit, isLoading }: 
         <DialogHeader><DialogTitle>{job ? 'Edit Job Posting' : 'New Job Posting'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Job Title" error={errors.title?.message} {...register('title')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Department" error={errors.department?.message} {...register('department')} required />
             <Input label="Positions" type="number" error={errors.positions?.message} {...register('positions', { valueAsNumber: true })} required />
           </div>
           <Textarea label="Description" error={errors.description?.message} {...register('description')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Posted Date" type="date" error={errors.postedAt?.message} {...register('postedAt')} required />
             <Input label="Closing Date" type="date" {...register('closingDate')} />
           </div>

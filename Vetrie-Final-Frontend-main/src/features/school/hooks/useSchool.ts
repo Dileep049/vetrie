@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { schoolService } from '../services/schoolService'
+import {
+  schoolService,
+  type AdmissionFilterParams,
+  type StudentFilterParams,
+} from '../services/schoolService'
 import type { Student } from '../types/student'
 import type { StaffMember } from '../types/staff'
 import type { Parent } from '../types/parent'
@@ -12,7 +16,8 @@ type Scope = { tenantId?: string; schoolId?: string }
 export const schoolKeys = {
   all: ['school'] as const,
   stats: (scope: Scope) => [...schoolKeys.all, 'stats', scope] as const,
-  students: (params: ListParams & Scope) => [...schoolKeys.all, 'students', params] as const,
+  students: (params: StudentFilterParams) => [...schoolKeys.all, 'students', params] as const,
+  studentFilterOptions: (scope: Scope) => [...schoolKeys.all, 'student-filter-options', scope] as const,
   studentProfile: (id: string) => [...schoolKeys.all, 'student-profile', id] as const,
   studentHealth: (id: string) => [...schoolKeys.all, 'student-health', id] as const,
   studentStatus: (id: string) => [...schoolKeys.all, 'student-status', id] as const,
@@ -21,7 +26,8 @@ export const schoolKeys = {
   staff: (params: ListParams & Scope) => [...schoolKeys.all, 'staff', params] as const,
   parents: (params: ListParams & Scope) => [...schoolKeys.all, 'parents', params] as const,
   allParents: (scope: Scope) => [...schoolKeys.all, 'all-parents', scope] as const,
-  admissions: (params: ListParams & Scope) => [...schoolKeys.all, 'admissions', params] as const,
+  admissions: (params: AdmissionFilterParams) => [...schoolKeys.all, 'admissions', params] as const,
+  admissionFilterOptions: (scope: Scope) => [...schoolKeys.all, 'admission-filter-options', scope] as const,
   classes: (params: ListParams & Scope) => [...schoolKeys.all, 'classes', params] as const,
   classCatalog: (scope: Scope) => [...schoolKeys.all, 'class-catalog', scope] as const,
   classSubjects: (params: Record<string, unknown>) => [...schoolKeys.all, 'class-subjects', params] as const,
@@ -38,10 +44,24 @@ export function useSchoolStats(scope: Scope) {
   })
 }
 
-export function useStudents(params: ListParams & Scope = {}) {
+export function useStudents(params: StudentFilterParams = {}) {
   return useQuery({
     queryKey: schoolKeys.students(params),
     queryFn: () => schoolService.getStudents(params),
+  })
+}
+
+export function useStudentFilterOptions(scope: Scope = {}) {
+  return useQuery({
+    queryKey: schoolKeys.studentFilterOptions(scope),
+    queryFn: () => schoolService.getStudentFilterOptions(scope),
+  })
+}
+
+export function useAdmissionFilterOptions(scope: Scope = {}) {
+  return useQuery({
+    queryKey: schoolKeys.admissionFilterOptions(scope),
+    queryFn: () => schoolService.getAdmissionFilterOptions(scope),
   })
 }
 
@@ -518,7 +538,7 @@ export function useParentMutations() {
   return { create, update, remove }
 }
 
-export function useAdmissions(params: ListParams & Scope = {}) {
+export function useAdmissions(params: AdmissionFilterParams = {}) {
   return useQuery({
     queryKey: schoolKeys.admissions(params),
     queryFn: () => schoolService.getAdmissions(params),

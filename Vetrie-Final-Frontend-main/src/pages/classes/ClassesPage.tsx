@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, Users, BookOpen } from 'lucide-react'
+import {
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  GraduationCap,
+  Layers,
+  Pencil,
+  Plus,
+  Trash2,
+  UserCheck,
+  Users,
+} from 'lucide-react'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
@@ -11,10 +22,28 @@ import {
 } from '@/features/school/hooks/useSchool'
 import type { SchoolClass, ClassSection } from '@/features/school/types/schoolClass'
 import {
-  Button, Card, CardContent, Input,
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SkeletonTable,
 } from '@/components/ui'
+import { cn } from '@/utils/cn'
 
 export default function ClassesPage() {
   const scope = useTenantScope()
@@ -62,6 +91,15 @@ export default function ClassesPage() {
     classId: activeClassId || undefined,
   })
 
+  const parsedSectionsPreview = useMemo(
+    () =>
+      sectionNames
+        .split(/[,/\s]+/)
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean),
+    [sectionNames],
+  )
+
   const openEditClass = (cls: SchoolClass) => {
     setEditGradeLabel(cls.gradeLabel || cls.name)
     setEditAcademicYear(cls.academicYear)
@@ -74,11 +112,7 @@ export default function ClassesPage() {
   }
 
   const createClass = () => {
-    const sections = sectionNames
-      .split(/[,/\s]+/)
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean)
-      .map((name) => ({ name }))
+    const sections = parsedSectionsPreview.map((name) => ({ name }))
     mutations.create.mutate(
       {
         name: gradeLabel.trim(),
@@ -152,93 +186,150 @@ export default function ClassesPage() {
       <PageHeader
         title="Classes & Sections"
         description="Create grades with sections, assign class teachers / coordinators, and map subjects to teachers."
-        actions={canManage && (
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> New Class
-          </Button>
-        )}
+        actions={
+          canManage && (
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" /> New Class
+            </Button>
+          )
+        }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-1">
-          <CardContent className="p-4 space-y-2">
-            <p className="text-sm font-medium mb-2">Classes</p>
-            {isLoading && <p className="text-sm text-[var(--color-muted)]">Loading…</p>}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Selectable Classes List */}
+        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-4">
+          <CardHeader className="border-b border-[#EDF4FA] pb-3 pt-4 px-5">
+            <CardTitle className="flex items-center justify-between text-base">
+              <span className="flex items-center gap-2 text-[#0B1F3A]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+                  <GraduationCap className="h-4 w-4" />
+                </span>
+                Classes
+              </span>
+              <Badge variant="secondary" className="text-[11px]">{classes.length}</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-2.5">
+            {isLoading && <SkeletonTable rows={4} />}
             {!isLoading && classes.length === 0 && (
-              <p className="text-sm text-[var(--color-muted)]">No classes yet. Create Grade 1, 2, 3…</p>
+              <EmptyState
+                icon={GraduationCap}
+                title="No classes yet"
+                description="Create Grade 1, 2, 3 or Kindergarten classes to get started."
+                className="py-8"
+              />
             )}
-            {classes.map((cls) => (
-              <div
-                key={cls.id}
-                className={`flex items-start gap-1 rounded-lg border ${
-                  (selected?.id === cls.id)
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/5'
-                    : 'border-[var(--color-border)]'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(cls.id)}
-                  className="flex-1 text-left px-3 py-2 text-sm"
+            {classes.map((cls) => {
+              const isSelected = selected?.id === cls.id
+              return (
+                <div
+                  key={cls.id}
+                  className={cn(
+                    'group flex items-center gap-2 rounded-2xl border p-2.5 transition-all duration-150',
+                    isSelected
+                      ? 'border-[#008C95] bg-gradient-to-r from-[#EBF8FC] via-[#F4FBFE] to-white shadow-[0_6px_18px_-8px_rgba(0,140,149,0.35)]'
+                      : 'border-[#DCEBF5] bg-[#FAFCFE] hover:border-[#9FDCE3] hover:bg-white',
+                  )}
                 >
-                  <p className="font-medium">Class {cls.gradeLabel || cls.name}</p>
-                  <p className="text-xs text-[var(--color-muted)]">
-                    {cls.academicYear} · {(cls.sections || []).map((s) => s.name).join(', ') || 'No sections'}
-                  </p>
-                </button>
-                {canManage && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="mt-1 mr-1 shrink-0"
-                    aria-label={`Edit class ${cls.gradeLabel || cls.name}`}
-                    onClick={() => {
-                      setSelectedId(cls.id)
-                      openEditClass(cls)
-                    }}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(cls.id)}
+                    className="flex flex-1 items-center gap-3 text-left min-w-0 cursor-pointer"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-            ))}
+                    <div
+                      className={cn(
+                        'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors',
+                        isSelected
+                          ? 'bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-xs'
+                          : 'bg-[#E6F4F9] text-[#082B4C]',
+                      )}
+                    >
+                      {(cls.gradeLabel || cls.name).slice(0, 3)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-bold text-[#0B1F3A]">
+                          Class {cls.gradeLabel || cls.name}
+                        </p>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#52677D]">
+                        <span className="font-medium">AY {cls.academicYear}</span>
+                        <span>•</span>
+                        <span>{(cls.sections || []).length} section(s)</span>
+                      </div>
+                    </div>
+                  </button>
+                  {canManage && (
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      className="shrink-0 text-[#52677D] hover:bg-[#E6F4F9] hover:text-[#082B4C]"
+                      aria-label={`Edit class ${cls.gradeLabel || cls.name}`}
+                      onClick={() => {
+                        setSelectedId(cls.id)
+                        openEditClass(cls)
+                      }}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </div>
+              )
+            })}
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardContent className="p-4 space-y-6">
+        {/* Right: Selected Class Details, Sections & Subject Teachers */}
+        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-8">
+          <CardContent className="p-5 sm:p-6 space-y-6">
             {!selected ? (
-              <p className="text-sm text-[var(--color-muted)]">Select a class to manage sections and subjects.</p>
+              <EmptyState
+                icon={Layers}
+                title="Select a class"
+                description="Choose a class on the left to manage its sections, staff assignments, and subjects."
+                className="py-12"
+              />
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-semibold">Class {selected.gradeLabel}</h3>
-                      {canManage && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          aria-label="Edit class"
-                          onClick={() => openEditClass(selected)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#DCEBF5] bg-gradient-to-r from-[#F4FAFD] via-white to-[#EDF8FB] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-sm">
+                      <GraduationCap className="h-6 w-6" />
                     </div>
-                    <p className="text-sm text-[var(--color-muted)]">AY {selected.academicYear}</p>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-extrabold text-[#0B1F3A]">
+                          Class {selected.gradeLabel || selected.name}
+                        </h2>
+                        <Badge variant="default">AY {selected.academicYear}</Badge>
+                        {canManage && (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Edit class"
+                            onClick={() => openEditClass(selected)}
+                            className="h-7 w-7 text-[#52677D] hover:bg-white hover:text-[#082B4C]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#52677D]">
+                        {(selected.sections || []).length} active section(s) · {subjects.length} subject allocation(s)
+                      </p>
+                    </div>
                   </div>
+
                   {canManage && (
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                       <Input
                         placeholder="New section (e.g. C)"
                         value={newSection}
                         onChange={(e) => setNewSection(e.target.value)}
-                        className="w-36"
+                        className="h-9 w-40 bg-white"
                       />
                       <Button
                         size="sm"
-                        variant="outline"
                         disabled={!newSection.trim() || mutations.addSection.isPending}
                         onClick={() => {
                           mutations.addSection.mutate(
@@ -247,168 +338,230 @@ export default function ClassesPage() {
                           )
                         }}
                       >
-                        Add section
+                        <Plus className="h-3.5 w-3.5" /> Add Section
                       </Button>
                     </div>
                   )}
                 </div>
 
+                {/* Sections & Staff */}
                 <div className="space-y-3">
-                  <p className="text-sm font-medium flex items-center gap-2">
-                    <Users className="h-4 w-4" /> Sections & staff
-                  </p>
-                  {(selected.sections || []).map((sec) => (
-                    <div key={sec.id} className="rounded-lg border border-[var(--color-border)] p-3 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-medium text-sm">Section {sec.name}</p>
-                        {canManage && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label={`Edit section ${sec.name}`}
-                            onClick={() => openEditSection(sec)}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <p className="text-xs text-[var(--color-muted)] mb-1">Class teacher</p>
-                          <Select
-                            value={sec.classTeacherId || '__none__'}
-                            onValueChange={(v) => {
-                              if (!canManage) return
-                              const t = teachers.find((x) => x.id === v)
-                              updateSectionStaff(sec, {
-                                classTeacherId: v === '__none__' ? '' : v,
-                                classTeacherName: t?.name || '',
-                              })
-                            }}
-                            disabled={!canManage}
-                          >
-                            <SelectTrigger><SelectValue placeholder="Select teacher" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="__none__">Unassigned</SelectItem>
-                              {teachers.map((t) => (
-                                <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-[#0B1F3A] flex items-center gap-2">
+                      <Users className="h-4 w-4 text-[#008C95]" /> Sections &amp; Staff Allocation
+                    </h3>
+                  </div>
+                  <div className="grid gap-3.5 md:grid-cols-2">
+                    {(selected.sections || []).map((sec) => {
+                      const hasTeacher = Boolean(sec.classTeacherId)
+                      const hasCoord = Boolean(sec.coordinatorId)
+                      return (
+                        <div
+                          key={sec.id}
+                          className="rounded-2xl border border-[#D5E6F2] bg-gradient-to-br from-white to-[#F7FBFE] p-4 space-y-3.5 shadow-2xs transition-all hover:border-[#9FDCE3]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-xs font-bold text-white">
+                                {sec.name}
+                              </span>
+                              <div>
+                                <p className="font-bold text-sm text-[#0B1F3A]">Section {sec.name}</p>
+                                <div className="mt-0.5 flex flex-wrap gap-1.5">
+                                  <Badge variant={hasTeacher ? 'success' : 'warning'} className="text-[10px] py-0">
+                                    {hasTeacher ? 'Teacher Assigned' : 'Teacher Unassigned'}
+                                  </Badge>
+                                  <Badge variant={hasCoord ? 'default' : 'outline'} className="text-[10px] py-0">
+                                    {hasCoord ? 'Coord. Assigned' : 'Coord. Unassigned'}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                            {canManage && (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label={`Edit section ${sec.name}`}
+                                onClick={() => openEditSection(sec)}
+                                className="h-8 w-8 text-[#52677D] hover:bg-[#E6F4F9] hover:text-[#082B4C]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3">
+                            <Select
+                              value={sec.classTeacherId || '__none__'}
+                              onValueChange={(v) => {
+                                if (!canManage) return
+                                const t = teachers.find((x) => x.id === v)
+                                updateSectionStaff(sec, {
+                                  classTeacherId: v === '__none__' ? '' : v,
+                                  classTeacherName: t?.name || '',
+                                })
+                              }}
+                              disabled={!canManage}
+                            >
+                              <SelectTrigger label="Class Teacher">
+                                <SelectValue placeholder="Select teacher" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="__none__">Unassigned</SelectItem>
+                                {teachers.map((t) => (
+                                  <SelectItem key={t.id} value={t.id}>
+                                    {t.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+
+                            <Select
+                              value={sec.coordinatorId || '__none__'}
+                              onValueChange={(v) => {
+                                if (!canManage) return
+                                const t = teachers.find((x) => x.id === v)
+                                updateSectionStaff(sec, {
+                                  coordinatorId: v === '__none__' ? '' : v,
+                                  coordinatorName: t?.name || '',
+                                })
+                              }}
+                              disabled={!canManage}
+                            >
+                              <SelectTrigger label="Coordinator">
+                                <SelectValue placeholder="Select coordinator" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="__none__">Unassigned</SelectItem>
+                                {teachers.map((t) => (
+                                  <SelectItem key={t.id} value={t.id}>
+                                    {t.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-xs text-[var(--color-muted)] mb-1">Coordinator</p>
-                          <Select
-                            value={sec.coordinatorId || '__none__'}
-                            onValueChange={(v) => {
-                              if (!canManage) return
-                              const t = teachers.find((x) => x.id === v)
-                              updateSectionStaff(sec, {
-                                coordinatorId: v === '__none__' ? '' : v,
-                                coordinatorName: t?.name || '',
-                              })
-                            }}
-                            disabled={!canManage}
-                          >
-                            <SelectTrigger><SelectValue placeholder="Select coordinator" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="__none__">Unassigned</SelectItem>
-                              {teachers.map((t) => (
-                                <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                      )
+                    })}
+                  </div>
                 </div>
 
-                <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
-                  <p className="text-sm font-medium flex items-center gap-2">
-                    <BookOpen className="h-4 w-4" /> Subject teachers
-                  </p>
+                {/* Subject Teachers */}
+                <div className="space-y-3.5 border-t border-[#E5EFF7] pt-5">
+                  <h3 className="text-sm font-bold text-[#0B1F3A] flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-[#008C95]" /> Subject Teachers
+                  </h3>
+
                   {canManage && (
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
-                      <div>
-                        <p className="text-xs text-[var(--color-muted)] mb-1">Section</p>
+                    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#DCEBF5] bg-[#F7FBFE] p-3.5 sm:grid-cols-12 sm:items-end">
+                      <div className="sm:col-span-3">
                         <Select
                           value={subjectSectionId || selected.sections?.[0]?.id || ''}
                           onValueChange={setSubjectSectionId}
                         >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger label="Section">
+                            <SelectValue placeholder="Section" />
+                          </SelectTrigger>
                           <SelectContent>
                             {(selected.sections || []).map((s) => (
-                              <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                              <SelectItem key={s.id} value={s.id}>
+                                Section {s.name}
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
                       </div>
-                      <Input
-                        label="Subject"
-                        value={subjectName}
-                        onChange={(e) => setSubjectName(e.target.value)}
-                        placeholder="Mathematics"
-                      />
-                      <div>
-                        <p className="text-xs text-[var(--color-muted)] mb-1">Teacher</p>
+                      <div className="sm:col-span-4">
+                        <Input
+                          label="Subject"
+                          value={subjectName}
+                          onChange={(e) => setSubjectName(e.target.value)}
+                          placeholder="e.g. Mathematics"
+                          leftIcon={<BookOpen className="h-4 w-4" />}
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
                         <Select value={subjectTeacherId} onValueChange={setSubjectTeacherId}>
-                          <SelectTrigger><SelectValue placeholder="Teacher" /></SelectTrigger>
+                          <SelectTrigger label="Teacher">
+                            <SelectValue placeholder="Select teacher" />
+                          </SelectTrigger>
                           <SelectContent>
                             {teachers.map((t) => (
-                              <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                              <SelectItem key={t.id} value={t.id}>
+                                {t.name}
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
                       </div>
-                      <Button
-                        disabled={!subjectName.trim() || !subjectTeacherId || mutations.upsertSubject.isPending}
-                        onClick={() => {
-                          const sectionId = subjectSectionId || selected.sections?.[0]?.id
-                          const teacher = teachers.find((t) => t.id === subjectTeacherId)
-                          if (!sectionId || !teacher) return
-                          mutations.upsertSubject.mutate(
-                            {
-                              classId: selected.id,
-                              sectionId,
-                              subject: subjectName.trim(),
-                              teacherId: teacher.id,
-                              teacherName: teacher.name,
-                            },
-                            { onSuccess: () => { setSubjectName(''); setSubjectTeacherId('') } },
-                          )
-                        }}
-                      >
-                        Assign
-                      </Button>
+                      <div className="sm:col-span-2">
+                        <Button
+                          className="w-full"
+                          disabled={!subjectName.trim() || !subjectTeacherId || mutations.upsertSubject.isPending}
+                          onClick={() => {
+                            const sectionId = subjectSectionId || selected.sections?.[0]?.id
+                            const teacher = teachers.find((t) => t.id === subjectTeacherId)
+                            if (!sectionId || !teacher) return
+                            mutations.upsertSubject.mutate(
+                              {
+                                classId: selected.id,
+                                sectionId,
+                                subject: subjectName.trim(),
+                                teacherId: teacher.id,
+                                teacherName: teacher.name,
+                              },
+                              { onSuccess: () => { setSubjectName(''); setSubjectTeacherId('') } },
+                            )
+                          }}
+                        >
+                          <UserCheck className="h-4 w-4" /> Assign
+                        </Button>
+                      </div>
                     </div>
                   )}
+
                   <div className="space-y-2">
-                    {subjects.length === 0 && (
-                      <p className="text-sm text-[var(--color-muted)]">No subject allocations yet.</p>
-                    )}
-                    {subjects.map((row) => (
-                      <div
-                        key={row.id}
-                        className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm"
-                      >
-                        <div>
-                          <p className="font-medium">{row.subject}</p>
-                          <p className="text-xs text-[var(--color-muted)]">
-                            Section {row.sectionName} · {row.teacherName}
-                          </p>
-                        </div>
-                        {canManage && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => mutations.removeSubject.mutate(row.id)}
+                    {subjects.length === 0 ? (
+                      <EmptyState
+                        icon={BookOpen}
+                        title="No subject allocations yet"
+                        description="Use the form above to assign subject teachers to sections."
+                        className="py-6"
+                      />
+                    ) : (
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        {subjects.map((row) => (
+                          <div
+                            key={row.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-[#DCEBF5] bg-white px-3.5 py-2.5 text-sm shadow-2xs transition-colors hover:border-[#9FDCE3]"
                           >
-                            <Trash2 className="h-4 w-4 text-[var(--color-danger)]" />
-                          </Button>
-                        )}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+                                <BookOpen className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate font-bold text-[#0B1F3A]">{row.subject}</p>
+                                <p className="truncate text-xs text-[#52677D]">
+                                  Section {row.sectionName} · {row.teacherName}
+                                </p>
+                              </div>
+                            </div>
+                            {canManage && (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label={`Remove ${row.subject}`}
+                                onClick={() => mutations.removeSubject.mutate(row.id)}
+                                className="shrink-0 hover:bg-rose-50"
+                              >
+                                <Trash2 className="h-4 w-4 text-[var(--color-danger)]" />
+                              </Button>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               </>
@@ -417,70 +570,110 @@ export default function ClassesPage() {
         </Card>
       </div>
 
+      {/* Create Class / Grade Popup */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create class / grade</DialogTitle>
+        <DialogContent className="max-w-lg">
+          <DialogHeader icon={<GraduationCap className="h-5 w-5" />}>
+            <DialogTitle>Create Class / Grade</DialogTitle>
+            <DialogDescription>
+              Set up a new grade, link its academic year, and initialize classroom sections.
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4 py-1">
             <Input
-              label="Grade / Class (e.g. 1, 10, Nursery)"
+              label="Grade / Class"
+              placeholder="e.g. Grade 1, 10, Nursery"
               value={gradeLabel}
               onChange={(e) => setGradeLabel(e.target.value)}
+              leftIcon={<GraduationCap className="h-4 w-4" />}
+              required
             />
             <Input
-              label="Academic year"
+              label="Academic Year"
+              placeholder="e.g. 2026-2027"
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
+              leftIcon={<Calendar className="h-4 w-4" />}
+              required
             />
-            <Input
-              label="Sections (comma-separated)"
-              value={sectionNames}
-              onChange={(e) => setSectionNames(e.target.value)}
-              placeholder="A,B,C"
-            />
+            <div className="space-y-2">
+              <Input
+                label="Sections (comma-separated)"
+                value={sectionNames}
+                onChange={(e) => setSectionNames(e.target.value)}
+                placeholder="A, B, C"
+                leftIcon={<Layers className="h-4 w-4" />}
+                hint="Separate multiple sections with commas or spaces."
+              />
+              {parsedSectionsPreview.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DCEBF5] bg-[#F4FAFD] px-3 py-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#52677D]">
+                    Preview:
+                  </span>
+                  {parsedSectionsPreview.map((sec, idx) => (
+                    <Badge key={`${sec}-${idx}`} variant="default" className="text-xs">
+                      <CheckCircle2 className="h-3 w-3" /> Section {sec}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              Cancel
+            </Button>
             <Button
               disabled={!gradeLabel.trim() || mutations.create.isPending}
+              isLoading={mutations.create.isPending}
               onClick={createClass}
             >
-              Create
+              <Plus className="h-4 w-4" /> Create Class
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* Edit Class / Grade Popup */}
       <Dialog open={editClassOpen} onOpenChange={setEditClassOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit class / grade</DialogTitle>
+        <DialogContent className="max-w-md">
+          <DialogHeader icon={<Pencil className="h-5 w-5" />}>
+            <DialogTitle>Edit Class / Grade</DialogTitle>
+            <DialogDescription>
+              Update the display label or academic year for this class.
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4 py-1">
             <Input
-              label="Grade / Class (e.g. 1, 10, Nursery)"
+              label="Grade / Class"
               value={editGradeLabel}
               onChange={(e) => setEditGradeLabel(e.target.value)}
+              leftIcon={<GraduationCap className="h-4 w-4" />}
+              required
             />
             <Input
-              label="Academic year"
+              label="Academic Year"
               value={editAcademicYear}
               onChange={(e) => setEditAcademicYear(e.target.value)}
+              leftIcon={<Calendar className="h-4 w-4" />}
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditClassOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setEditClassOpen(false)}>
+              Cancel
+            </Button>
             <Button
               disabled={!editGradeLabel.trim() || mutations.update.isPending}
+              isLoading={mutations.update.isPending}
               onClick={saveClassEdit}
             >
-              Save changes
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* Edit Section Popup */}
       <Dialog
         open={!!editSection}
         onOpenChange={(open) => {
@@ -490,16 +683,19 @@ export default function ClassesPage() {
           }
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit section</DialogTitle>
+        <DialogContent className="max-w-md">
+          <DialogHeader icon={<Layers className="h-5 w-5" />}>
+            <DialogTitle>Edit Section</DialogTitle>
+            <DialogDescription>Rename this section cleanly across schedules and rosters.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-3 py-1">
             <Input
-              label="Section name"
+              label="Section Name"
               value={editSectionName}
               onChange={(e) => setEditSectionName(e.target.value)}
               placeholder="A"
+              leftIcon={<Layers className="h-4 w-4" />}
+              required
             />
           </div>
           <DialogFooter>
@@ -514,9 +710,10 @@ export default function ClassesPage() {
             </Button>
             <Button
               disabled={!editSectionName.trim() || mutations.updateStaff.isPending}
+              isLoading={mutations.updateStaff.isPending}
               onClick={saveSectionEdit}
             >
-              Save changes
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>

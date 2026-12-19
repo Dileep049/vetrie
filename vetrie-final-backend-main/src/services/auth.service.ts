@@ -26,12 +26,23 @@ function sanitizeUser(user: {
   lastName: string
   avatar?: string
   avatarUrl?: string
+  phone?: string
+  alternatePhone?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  gender?: string
+  dateOfBirth?: string
+  department?: string
+  designation?: string
   role: string
   roleId: string
   tenantId?: string
   schoolId?: string
   schoolName?: string
   studentId?: string
+  parentId?: string
   isSetupCompleted?: boolean
   permissions: string[]
   isActive: boolean
@@ -45,12 +56,23 @@ function sanitizeUser(user: {
     lastName: user.lastName,
     avatar: user.avatar ?? user.avatarUrl,
     avatarUrl: user.avatarUrl ?? user.avatar,
+    phone: user.phone,
+    alternatePhone: user.alternatePhone,
+    address: user.address,
+    city: user.city,
+    state: user.state,
+    pincode: user.pincode,
+    gender: user.gender,
+    dateOfBirth: user.dateOfBirth,
+    department: user.department,
+    designation: user.designation,
     role: user.role,
     roleId: user.roleId,
     tenantId: user.tenantId,
     schoolId: user.schoolId,
     schoolName: user.schoolName,
     studentId: user.studentId,
+    parentId: user.parentId,
     isSetupCompleted: user.isSetupCompleted,
     permissions: user.permissions,
     isActive: user.isActive,
@@ -156,6 +178,47 @@ export const authService = {
       }),
       token: accessToken,
       refreshToken: newRefresh,
+    }
+  },
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await User.findOne({ id: userId }).select('+passwordHash')
+    if (!user || !user.isActive) {
+      throw new AppError(404, 'User not found')
+    }
+
+    const valid = await comparePassword(currentPassword, user.passwordHash)
+    if (!valid) {
+      throw new AppError(400, 'Current password is incorrect', 'INVALID_CURRENT_PASSWORD')
+    }
+
+    const reused = await comparePassword(newPassword, user.passwordHash)
+    if (reused) {
+      throw new AppError(400, 'New password must be different from your current password', 'PASSWORD_REUSED')
+    }
+
+    user.passwordHash = await hashPassword(newPassword)
+    user.updatedAt = new Date().toISOString()
+    await user.save()
+
+    await revokeAllRefreshTokens(user.id)
+
+    const tokenPayload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      tenantId: user.tenantId,
+      schoolId: user.schoolId,
+      studentId: user.studentId,
+    }
+
+    const accessToken = signAccessToken(tokenPayload)
+    const { token: refreshToken, jti } = signRefreshToken(tokenPayload)
+    await storeRefreshToken(user.id, jti, REFRESH_TTL_SECONDS)
+
+    return {
+      token: accessToken,
+      refreshToken,
     }
   },
 

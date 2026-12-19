@@ -31,19 +31,26 @@ export function ConfirmDialog({
   isLoading,
   onConfirm,
 }: ConfirmDialogProps) {
+  const isDestructive = variant === 'destructive'
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
-        <DialogHeader>
+        <DialogHeader module={isDestructive ? 'warning' : 'confirm'}>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
+        <p className="text-sm text-[#52677D]">
+          {isDestructive
+            ? 'Please review carefully before continuing. This action may permanently alter or remove existing records.'
+            : 'Please confirm if you would like to proceed with this action.'}
+        </p>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
             {cancelLabel}
           </Button>
           <Button
-            variant={variant === 'destructive' ? 'destructive' : 'default'}
+            variant={isDestructive ? 'destructive' : 'default'}
             onClick={onConfirm}
             isLoading={isLoading}
           >

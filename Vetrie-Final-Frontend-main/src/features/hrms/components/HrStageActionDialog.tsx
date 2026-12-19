@@ -309,7 +309,7 @@ export function HrStageActionDialog({ open, action, requisition, actorName, onCl
               {candidates.map((c, i) => (
                 <div key={c.id} className="rounded-lg border border-[var(--color-border)] p-3 space-y-2">
                   <Input label="Candidate name" value={c.name} onChange={(e) => updateCandidate(i, { name: e.target.value })} />
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <Input label="Phone" value={c.phone ?? ''} onChange={(e) => updateCandidate(i, { phone: e.target.value })} />
                     <Input label="Email" value={c.email ?? ''} onChange={(e) => updateCandidate(i, { email: e.target.value })} />
                   </div>
@@ -467,15 +467,15 @@ export function HrStageActionDialog({ open, action, requisition, actorName, onCl
 
           {action === 'complete_onboarding' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                 <Input label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Employee ID" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="Auto if blank" />
                 <Input label="Joining date" type="date" value={onboardingDate} onChange={(e) => setOnboardingDate(e.target.value)} />
               </div>
@@ -517,7 +517,7 @@ export function HrStageActionDialog({ open, action, requisition, actorName, onCl
                         idx === i ? { ...t, title: e.target.value } : t
                       )))}
                     />
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <Input
                         label="Assignee role"
                         value={task.assigneeRole || ''}

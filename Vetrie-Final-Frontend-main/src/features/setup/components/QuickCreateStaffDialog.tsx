@@ -79,7 +79,7 @@ export function QuickCreateStaffDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="First Name">
               <TextInput value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="e.g. Dileep" required />
             </Field>
@@ -90,7 +90,7 @@ export function QuickCreateStaffDialog({
           <Field label="Email">
             <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="dileep.kumar@school.edu" required />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Phone">
               <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" />
             </Field>

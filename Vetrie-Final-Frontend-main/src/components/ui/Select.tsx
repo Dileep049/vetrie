@@ -2,6 +2,7 @@ import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { FieldLabelIcon } from './fieldLabelIcon'
 
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -9,16 +10,25 @@ const SelectValue = SelectPrimitive.Value
 
 const SelectTrigger = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { label?: string; error?: string }
->(({ className, children, label, error, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+    label?: string
+    labelIcon?: React.ReactNode
+    error?: string
+  }
+>(({ className, children, label, labelIcon, error, ...props }, ref) => (
   <div className="space-y-1.5">
-    {label && <label className="block text-xs font-semibold uppercase tracking-wide text-[#425D78]">{label}</label>}
+    {label && (
+      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]">
+        {labelIcon ?? <FieldLabelIcon label={label} />}
+        <span>{label}</span>
+      </label>
+    )}
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        'flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--color-input)] bg-white px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-2xs transition-all duration-200',
-        'hover:border-[#9EC4DF]',
-        'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-ring)]/15',
+        'flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[#C9DFEE] bg-white px-3.5 py-2 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200',
+        'hover:border-[#7CCBDA]',
+        'focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20',
         'disabled:cursor-not-allowed disabled:opacity-50',
         '[&>span]:line-clamp-1',
         error && 'border-[var(--color-danger)]',

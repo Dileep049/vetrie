@@ -328,7 +328,7 @@ export function TimetableGeneratorDialog({
         </DialogHeader>
 
         {/* Step Indicator */}
-        <div className="grid grid-cols-3 gap-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           {[
             { num: 1, label: '1. Readiness' },
             { num: 2, label: '2. Preferences' },

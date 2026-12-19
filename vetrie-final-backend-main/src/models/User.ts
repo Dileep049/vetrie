@@ -8,6 +8,16 @@ export interface IUser {
   lastName: string
   avatar?: string
   avatarUrl?: string
+  phone?: string
+  alternatePhone?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  gender?: string
+  dateOfBirth?: string
+  department?: string
+  designation?: string
   role: string
   roleId: string
   tenantId?: string
@@ -31,6 +41,16 @@ const userSchema = new Schema<IUser>(
     lastName: { type: String, default: '' },
     avatar: String,
     avatarUrl: String,
+    phone: String,
+    alternatePhone: String,
+    address: String,
+    city: String,
+    state: String,
+    pincode: String,
+    gender: String,
+    dateOfBirth: String,
+    department: String,
+    designation: String,
     role: { type: String, required: true, index: true },
     roleId: { type: String, required: true },
     tenantId: { type: String, index: true },

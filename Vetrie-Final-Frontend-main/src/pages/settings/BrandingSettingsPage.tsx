@@ -19,9 +19,9 @@ import type { SchoolBranding } from '@/features/setup/types'
 
 type PaletteKey = 'primary' | 'secondary' | 'tertiary'
 const PALETTE: Array<{ key: PaletteKey; label: string; hint: string; fallback: string }> = [
-  { key: 'primary', label: 'Primary', hint: 'Buttons, links and highlights', fallback: '#4F46E5' },
-  { key: 'secondary', label: 'Secondary', hint: 'Accents and badges', fallback: '#0EA5E9' },
-  { key: 'tertiary', label: 'Tertiary', hint: 'Sidebar and deep surfaces', fallback: '#0F172A' },
+  { key: 'primary', label: 'Primary', hint: 'Buttons, links and highlights', fallback: '#008C95' },
+  { key: 'secondary', label: 'Secondary', hint: 'Accents and badges', fallback: '#082B4C' },
+  { key: 'tertiary', label: 'Tertiary', hint: 'Sidebar and deep surfaces', fallback: '#061D35' },
 ]
 
 function ImageField({

@@ -81,7 +81,7 @@ export function HrRequisitionFormDialog({ open, onOpenChange, requisition, onSub
           <DialogTitle>{requisition ? 'Edit Staff Requisition' : '1. HOD Raises Staff Requisition'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Department</label>
               <Select value={department} onValueChange={(v) => setValue('department', v)}>
@@ -93,7 +93,7 @@ export function HrRequisitionFormDialog({ open, onOpenChange, requisition, onSub
             </div>
             <Input label="Designation / Role" error={errors.designation?.message} {...register('designation')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="No. of positions" type="number" error={errors.positions?.message} {...register('positions', { valueAsNumber: true })} required />
             <div>
               <label className="block text-sm font-medium mb-1.5">Employment type</label>
@@ -108,7 +108,7 @@ export function HrRequisitionFormDialog({ open, onOpenChange, requisition, onSub
             </div>
           </div>
           <Textarea label="Justification" error={errors.justification?.message} {...register('justification')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Required by" type="date" {...register('requiredByDate')} />
             <Input label="Qualification required" {...register('qualificationRequired')} />
           </div>

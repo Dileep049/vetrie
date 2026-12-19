@@ -1,15 +1,17 @@
 import { v4 as uuidv4 } from 'uuid'
 import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
+import { AcademicYearModel } from '../models/AcademicYear.js'
 import { AdmissionModel } from '../models/Admission.js'
 import { ParentModel } from '../models/Parent.js'
+import { SchoolClassModel } from '../models/SchoolClass.js'
 import { StudentModel } from '../models/Student.js'
 import { withTimestamps } from '../models/base.js'
 import { createStudentTimelineEvent } from './studentTimeline.service.js'
 import { mapAdmissionDocumentsToStudent } from './student.service.js'
 import { assertStudentEmailUnique, ensureStudentUser } from './studentAuth.service.js'
 import { isValidEmail } from './mail.service.js'
-import { AppError } from '../utils/response.js'
+import { AppError, paginate, parseListQuery, sortItems } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { createEntityService } from './base/entity.service.js'
 
@@ -128,8 +130,129 @@ const base = createEntityService({
   ],
 })
 
+const ACTIVE_ADMISSION_STATUSES = new Set([
+  'enquiry_new', 'enquiry_contacted', 'enquiry_interested',
+  'counselling', 'campus_visit', 'registration',
+  'application_issued', 'application_submitted', 'verification',
+  'test_scheduled', 'test_completed',
+  'interview_scheduled', 'interview_completed',
+  'evaluation', 'offer_sent', 'fee_pending', 'waitlisted',
+  'pending', 'under_review', 'approved',
+])
+
 export const admissionService = {
   ...base,
+
+  async list(req: AuthRequest, query: Record<string, unknown> = {}) {
+    const { page, limit, search, sortBy, sortOrder, status, extra } = parseListQuery(query)
+    const tenantFilter = buildTenantFilter(req)
+    if (req.user?.role !== 'super_admin' && !tenantFilter.tenantId) {
+      throw new AppError(403, 'Tenant scope required')
+    }
+
+    const filter: Record<string, unknown> = { ...tenantFilter }
+    if (status && status !== 'active') {
+      filter.status = status
+    }
+    if (extra.applyingForClass) filter.applyingForClass = extra.applyingForClass
+    if (extra.preferredAcademicYear) filter.preferredAcademicYear = extra.preferredAcademicYear
+
+    let items = (await AdmissionModel.find(filter).lean()) as unknown as Record<string, unknown>[]
+
+    if (status === 'active') {
+      items = items.filter((a) => ACTIVE_ADMISSION_STATUSES.has(String(a.status ?? '').toLowerCase()))
+    }
+
+    if (extra.applicationDate) {
+      const targetDate = extra.applicationDate.slice(0, 10)
+      items = items.filter((a) => {
+        const d = String(a.applicationSubmittedAt || a.createdAt || '').slice(0, 10)
+        return d === targetDate
+      })
+    }
+
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = typeof query.searchBy === 'string' ? query.searchBy : 'all'
+      items = items.filter((a) => {
+        const fullName = `${String(a.applicantFirstName ?? '')} ${String(a.applicantLastName ?? '')}`.trim().toLowerCase()
+        const matches = (val: unknown) => val != null && String(val).toLowerCase().includes(q)
+        const appDate = String(a.applicationSubmittedAt || a.createdAt || '').slice(0, 10)
+        switch (searchBy) {
+          case 'applicantName':
+            return fullName.includes(q)
+          case 'applicationNumber':
+            return matches(a.applicationNumber) || matches(a.enquiryId)
+          case 'admissionNumber':
+            return matches(a.enrollmentNumber) || matches(a.enquiryId) || matches(a.applicationNumber)
+          case 'parentName':
+            return matches(a.parentName)
+          case 'parentPhone':
+            return matches(a.parentPhone)
+          case 'parentEmail':
+            return matches(a.parentEmail)
+          case 'applyingForClass':
+            return matches(a.applyingForClass)
+          case 'preferredAcademicYear':
+            return matches(a.preferredAcademicYear)
+          case 'applicationDate':
+            return appDate === q
+          case 'status':
+            return matches(a.status)
+          default:
+            return (
+              fullName.includes(q) ||
+              matches(a.applicationNumber) ||
+              matches(a.enquiryId) ||
+              matches(a.enrollmentNumber) ||
+              matches(a.parentName) ||
+              matches(a.parentPhone) ||
+              matches(a.parentEmail) ||
+              matches(a.applyingForClass) ||
+              matches(a.preferredAcademicYear) ||
+              appDate.includes(q) ||
+              matches(a.status)
+            )
+        }
+      })
+    }
+
+    items = sortItems(items, sortBy, sortOrder as 'asc' | 'desc')
+    return paginate(items, page, limit)
+  },
+
+  async getFilterOptions(req: AuthRequest) {
+    const tenantFilter = buildTenantFilter(req)
+    const [admissions, schoolClasses, years] = await Promise.all([
+      AdmissionModel.find(tenantFilter).select('applyingForClass preferredAcademicYear status').lean(),
+      SchoolClassModel.find(tenantFilter).select('name gradeLabel').lean(),
+      AcademicYearModel.find(tenantFilter).select('label').lean(),
+    ])
+
+    const classSet = new Set<string>()
+    const yearSet = new Set<string>()
+    const statusSet = new Set<string>()
+
+    for (const c of schoolClasses) {
+      const label = (c.gradeLabel || c.name || '').trim()
+      if (label) classSet.add(label)
+    }
+    for (const y of years) {
+      if (y.label) yearSet.add(y.label.trim())
+    }
+    for (const adm of admissions) {
+      if (adm.applyingForClass) classSet.add(adm.applyingForClass.trim())
+      if (adm.preferredAcademicYear) yearSet.add(adm.preferredAcademicYear.trim())
+      if (adm.status) statusSet.add(adm.status)
+    }
+
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+    return {
+      classes: [...classSet].sort(collator.compare),
+      academicYears: [...yearSet].sort(collator.compare),
+      statuses: [...statusSet].sort(),
+    }
+  },
 
   async enroll(req: AuthRequest, id: string, body: Record<string, unknown> = {}) {
     const tenantFilter = buildTenantFilter(req)

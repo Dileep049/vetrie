@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { Calculator, Plus, Pencil, Trash2, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
+import { Calculator, Plus, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import type { AccountTransaction } from '@/features/finance/types/accounts'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -11,7 +11,7 @@ import { TransactionFormDialog } from '@/features/finance/components/Transaction
 import { TransactionTypeBadge, TransactionStatusBadge } from '@/features/finance/components/StatusBadges'
 import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -85,25 +85,37 @@ export default function AccountsPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <Calculator className="h-8 w-8 text-[var(--color-primary)]" />
+        <Card className="border-[#CBE9F3] bg-gradient-to-br from-[#F2FBFE] via-white to-[#E6F6FA]">
+          <CardContent className="p-4 flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DFF5FB] border border-[#BDEAF5] text-[#008C95]">
+              <Calculator className="h-5 w-5" />
+            </div>
             <div>
-              <p className="text-xs text-[var(--color-muted)]">Net Balance (page)</p>
-              <p className="text-xl font-bold">{formatCurrency(income - expense)}</p>
+              <p className="text-xs font-semibold text-[#52677D]">Net Balance (page)</p>
+              <p className="text-xl font-extrabold text-[#0B1F3A]">{formatCurrency(income - expense)}</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-[var(--color-muted)]">Income</p>
-            <p className="text-xl font-bold text-green-600">{formatCurrency(income)}</p>
+        <Card className="border-[#C9EEDF] bg-gradient-to-br from-[#F2FCF8] via-white to-[#E6F8F0]">
+          <CardContent className="p-4 flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DDF5EA] border border-[#BBEBD6] text-[#059669]">
+              <ArrowDownLeft className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-[#52677D]">Income</p>
+              <p className="text-xl font-extrabold text-emerald-700">{formatCurrency(income)}</p>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-[var(--color-muted)]">Expenses</p>
-            <p className="text-xl font-bold text-red-600">{formatCurrency(expense)}</p>
+        <Card className="border-rose-200 bg-gradient-to-br from-rose-50/70 via-white to-rose-50/40">
+          <CardContent className="p-4 flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 border border-rose-200 text-rose-600">
+              <ArrowUpRight className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-[#52677D]">Expenses</p>
+              <p className="text-xl font-extrabold text-rose-600">{formatCurrency(expense)}</p>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -161,18 +173,12 @@ export default function AccountsPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('accounts.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('accounts.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit transaction"
+                deleteLabel="Delete transaction"
+                onEdit={can('accounts.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('accounts.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

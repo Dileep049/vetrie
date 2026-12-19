@@ -12,9 +12,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons.svg', 'vetriea-logo.png'],
       manifest: {
-        name: 'Vetriea — School ERP',
-        short_name: 'Vetriea',
-        description: 'Enterprise multi-tenant School ERP platform',
+        name: 'Vetriea Eduverse',
+        short_name: 'Vetriea Eduverse',
+        description: 'Enterprise multi-tenant education platform',
         theme_color: '#062B55',
         background_color: '#F2F8FC',
         display: 'standalone',

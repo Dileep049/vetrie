@@ -280,7 +280,7 @@ export function AssignCampusVisitDialog({
                   </p>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Visit date" type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} required />
                 <Input label="Visit time" type="time" value={visitTime} onChange={(e) => setVisitTime(e.target.value)} />
               </div>

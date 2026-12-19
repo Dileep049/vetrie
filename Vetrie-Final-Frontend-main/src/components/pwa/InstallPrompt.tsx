@@ -17,7 +17,7 @@ export function InstallPrompt() {
           <Download className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm text-[#071C3D]">Install Vetriea</p>
+          <p className="font-semibold text-sm text-[#071C3D]">Install Vetriea Eduverse</p>
           <p className="text-xs text-[#4B6580] mt-0.5">
             Add to your home screen for quick access and offline support.
           </p>

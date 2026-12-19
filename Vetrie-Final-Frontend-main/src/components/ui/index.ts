@@ -57,6 +57,6 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuRadioGroup,
 } from './Dropdown'
-export { DataTable, RowActionsMenu } from './DataTable'
+export { DataTable, RowActionsMenu, TableRowActions } from './DataTable'
 export { MobileFilters } from './MobileFilters'
 export { AnimatedCounter } from './AnimatedCounter'

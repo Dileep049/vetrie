@@ -6,6 +6,8 @@ import {
   ChevronDown,
   ChevronsUpDown,
   Columns3,
+  Eye,
+  Pencil,
   Trash2,
   MoreHorizontal,
 } from 'lucide-react'
@@ -236,7 +238,7 @@ export function DataTable<T extends { id: string }>({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 border-b border-[#D8E7F3] bg-[#F4F9FD]">
+              <thead className="sticky top-0 z-10 border-b border-[#D5E6F2] bg-gradient-to-r from-[#EEF6FB] to-[#E6F4F9]">
                 <tr>
                   {selectable && (
                     <th className="w-11 px-4 py-3.5">
@@ -251,8 +253,8 @@ export function DataTable<T extends { id: string }>({
                     <th
                       key={col.id}
                       className={cn(
-                        'px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[#425D78]',
-                        col.sortable && 'cursor-pointer select-none hover:text-[#071C3D]',
+                        'px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[#082B4C]',
+                        col.sortable && 'cursor-pointer select-none hover:text-[#008C95]',
                         col.className,
                       )}
                       onClick={() => col.sortable && onSort?.(col.id)}
@@ -376,5 +378,68 @@ export function RowActionsMenu({ children }: { children: React.ReactNode }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+export function TableRowActions({
+  onView,
+  onEdit,
+  onDelete,
+  viewLabel = 'View details',
+  editLabel = 'Edit',
+  deleteLabel = 'Delete',
+  extra,
+}: {
+  onView?: () => void
+  onEdit?: () => void
+  onDelete?: () => void
+  viewLabel?: string
+  editLabel?: string
+  deleteLabel?: string
+  extra?: React.ReactNode
+}) {
+  return (
+    <div className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+      {onView && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title={viewLabel}
+          aria-label={viewLabel}
+          onClick={onView}
+          className="h-8 w-8 rounded-lg text-[#0284C7] hover:bg-[#E6F4FC] hover:text-[#082B4C]"
+        >
+          <Eye className="h-4 w-4" />
+        </Button>
+      )}
+      {onEdit && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title={editLabel}
+          aria-label={editLabel}
+          onClick={onEdit}
+          className="h-8 w-8 rounded-lg text-[#008C95] hover:bg-[#E4F7F8] hover:text-[#082B4C]"
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+      )}
+      {onDelete && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title={deleteLabel}
+          aria-label={deleteLabel}
+          onClick={onDelete}
+          className="h-8 w-8 rounded-lg text-[#EF4444] hover:bg-rose-50 hover:text-rose-700"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
+      {extra}
+    </div>
   )
 }

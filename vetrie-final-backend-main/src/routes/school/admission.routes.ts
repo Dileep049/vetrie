@@ -4,6 +4,16 @@ import { sendSuccess } from '../../utils/response.js'
 import { createEntityRouter } from '../../utils/entityRouter.js'
 import { admissionService } from '../../services/admission.service.js'
 
-const router = createEntityRouter(admissionService)
+const router = Router()
+
+router.get('/filter-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await admissionService.getFilterOptions(req))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.use(createEntityRouter(admissionService))
 
 export default router

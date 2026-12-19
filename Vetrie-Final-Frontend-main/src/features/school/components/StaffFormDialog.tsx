@@ -158,17 +158,17 @@ export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, isLoading
           <DialogTitle>{staff ? 'Edit Staff Member' : 'Add Staff Member'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Employee ID" error={errors.employeeId?.message} {...register('employeeId')} required />
             <Input label="Joining Date" type="date" error={errors.joiningDate?.message} {...register('joiningDate')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
             <Input label="Last Name" error={errors.lastName?.message} {...register('lastName')} />
           </div>
           <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
           <Input label="Phone" error={errors.phone?.message} {...register('phone')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Department</label>
               <Select
@@ -200,7 +200,7 @@ export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, isLoading
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Designation</label>
               {!useCustomDesignation ? (
@@ -285,7 +285,7 @@ export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, isLoading
 
           <Input label="Qualification" {...register('qualification')} />
           <Input label="Address" error={errors.address?.message} {...register('address')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="City" error={errors.city?.message} {...register('city')} required />
             <Input label="State" error={errors.state?.message} {...register('state')} required />
           </div>

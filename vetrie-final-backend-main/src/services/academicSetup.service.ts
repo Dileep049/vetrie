@@ -182,6 +182,44 @@ export const academicYearService = {
 
 // ── Bell schedules ────────────────────────────────────────────────────────────
 
+function timeToMinutes(t: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t)
+  if (!m) return null
+  const hh = Number(m[1])
+  const mm = Number(m[2])
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null
+  return hh * 60 + mm
+}
+
+function validateBellBreaks(rawBreaks: unknown) {
+  if (!Array.isArray(rawBreaks)) return
+  const parsed: Array<{ label: string; startMin: number; endMin: number }> = []
+  for (let i = 0; i < rawBreaks.length; i += 1) {
+    const b = (rawBreaks[i] ?? {}) as Record<string, unknown>
+    const label = str(b.label)
+    const start = str(b.start)
+    const end = str(b.end)
+    if (!label) {
+      throw new AppError(400, `Break ${i + 1}: Break Name is required.`)
+    }
+    const startMin = timeToMinutes(start)
+    const endMin = timeToMinutes(end)
+    if (startMin === null || endMin === null || endMin <= startMin) {
+      throw new AppError(400, `${label}: End Time must be later than Start Time.`)
+    }
+    parsed.push({ label, startMin, endMin })
+  }
+  const sorted = [...parsed].sort((a, b) => a.startMin - b.startMin)
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (sorted[i].startMin < sorted[i - 1].endMin) {
+      throw new AppError(
+        400,
+        `Breaks cannot overlap in the same division: "${sorted[i - 1].label}" and "${sorted[i].label}".`,
+      )
+    }
+  }
+}
+
 export const bellScheduleService = createAcademicService({
   model: BellScheduleModel,
   resource: 'bell_schedules',
@@ -190,9 +228,10 @@ export const bellScheduleService = createAcademicService({
   cachePatterns: ['cache:*/academics/bell-schedules*'],
   normalize: (data) => {
     if (Array.isArray(data.breaks)) {
+      validateBellBreaks(data.breaks)
       data.breaks = data.breaks.map((b: Record<string, unknown>) => ({
         id: str(b.id) || uid('brk'),
-        label: str(b.label) || 'Break',
+        label: str(b.label),
         start: str(b.start),
         end: str(b.end),
       }))

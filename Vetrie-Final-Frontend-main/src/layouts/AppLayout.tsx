@@ -16,7 +16,7 @@ export function AppLayout() {
   useApplySchoolBranding()
 
   return (
-    <div className="flex min-h-dvh bg-gradient-to-br from-[#F2F8FC] via-[#F7FBFE] to-[#EAF5FB] text-[#071C3D]">
+    <div className="flex min-h-dvh bg-[#EDF6FA] text-[#0B1F3A]">
       <Sidebar />
       <MobileSidebar />
 

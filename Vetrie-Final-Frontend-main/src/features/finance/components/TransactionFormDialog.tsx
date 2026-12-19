@@ -61,7 +61,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, onSubmi
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{transaction ? 'Edit Transaction' : 'New Transaction'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Type</label>
               <Select value={type} onValueChange={(v) => setValue('type', v as TransactionType)}>
@@ -86,11 +86,11 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, onSubmi
           </div>
           <Input label="Category" error={errors.category?.message} {...register('category')} required />
           <Textarea label="Description" error={errors.description?.message} {...register('description')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Amount (₹)" type="number" error={errors.amount?.message} {...register('amount', { valueAsNumber: true })} required />
             <Input label="Date" type="date" error={errors.date?.message} {...register('date')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Reference" {...register('reference')} />
             <div>
               <label className="block text-sm font-medium mb-1.5">Payment Method</label>

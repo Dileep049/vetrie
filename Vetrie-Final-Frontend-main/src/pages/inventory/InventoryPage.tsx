@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { Package, Plus, Pencil, Trash2 } from 'lucide-react'
+import { Package, Plus, Pencil } from 'lucide-react'
 import type { InventoryItem } from '@/features/operations/types/inventory'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -10,7 +10,7 @@ import { InventoryFormDialog } from '@/features/operations/components/InventoryF
 import { StockStatusBadge } from '@/features/operations/components/StatusBadges'
 import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -147,18 +147,12 @@ export default function InventoryPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('inventory.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('inventory.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit item"
+                deleteLabel="Delete item"
+                onEdit={can('inventory.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('inventory.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

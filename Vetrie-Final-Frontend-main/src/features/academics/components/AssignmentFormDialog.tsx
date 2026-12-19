@@ -111,7 +111,7 @@ export function AssignmentFormDialog({
           <Textarea label="Description" {...register('description')} rows={3} required />
           <Textarea label="Instructions (optional)" {...register('instructions')} rows={2} />
           <Input label="Attachment URL (optional)" {...register('attachmentUrl')} />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {subjects.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Subject</label>
@@ -136,7 +136,7 @@ export function AssignmentFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {classOptions.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Class</label>
@@ -177,7 +177,7 @@ export function AssignmentFormDialog({
               {teachers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
             </SelectContent>
           </Select>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Assigned Date" type="date" {...register('assignedDate')} required />
             <Input label="Due Date" type="date" {...register('dueDate')} required />
           </div>

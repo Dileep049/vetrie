@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
 import { StudentModel } from '../models/Student.js'
+import { SchoolClassModel } from '../models/SchoolClass.js'
 import { StudentTimelineEventModel } from '../models/StudentTimelineEvent.js'
 import { ParentModel } from '../models/Parent.js'
 import { AdmissionModel } from '../models/Admission.js'
@@ -12,7 +13,7 @@ import { CourseModel } from '../models/Course.js'
 import { AttendanceModel } from '../models/Attendance.js'
 import { ResultModel } from '../models/Result.js'
 import { FeePaymentModel } from '../models/FeePayment.js'
-import { AppError } from '../utils/response.js'
+import { AppError, paginate, parseListQuery, sortItems } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { avatarService, invalidateAvatarCaches } from './avatar.service.js'
 import { uploadService } from './upload.service.js'
@@ -162,11 +163,139 @@ export const studentService = {
   ...base,
 
   async list(req: AuthRequest, query: Record<string, unknown> = {}) {
-    const result = await base.list(req, query)
-    const items = await avatarService.enrichStudentsWithAvatarUrl(
-      (result.data || []) as Record<string, unknown>[],
-    )
-    return { ...result, data: items }
+    const { page, limit, search, sortBy, sortOrder, status, extra } = parseListQuery(query)
+    const tenantFilter = buildTenantFilter(req)
+    if (req.user?.role !== 'super_admin' && !tenantFilter.tenantId) {
+      throw new AppError(403, 'Tenant scope required')
+    }
+
+    const filter: Record<string, unknown> = { ...tenantFilter }
+    if (status) filter.status = status
+    if (extra.class) filter.class = extra.class
+    if (extra.section) filter.section = extra.section
+    if (extra.gender) filter.gender = extra.gender
+
+    let items = (await StudentModel.find(filter).lean()) as unknown as Record<string, unknown>[]
+
+    if (extra.enrollmentDate) {
+      const targetDate = extra.enrollmentDate.slice(0, 10)
+      items = items.filter((st) => String(st.enrollmentDate ?? '').slice(0, 10) === targetDate)
+    }
+
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = typeof query.searchBy === 'string' ? query.searchBy : 'all'
+      items = items.filter((st) => {
+        const fullName = `${String(st.firstName ?? '')} ${String(st.lastName ?? '')}`.trim().toLowerCase()
+        const matches = (val: unknown) => val != null && String(val).toLowerCase().includes(q)
+        switch (searchBy) {
+          case 'studentName':
+            return fullName.includes(q)
+          case 'studentCode':
+            return matches(st.studentCode)
+          case 'admissionNumber':
+            return matches(st.admissionNumber)
+          case 'rollNumber':
+            return matches(st.rollNumber)
+          case 'class':
+            return matches(st.class)
+          case 'section':
+            return matches(st.section)
+          case 'parentName':
+            return matches(st.parentName) || matches(st.guardianName)
+          case 'phone':
+            return matches(st.phone) || matches(st.guardianPhone)
+          case 'email':
+            return matches(st.email)
+          case 'gender':
+            return String(st.gender ?? '').toLowerCase() === q
+          case 'enrollmentDate':
+            return String(st.enrollmentDate ?? '').slice(0, 10) === q
+          case 'status':
+            return matches(st.status)
+          default:
+            return (
+              fullName.includes(q) ||
+              matches(st.studentCode) ||
+              matches(st.admissionNumber) ||
+              matches(st.rollNumber) ||
+              matches(st.class) ||
+              matches(st.section) ||
+              matches(st.parentName) ||
+              matches(st.guardianName) ||
+              matches(st.phone) ||
+              matches(st.guardianPhone) ||
+              matches(st.email) ||
+              matches(st.gender) ||
+              String(st.enrollmentDate ?? '').slice(0, 10).includes(q) ||
+              matches(st.status)
+            )
+        }
+      })
+    }
+
+    items = sortItems(items, sortBy, sortOrder as 'asc' | 'desc')
+    const paged = paginate(items, page, limit)
+    const enriched = await avatarService.enrichStudentsWithAvatarUrl(paged.data)
+    return { ...paged, data: enriched }
+  },
+
+  async getFilterOptions(req: AuthRequest) {
+    const tenantFilter = buildTenantFilter(req)
+    const [students, schoolClasses] = await Promise.all([
+      StudentModel.find(tenantFilter).select('class section status gender').lean(),
+      SchoolClassModel.find(tenantFilter).select('name gradeLabel sections').lean(),
+    ])
+
+    const classSet = new Set<string>()
+    const sectionSet = new Set<string>()
+    const statusSet = new Set<string>()
+    const genderSet = new Set<string>()
+    const classSectionsMap = new Map<string, Set<string>>()
+
+    const addClassSection = (clsRaw: string, secRaw?: string) => {
+      const cls = clsRaw.trim()
+      if (!cls) return
+      classSet.add(cls)
+      if (!classSectionsMap.has(cls)) classSectionsMap.set(cls, new Set())
+      const sec = (secRaw ?? '').trim()
+      if (sec) {
+        sectionSet.add(sec)
+        classSectionsMap.get(cls)!.add(sec)
+      }
+    }
+
+    for (const c of schoolClasses) {
+      const label = (c.gradeLabel || c.name || '').trim()
+      if (!label) continue
+      if (Array.isArray(c.sections) && c.sections.length > 0) {
+        for (const s of c.sections) addClassSection(label, s.name)
+      } else {
+        addClassSection(label)
+      }
+    }
+
+    for (const st of students) {
+      addClassSection(st.class || '', st.section || '')
+      if (st.status) statusSet.add(st.status)
+      if (st.gender) genderSet.add(st.gender)
+    }
+
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+    const classes = [...classSet].sort(collator.compare)
+    const sections = [...sectionSet].sort(collator.compare)
+    const classSections: Record<string, string[]> = {}
+    for (const [k, set] of classSectionsMap.entries()) {
+      classSections[k] = [...set].sort(collator.compare)
+    }
+
+    return {
+      classes,
+      sections,
+      classSections,
+      statuses: [...statusSet].sort(),
+      genders: [...genderSet].sort(),
+    }
   },
 
   async getById(req: AuthRequest, id: string): ReturnType<typeof base.getById> {

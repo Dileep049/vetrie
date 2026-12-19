@@ -9,13 +9,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-gradient-to-r from-[var(--color-tertiary)] via-[var(--color-secondary)] to-[var(--color-primary)] text-white shadow-[0_8px_20px_-8px_rgba(7,84,123,0.52)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(0,168,181,0.55)]',
+          'bg-gradient-to-r from-[#061D35] via-[#082B4C] to-[#008C95] text-white shadow-[0_8px_20px_-8px_rgba(8,43,76,0.55)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(0,201,210,0.48)]',
         secondary:
-          'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] shadow-sm hover:opacity-95 hover:-translate-y-0.5',
+          'bg-[#082B4C] text-white shadow-sm hover:bg-[#061D35] hover:-translate-y-0.5',
         outline:
-          'border border-[var(--color-input)] bg-white text-[var(--color-foreground)] shadow-xs hover:bg-[#EFF8FD] hover:border-[var(--color-primary)]/60',
+          'border border-[#C9DFEE] bg-white text-[#0B1F3A] shadow-2xs hover:bg-[#EDF6FA] hover:border-[#008C95]/60',
         ghost:
-          'text-[var(--color-foreground)] hover:bg-[#E8F4FA] hover:text-[var(--color-secondary)]',
+          'text-[#0B1F3A] hover:bg-[#E4F2F8] hover:text-[#008C95]',
         destructive:
           'bg-gradient-to-r from-rose-600 to-red-500 text-white shadow-sm hover:brightness-105 hover:-translate-y-0.5',
         link: 'text-[var(--color-secondary)] underline-offset-4 hover:text-[var(--color-primary)] hover:underline p-0 h-auto',

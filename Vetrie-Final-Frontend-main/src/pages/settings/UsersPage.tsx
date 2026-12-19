@@ -15,8 +15,7 @@ import {
   Card,
   CardContent,
   DataTable,
-  RowActionsMenu,
-  DropdownMenuItem,
+  TableRowActions,
   ConfirmDialog,
   Avatar,
   AvatarFallback,
@@ -188,18 +187,12 @@ export default function UsersPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                  <Pencil className="mr-2 h-4 w-4" /> Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-[var(--color-danger)]"
-                  onClick={() => setDeleting(row)}
-                  disabled={row.id === currentUser?.id}
-                >
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
-                </DropdownMenuItem>
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit user"
+                deleteLabel="Delete user"
+                onEdit={() => { setEditing(row); setFormOpen(true) }}
+                onDelete={row.id !== currentUser?.id ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

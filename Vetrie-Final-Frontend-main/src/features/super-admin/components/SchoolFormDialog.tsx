@@ -108,25 +108,25 @@ export function SchoolFormDialog({ open, onOpenChange, school, tenants, onSubmit
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="School Name" error={errors.name?.message} {...register('name')} required />
             <Input label="School Code" error={errors.code?.message} {...register('code')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
             <Input label="Phone" error={errors.phone?.message} {...register('phone')} required />
           </div>
           <Input label="Address" error={errors.address?.message} {...register('address')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="City" error={errors.city?.message} {...register('city')} required />
             <Input label="State" error={errors.state?.message} {...register('state')} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Country" error={errors.country?.message} {...register('country')} required />
             <Input label="Pincode" error={errors.pincode?.message} {...register('pincode')} required />
           </div>
           <Input label="Principal Name" error={errors.principalName?.message} {...register('principalName')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Board" placeholder="CBSE, ICSE..." {...register('board')} />
             <Input label="Established Year" type="number" {...register('establishedYear', { valueAsNumber: true })} />
           </div>

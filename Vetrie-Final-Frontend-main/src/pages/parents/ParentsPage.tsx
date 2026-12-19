@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { Heart, UserPlus, Pencil, Trash2, Mail, Phone } from 'lucide-react'
+import { Heart, UserPlus, Pencil, Mail, Phone } from 'lucide-react'
 import type { Parent } from '@/features/school/types/parent'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -9,7 +9,7 @@ import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { ParentFormDialog } from '@/features/school/components/ParentFormDialog'
 import { ParentStatusBadge } from '@/features/school/components/StatusBadges'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Avatar, AvatarFallback,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -134,18 +134,12 @@ export default function ParentsPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('parent.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('parent.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit parent"
+                deleteLabel="Delete parent"
+                onEdit={can('parent.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('parent.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

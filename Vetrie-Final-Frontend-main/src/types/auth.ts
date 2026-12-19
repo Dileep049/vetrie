@@ -48,17 +48,103 @@ export interface User {
   lastName: string
   avatar?: string
   avatarUrl?: string | null
+  phone?: string
+  alternatePhone?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  gender?: string
+  dateOfBirth?: string
+  department?: string
+  designation?: string
   role: UserRole
   roleId: string
   tenantId?: string
   schoolId?: string
   schoolName?: string
   studentId?: string
+  parentId?: string
   isSetupCompleted?: boolean
   permissions: string[]
   isActive: boolean
   lastLogin?: string
   createdAt: string
+}
+
+export interface UpdateMyProfilePayload {
+  firstName?: string
+  lastName?: string
+  phone?: string
+  alternatePhone?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  gender?: string
+  dateOfBirth?: string
+}
+
+export interface RichProfileResponse {
+  user: User
+  personal: {
+    fullName: string
+    firstName: string
+    lastName: string
+    role: UserRole
+    roleLabel: string
+    roleDescription: string
+    schoolName: string
+    department: string
+    designation: string
+    gender: string
+    dateOfBirth: string
+    tenantId?: string
+    showTenantId: boolean
+  }
+  contact: {
+    email: string
+    phone: string
+    alternatePhone: string
+    address: string
+    city: string
+    state: string
+    pincode: string
+  }
+  account: {
+    id: string
+    status: string
+    isActive: boolean
+    joiningDate?: string
+    lastLogin?: string
+    createdAt: string
+    updatedAt?: string
+    employeeId?: string
+    staffCategory?: string
+    academicRoles?: string[]
+    reportingManagerName?: string
+    studentCode?: string
+    admissionNumber?: string
+    rollNumber?: string
+    className?: string
+    section?: string
+    academicYear?: string
+    bloodGroup?: string
+    relation?: string
+    occupation?: string
+    childrenNames?: string[]
+  }
+}
+
+export interface ProfileActivityItem {
+  id: string
+  action: string
+  module: string
+  title: string
+  details: string
+  timestamp: string
+  ipAddress?: string
+  source: 'audit' | 'timeline'
 }
 
 export interface AuthState {
@@ -76,6 +162,12 @@ export interface LoginCredentials {
 export interface StudentOtpCredentials {
   email: string
   code: string
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
 }
 
 export interface AuthResponse {

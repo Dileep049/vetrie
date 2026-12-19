@@ -53,11 +53,11 @@ export function FeeStructureFormDialog({ open, onOpenChange, feeStructure, onSub
         <DialogHeader><DialogTitle>{feeStructure ? 'Edit Fee Structure' : 'New Fee Structure'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Fee Name" error={errors.name?.message} {...register('name')} required />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Class" error={errors.class?.message} {...register('class')} required />
             <Input label="Amount (₹)" type="number" error={errors.amount?.message} {...register('amount', { valueAsNumber: true })} required />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Academic Year" error={errors.academicYear?.message} {...register('academicYear')} required />
             <Input label="Due Date" type="date" error={errors.dueDate?.message} {...register('dueDate')} required />
           </div>

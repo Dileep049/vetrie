@@ -147,7 +147,7 @@ export function SubscriptionFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Status</label>
               <Select value={status} onValueChange={(v) => setValue('status', v as SubscriptionStatus)}>
@@ -172,7 +172,7 @@ export function SubscriptionFormDialog({
             </div>
           </div>
           <Input label="Amount (INR)" type="number" error={errors.amount?.message} {...register('amount', { valueAsNumber: true })} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Start Date" type="date" error={errors.startDate?.message} {...register('startDate')} />
             <Input label="End Date" type="date" error={errors.endDate?.message} {...register('endDate')} />
           </div>

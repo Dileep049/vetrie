@@ -46,7 +46,7 @@ export function TicketFormDialog({ open, onOpenChange, onSubmit, isLoading }: Ti
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Subject" {...register('subject')} required />
           <Textarea label="Description" {...register('description')} rows={4} required />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select value={category} onValueChange={(v) => setValue('category', v as FormData['category'])}>
               <SelectTrigger label="Category"><SelectValue /></SelectTrigger>
               <SelectContent>

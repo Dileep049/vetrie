@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
-import { loginSuccess, logout, setLoading, updateUser } from '@/features/auth/store/authSlice'
+import { loginSuccess, logout, setLoading, updateToken, updateUser } from '@/features/auth/store/authSlice'
 import { authService } from '@/services/authService'
-import type { LoginCredentials, StudentOtpCredentials } from '@/types/auth'
+import type { ChangePasswordPayload, LoginCredentials, StudentOtpCredentials, UpdateMyProfilePayload } from '@/types/auth'
 import { checkPermission } from '@/features/access-control/utils/permissionUtils'
 
 export function useAuth() {
@@ -110,6 +110,29 @@ export function useAuth() {
     return res
   }, [dispatch, invalidateAvatarQueries])
 
+  const changePassword = useCallback(
+    async (payload: ChangePasswordPayload) => {
+      const res = await authService.changePassword(payload)
+      if (res?.token) {
+        dispatch(updateToken(res.token))
+      }
+      return res
+    },
+    [dispatch],
+  )
+
+  const updateProfile = useCallback(
+    async (payload: UpdateMyProfilePayload) => {
+      const res = await authService.updateMyProfile(payload)
+      if (res?.user) {
+        dispatch(updateUser(res.user))
+      }
+      invalidateAvatarQueries()
+      return res
+    },
+    [dispatch, invalidateAvatarQueries],
+  )
+
   const hasRole = useCallback(
     (roles: string | string[]) => {
       if (!user) return false
@@ -139,6 +162,8 @@ export function useAuth() {
     logout: signOut,
     uploadAvatar,
     removeAvatar,
+    changePassword,
+    updateProfile,
     hasRole,
     hasPermission,
   }

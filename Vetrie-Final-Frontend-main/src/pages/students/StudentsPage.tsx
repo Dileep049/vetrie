@@ -1,21 +1,46 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, UserPlus, Pencil, Trash2 } from 'lucide-react'
+import {
+  BadgeCheck,
+  Calendar,
+  Eye,
+  FileText,
+  GraduationCap,
+  Hash,
+  Layers,
+  Mail,
+  Pencil,
+  Phone,
+  Search,
+  ShieldCheck,
+  User,
+  UserCheck,
+  UserPlus,
+  Users,
+} from 'lucide-react'
 import type { Student } from '@/features/school/types/student'
-import { canViewStudentSensitive } from '@/features/school/types/student'
+import { canViewStudentSensitive, STUDENT_STATUS_LABELS } from '@/features/school/types/student'
 import type { TableColumn } from '@/types/common'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
-import { useStudents, useStudentMutations, useAllParents } from '@/features/school/hooks/useSchool'
+import {
+  useStudents,
+  useStudentFilterOptions,
+  useStudentMutations,
+  useAllParents,
+} from '@/features/school/hooks/useSchool'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import {
+  AdvancedSearchFilters,
+  type SearchFieldConfig,
+} from '@/features/school/components/AdvancedSearchFilters'
 import { StudentFormDialog } from '@/features/school/components/StudentFormDialog'
 import { StudentStatusBadge } from '@/features/school/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, UserAvatar,
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
 export default function StudentsPage() {
@@ -24,7 +49,11 @@ export default function StudentsPage() {
   const { user } = useAuth()
   const { can } = usePermissions()
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [searchBy, setSearchBy] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
+  const [classFilter, setClassFilter] = useState('all')
+  const [sectionFilter, setSectionFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
@@ -36,12 +65,90 @@ export default function StudentsPage() {
     navigate(`/students/${id}/profile`)
   }, [navigate])
 
-  const { data, isLoading, isError, refetch } = useStudents({
-    ...scope, page, limit: 10, search, sortBy, sortOrder,
+  const { data: filterOptions } = useStudentFilterOptions(scope)
+  const { data, isLoading, isFetching, isError, refetch } = useStudents({
+    ...scope,
+    page,
+    limit: 10,
+    search: appliedSearch || undefined,
+    searchBy: appliedSearch ? searchBy : undefined,
+    class: classFilter !== 'all' ? classFilter : undefined,
+    section: sectionFilter !== 'all' ? sectionFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
+    sortBy,
+    sortOrder,
   })
   const { data: parents = [] } = useAllParents(scope)
   const { create, update, remove } = useStudentMutations()
+
+  const statusSelectOptions = useMemo(() => {
+    const keys = new Set<string>([
+      ...Object.keys(STUDENT_STATUS_LABELS),
+      ...(filterOptions?.statuses ?? []),
+    ])
+    return [...keys].map((s) => ({
+      value: s,
+      label: STUDENT_STATUS_LABELS[s as keyof typeof STUDENT_STATUS_LABELS] ?? s,
+    }))
+  }, [filterOptions?.statuses])
+
+  const genderSelectOptions = useMemo(() => {
+    const list = filterOptions?.genders?.length ? filterOptions.genders : ['male', 'female', 'other']
+    return list.map((g) => ({ value: g, label: g.charAt(0).toUpperCase() + g.slice(1) }))
+  }, [filterOptions?.genders])
+
+  const studentSearchFields = useMemo<SearchFieldConfig[]>(
+    () => [
+      { value: 'all', label: 'All Fields', placeholder: 'Search by name, code, roll no., email, parent...', icon: Search, inputType: 'text' },
+      { value: 'studentName', label: 'Student Name', placeholder: 'Enter Student Name', icon: User, inputType: 'text' },
+      { value: 'studentCode', label: 'Student ID / Code', placeholder: 'Enter Student ID / Code', icon: BadgeCheck, inputType: 'text' },
+      { value: 'admissionNumber', label: 'Admission Number', placeholder: 'Enter Admission Number', icon: FileText, inputType: 'text' },
+      { value: 'rollNumber', label: 'Roll Number', placeholder: 'Enter Roll Number', icon: Hash, inputType: 'text' },
+      { value: 'class', label: 'Class', placeholder: 'Enter Class (e.g. 10)', icon: GraduationCap, inputType: 'text' },
+      { value: 'section', label: 'Section', placeholder: 'Enter Section (e.g. A)', icon: Layers, inputType: 'text' },
+      { value: 'parentName', label: 'Parent Name', placeholder: 'Enter Parent Name', icon: Users, inputType: 'text' },
+      { value: 'phone', label: 'Mobile Number', placeholder: 'Enter Mobile Number', icon: Phone, inputType: 'tel' },
+      { value: 'email', label: 'Email Address', placeholder: 'Enter Email Address', icon: Mail, inputType: 'email' },
+      { value: 'gender', label: 'Gender', placeholder: 'Select Gender', icon: UserCheck, inputType: 'select', selectOptions: genderSelectOptions },
+      { value: 'enrollmentDate', label: 'Enrollment Date', placeholder: 'Select Enrollment Date', icon: Calendar, inputType: 'date' },
+      { value: 'status', label: 'Status', placeholder: 'Select Status', icon: ShieldCheck, inputType: 'select', selectOptions: statusSelectOptions },
+    ],
+    [genderSelectOptions, statusSelectOptions],
+  )
+
+  const availableSections = useMemo(() => {
+    if (classFilter !== 'all' && filterOptions?.classSections?.[classFilter]) {
+      return filterOptions.classSections[classFilter]
+    }
+    return filterOptions?.sections ?? []
+  }, [classFilter, filterOptions])
+
+  const activeFilterCount =
+    (appliedSearch ? 1 : 0) +
+    (classFilter !== 'all' ? 1 : 0) +
+    (sectionFilter !== 'all' ? 1 : 0) +
+    (statusFilter !== 'all' ? 1 : 0)
+
+  const handleSearchByChange = (nextBy: string) => {
+    const prevType = studentSearchFields.find((f) => f.value === searchBy)?.inputType
+    const nextType = studentSearchFields.find((f) => f.value === nextBy)?.inputType
+    setSearchBy(nextBy)
+    if (prevType !== nextType || nextType === 'select') {
+      setSearchInput('')
+      setAppliedSearch('')
+      setPage(1)
+    }
+  }
+
+  const handleClearFilters = () => {
+    setSearchBy('all')
+    setSearchInput('')
+    setAppliedSearch('')
+    setClassFilter('all')
+    setSectionFilter('all')
+    setStatusFilter('all')
+    setPage(1)
+  }
 
   const canSensitive = canViewStudentSensitive(user?.role, can('student.manage'))
 
@@ -87,6 +194,71 @@ export default function StudentsPage() {
         )}
       />
 
+      <AdvancedSearchFilters
+        searchFields={studentSearchFields}
+        searchBy={searchBy}
+        searchValue={searchInput}
+        onSearchByChange={handleSearchByChange}
+        onSearchValueChange={(val) => {
+          setSearchInput(val)
+          const activeType = studentSearchFields.find((f) => f.value === searchBy)?.inputType
+          if (activeType === 'select' || activeType === 'date' || val === '') {
+            setAppliedSearch(val)
+            setPage(1)
+          }
+        }}
+        filters={[
+          {
+            key: 'class',
+            label: 'Class',
+            allLabel: 'All Classes',
+            value: classFilter,
+            options: (filterOptions?.classes ?? []).map((c) => ({ value: c, label: `Class ${c}` })),
+            onChange: (nextClass) => {
+              setClassFilter(nextClass)
+              if (
+                nextClass !== 'all' &&
+                sectionFilter !== 'all' &&
+                !(filterOptions?.classSections?.[nextClass] ?? []).includes(sectionFilter)
+              ) {
+                setSectionFilter('all')
+              }
+              setPage(1)
+            },
+          },
+          {
+            key: 'section',
+            label: 'Section',
+            allLabel: 'All Sections',
+            value: sectionFilter,
+            options: availableSections.map((s) => ({ value: s, label: `Section ${s}` })),
+            onChange: (nextSec) => {
+              setSectionFilter(nextSec)
+              setPage(1)
+            },
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            allLabel: 'All Status',
+            value: statusFilter,
+            options: statusSelectOptions,
+            onChange: (nextStatus) => {
+              setStatusFilter(nextStatus)
+              setPage(1)
+            },
+          },
+        ]}
+        onSubmit={() => {
+          setAppliedSearch(searchInput.trim())
+          setPage(1)
+        }}
+        onClear={handleClearFilters}
+        isFetching={isFetching}
+        totalRecords={data?.meta.total}
+        activeFilterCount={activeFilterCount}
+      />
+
       <Card>
         <CardContent className="p-6">
           <DataTable
@@ -95,9 +267,6 @@ export default function StudentsPage() {
             isLoading={isLoading}
             isError={isError}
             onRetry={refetch}
-            searchPlaceholder="Search students..."
-            searchValue={search}
-            onSearch={setSearch}
             page={page}
             totalPages={data?.meta.totalPages ?? 1}
             onPageChange={setPage}
@@ -105,22 +274,12 @@ export default function StudentsPage() {
             sortOrder={sortOrder}
             onSort={handleSort}
             exportFilename="students"
-            toolbar={
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                  <SelectItem value="graduated">Graduated</SelectItem>
-                  <SelectItem value="transferred">Transferred</SelectItem>
-                  <SelectItem value="withdrawn">Withdrawn</SelectItem>
-                  <SelectItem value="dropped_out">Dropped Out</SelectItem>
-                </SelectContent>
-              </Select>
+            emptyTitle={activeFilterCount > 0 ? 'No matching students found' : 'No students found'}
+            emptyDescription={
+              activeFilterCount > 0
+                ? 'Try changing your search field, clearing filters, or adjusting class/section criteria.'
+                : 'Add students or enroll from admissions.'
             }
-            emptyTitle="No students found"
-            emptyDescription="Add students or enroll from admissions."
             renderMobileCard={(row) => (
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
@@ -152,21 +311,14 @@ export default function StudentsPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                <DropdownMenuItem onClick={() => openStudent(row.id)}>
-                  <Eye className="mr-2 h-4 w-4" /> View profile
-                </DropdownMenuItem>
-                {can('student.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('student.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                viewLabel="View student profile"
+                editLabel="Edit student"
+                deleteLabel="Delete student"
+                onView={() => openStudent(row.id)}
+                onEdit={can('student.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('student.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

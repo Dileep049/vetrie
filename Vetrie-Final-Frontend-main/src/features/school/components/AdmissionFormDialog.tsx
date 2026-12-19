@@ -289,12 +289,12 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
         >
           {currentStep.id === 'student' && (
             <section className="space-y-3">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Input label="Enquiry ID" error={errors.enquiryId?.message} {...register('enquiryId')} required />
                 <Input label="Full Name" error={errors.applicantFullName?.message} {...register('applicantFullName')} required />
                 <Input label="Preferred Academic Year" error={errors.preferredAcademicYear?.message} {...register('preferredAcademicYear')} required />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Input
                   label="Date of Birth"
                   type="date"
@@ -316,7 +316,7 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
                 </div>
                 <Input label="Class / Year Interested" error={errors.applyingForClass?.message} {...register('applyingForClass')} required />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Input label="Current City" error={errors.currentCity?.message} {...register('currentCity')} required />
                 <Input label="State" error={errors.state?.message} {...register('state')} required />
                 <Input label="Country" error={errors.country?.message} {...register('country')} required />
@@ -329,11 +329,11 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">Parent 1 Details</h3>
                 <Input label="Name" error={errors.parentName?.message} {...register('parentName')} required />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input label="Mobile" error={errors.parentPhone?.message} {...register('parentPhone')} required />
                   <Input label="Email" type="email" error={errors.parentEmail?.message} {...register('parentEmail')} required />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input label="Qualification" error={errors.parent1Qualification?.message} {...register('parent1Qualification')} required />
                   <Input label="Occupation" error={errors.parent1Occupation?.message} {...register('parent1Occupation')} required />
                 </div>
@@ -342,11 +342,11 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">Parent 2 Details</h3>
                 <Input label="Name" error={errors.parent2Name?.message} {...register('parent2Name')} required />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input label="Mobile" error={errors.parent2Mobile?.message} {...register('parent2Mobile')} required />
                   <Input label="Email" type="email" error={errors.parent2Email?.message} {...register('parent2Email')} required />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input label="Qualification" error={errors.parent2Qualification?.message} {...register('parent2Qualification')} required />
                   <Input label="Occupation" error={errors.parent2Occupation?.message} {...register('parent2Occupation')} required />
                 </div>
@@ -356,7 +356,7 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
 
           {currentStep.id === 'academic' && (
             <section className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Current Institution" error={errors.previousInstitution?.message} {...register('previousInstitution')} required />
                 <Input label="Year Group" error={errors.currentYearGroup?.message} {...register('currentYearGroup')} required placeholder="e.g. Grade 8, Year 10" />
               </div>
@@ -376,7 +376,7 @@ export function AdmissionFormDialog({ open, onOpenChange, admission, onSubmit, i
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Campaign Name" {...register('campaignName')} />
                 <Input label="Referral Name" {...register('referralName')} />
               </div>

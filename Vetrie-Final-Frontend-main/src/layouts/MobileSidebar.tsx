@@ -13,7 +13,6 @@ import { cn } from '@/utils/cn'
 import type { NavItem } from '@/types/common'
 import {
   filterNavByRole,
-  getNavIconColor,
   isRouteActive,
   NAV_CATEGORIES,
 } from './sidebarNav'
@@ -29,7 +28,6 @@ function MobileNavItem({
   const location = useLocation()
   const reduceMotion = useReducedMotion()
   const Icon = getNavIcon(item.icon)
-  const iconColor = getNavIconColor(item.id)
   const hasChildren = Boolean(item.children && item.children.length > 0)
   const hasActiveChild = Boolean(
     item.children?.some((child) => isRouteActive(location.pathname, child.path)),
@@ -50,14 +48,16 @@ function MobileNavItem({
         >
           {hasActiveChild && <span className="vetriea-nav-indicator" />}
           <Icon
-            className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
-            style={{ color: hasActiveChild ? '#008C9E' : iconColor }}
+            className={cn(
+              'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
+              hasActiveChild ? 'text-white' : 'text-[#89B4D4]',
+            )}
           />
           <span className="flex-1 truncate text-left">{item.label}</span>
           <ChevronDown
             className={cn(
-              'h-4 w-4 shrink-0 text-[#5C7793] transition-transform duration-200',
-              expanded && 'rotate-180 text-[#008C9E]',
+              'h-4 w-4 shrink-0 text-[#89B4D4] transition-transform duration-200',
+              expanded && 'rotate-180 text-white',
             )}
           />
         </button>
@@ -75,7 +75,6 @@ function MobileNavItem({
                 {item.children!.map((child) => {
                   const ChildIcon = getNavIcon(child.icon)
                   const active = isRouteActive(location.pathname, child.path)
-                  const childColor = getNavIconColor(child.id, iconColor)
                   return (
                     <Link
                       key={child.id}
@@ -88,8 +87,10 @@ function MobileNavItem({
                     >
                       {active && <span className="vetriea-nav-indicator" />}
                       <ChildIcon
-                        className="vetriea-nav-icon h-4 w-4 shrink-0"
-                        style={{ color: active ? '#008C9E' : childColor }}
+                        className={cn(
+                          'vetriea-nav-icon h-4 w-4 shrink-0',
+                          active ? 'text-[#35E8F2]' : 'text-[#7FA9CA]',
+                        )}
                       />
                       <span className="truncate">{child.label}</span>
                     </Link>
@@ -115,8 +116,10 @@ function MobileNavItem({
     >
       {active && <span className="vetriea-nav-indicator" />}
       <Icon
-        className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
-        style={{ color: active ? '#008C9E' : iconColor }}
+        className={cn(
+          'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
+          active ? 'text-white' : 'text-[#89B4D4]',
+        )}
       />
       <span className="truncate">{item.label}</span>
     </Link>
@@ -137,11 +140,11 @@ export function MobileSidebar() {
     <Drawer
       open={open}
       onClose={close}
-      title={<BrandMark size="sm" nameClassName="text-[#071C3D]" />}
+      title={<BrandMark variant="sidebar" size="sm" />}
       side="left"
-      className="vetriea-sidebar max-w-[300px] border-r-[#DCEAF4]"
+      className="vetriea-sidebar max-w-[300px] border-r-white/10"
       headerClassName="vetriea-sidebar-header"
-      closeButtonClassName="text-[#4B6580] hover:bg-[#EAF4FA] hover:text-[#071C3D]"
+      closeButtonClassName="text-[#CBE0F0] hover:bg-white/15 hover:text-white"
       contentClassName="vetriea-sidebar-scroll px-3 py-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
       <nav className="space-y-4" aria-label="Mobile drawer navigation">
@@ -149,8 +152,8 @@ export function MobileSidebar() {
           const items = navItems.filter((item) => category.ids.includes(item.id))
           if (items.length === 0) return null
           return (
-            <div key={category.title} className="space-y-0.5">
-              <p className="px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#6E89A3]">
+            <div key={category.title} className="space-y-1">
+              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7FA9CA]">
                 {category.title}
               </p>
               {items.map((item) => (
@@ -161,7 +164,7 @@ export function MobileSidebar() {
         })}
 
         {uncategorized.length > 0 && (
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {uncategorized.map((item) => (
               <MobileNavItem key={item.id} item={item} onNavigate={close} />
             ))}

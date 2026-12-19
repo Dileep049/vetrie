@@ -1160,7 +1160,7 @@ export function StageActionDialog({
 
           {action === 'record_interview' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Communication /10" type="number" value={comm} onChange={(e) => setComm(e.target.value)} />
                 <Input label="Subject Knowledge /10" type="number" value={subj} onChange={(e) => setSubj(e.target.value)} />
                 <Input label="Confidence /10" type="number" value={conf} onChange={(e) => setConf(e.target.value)} />
@@ -1197,7 +1197,7 @@ export function StageActionDialog({
           )}
 
           {action === 'prepare_merit' && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input label="Academic Score %" type="number" value={academicScore} onChange={(e) => setAcademicScore(e.target.value)} />
               <Input label="Extracurricular Score %" type="number" value={extraScore} onChange={(e) => setExtraScore(e.target.value)} />
               <p className="col-span-2 text-xs text-[var(--color-muted)]">

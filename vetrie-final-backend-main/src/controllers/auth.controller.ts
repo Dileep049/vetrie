@@ -2,6 +2,7 @@ import type { Response, NextFunction } from 'express'
 import type { AuthRequest } from '../middleware/auth.js'
 import { authService } from '../services/auth.service.js'
 import { avatarService } from '../services/avatar.service.js'
+import { selfProfileService } from '../services/selfProfile.service.js'
 import { studentAuthService } from '../services/studentAuth.service.js'
 import { AppError, sendSuccess } from '../utils/response.js'
 import { verifyAccessToken, verifyRefreshToken } from '../utils/jwt.js'
@@ -122,6 +123,48 @@ export const authController = {
       const result = await studentAuthService.verifyOtp(req.body.email, req.body.code)
       setRefreshCookie(res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token }, 'Login successful')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async changePassword(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { currentPassword, newPassword } = req.body
+      const result = await authService.changePassword(req.user!.sub, currentPassword, newPassword)
+      setRefreshCookie(res, result.refreshToken)
+      sendSuccess(res, { token: result.token }, 'Password updated successfully')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async getProfile(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const profile = await selfProfileService.getRichProfile(req.user!.sub)
+      sendSuccess(res, profile)
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async updateProfile(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const ipAddress =
+        (typeof req.headers['x-forwarded-for'] === 'string'
+          ? req.headers['x-forwarded-for'].split(',')[0]?.trim()
+          : undefined) ?? req.ip
+      const profile = await selfProfileService.updateMyProfile(req.user!.sub, ipAddress, req.body ?? {})
+      sendSuccess(res, profile, 'Profile updated successfully')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async getActivity(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const result = await selfProfileService.getMyActivity(req.user!.sub)
+      sendSuccess(res, result)
     } catch (err) {
       next(err)
     }

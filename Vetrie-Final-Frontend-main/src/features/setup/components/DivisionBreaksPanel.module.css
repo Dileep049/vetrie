@@ -1,0 +1,44 @@
+.breakCard {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.breakCardEntering {
+  animation: breakCardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.breakCardExiting {
+  pointer-events: none;
+  animation: breakCardExit 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes breakCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes breakCardExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.975);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breakCardEntering,
+  .breakCardExiting {
+    animation: none;
+  }
+}

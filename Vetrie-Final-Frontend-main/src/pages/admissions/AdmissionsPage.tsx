@@ -1,7 +1,26 @@
 import { useState, useCallback, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { ClipboardList, UserPlus, Pencil, Trash2, ArrowRight, Eye, MapPin } from 'lucide-react'
+import {
+  ArrowRight,
+  BadgeCheck,
+  Calendar,
+  CalendarDays,
+  ClipboardList,
+  Eye,
+  FileText,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Search,
+  ShieldCheck,
+  Trash2,
+  User,
+  UserPlus,
+  Users,
+} from 'lucide-react'
 import type { Admission, StageAction } from '@/features/school/types/admission'
 import {
   getStageActions,
@@ -12,9 +31,17 @@ import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
-import { useAdmissions, useAdmissionMutations } from '@/features/school/hooks/useSchool'
+import {
+  useAdmissions,
+  useAdmissionFilterOptions,
+  useAdmissionMutations,
+} from '@/features/school/hooks/useSchool'
 import { schoolService } from '@/features/school/services/schoolService'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import {
+  AdvancedSearchFilters,
+  type SearchFieldConfig,
+} from '@/features/school/components/AdvancedSearchFilters'
 import { AdmissionFormDialog, splitApplicantFullName, type EnquiryFormData } from '@/features/school/components/AdmissionFormDialog'
 import { StageActionDialog } from '@/features/school/components/StageActionDialog'
 import { AdmissionDetailModal } from '@/features/school/components/AdmissionDetailModal'
@@ -28,19 +55,7 @@ import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
   Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
   ConfirmDialog,
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
-
-/** Stages still in CRE funnel (until student has joined / enrolled) */
-const ACTIVE_STATUSES = new Set([
-  'enquiry_new', 'enquiry_contacted', 'enquiry_interested',
-  'counselling', 'campus_visit', 'registration',
-  'application_issued', 'application_submitted', 'verification',
-  'test_scheduled', 'test_completed',
-  'interview_scheduled', 'interview_completed',
-  'evaluation', 'offer_sent', 'fee_pending', 'waitlisted',
-  'pending', 'under_review', 'approved',
-])
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'active', label: 'In Progress (until enrolled)' },
@@ -77,7 +92,11 @@ export default function AdmissionsPage() {
   const creName = user ? `${user.firstName} ${user.lastName}`.trim() : 'CRE'
 
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [searchBy, setSearchBy] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
+  const [classFilter, setClassFilter] = useState('all')
+  const [yearFilter, setYearFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('active')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
@@ -95,36 +114,81 @@ export default function AdmissionsPage() {
   const [campusVisitAdmissions, setCampusVisitAdmissions] = useState<Admission[]>([])
   const [tourRefreshKey, setTourRefreshKey] = useState(0)
 
-  const apiStatus =
-    statusFilter === 'active' || statusFilter === 'all'
-      ? undefined
-      : statusFilter
-
-  const { data, isLoading, isError, refetch } = useAdmissions({
+  const { data: admissionFilterOptions } = useAdmissionFilterOptions(scope)
+  const { data, isLoading, isFetching, isError, refetch } = useAdmissions({
     ...scope,
     page,
-    limit: statusFilter === 'active' || statusFilter === 'all' ? 50 : 10,
-    search,
+    limit: 10,
+    search: appliedSearch || undefined,
+    searchBy: appliedSearch ? searchBy : undefined,
+    applyingForClass: classFilter !== 'all' ? classFilter : undefined,
+    preferredAcademicYear: yearFilter !== 'all' ? yearFilter : undefined,
+    status: statusFilter !== 'all' ? statusFilter : undefined,
     sortBy,
     sortOrder,
-    status: apiStatus,
   })
   const { create, update, remove, enroll } = useAdmissionMutations(scope)
 
-  const rows = useMemo(() => {
-    const list = data?.data ?? []
-    if (statusFilter === 'active') {
-      return list.filter((row) => ACTIVE_STATUSES.has(normalizeAdmissionStatus(row.status)))
+  const rows = useMemo(() => data?.data ?? [], [data?.data])
+
+  const admissionSearchFields = useMemo<SearchFieldConfig[]>(
+    () => [
+      { value: 'all', label: 'All Fields', placeholder: 'Search applicant, application no., parent, email...', icon: Search, inputType: 'text' },
+      { value: 'applicantName', label: 'Applicant Name', placeholder: 'Enter Applicant Name', icon: User, inputType: 'text' },
+      { value: 'applicationNumber', label: 'Application Number', placeholder: 'Enter Application Number', icon: FileText, inputType: 'text' },
+      { value: 'admissionNumber', label: 'Admission Number', placeholder: 'Enter Admission / Enquiry Number', icon: BadgeCheck, inputType: 'text' },
+      { value: 'parentName', label: 'Parent Name', placeholder: 'Enter Parent Name', icon: Users, inputType: 'text' },
+      { value: 'parentPhone', label: 'Mobile Number', placeholder: 'Enter Mobile Number', icon: Phone, inputType: 'tel' },
+      { value: 'parentEmail', label: 'Email Address', placeholder: 'Enter Email Address', icon: Mail, inputType: 'email' },
+      { value: 'applyingForClass', label: 'Applied Class', placeholder: 'Enter Applied Class (e.g. 6)', icon: GraduationCap, inputType: 'text' },
+      { value: 'preferredAcademicYear', label: 'Academic Year', placeholder: 'Enter Academic Year (e.g. 2026-2027)', icon: CalendarDays, inputType: 'text' },
+      { value: 'applicationDate', label: 'Application Date', placeholder: 'Select Application Date', icon: Calendar, inputType: 'date' },
+      {
+        value: 'status',
+        label: 'Admission Status',
+        placeholder: 'Select Admission Status',
+        icon: ShieldCheck,
+        inputType: 'select',
+        selectOptions: STATUS_OPTIONS.filter((o) => o.value !== 'all' && o.value !== 'active'),
+      },
+    ],
+    [],
+  )
+
+  const activeFilterCount =
+    (appliedSearch ? 1 : 0) +
+    (classFilter !== 'all' ? 1 : 0) +
+    (yearFilter !== 'all' ? 1 : 0) +
+    (statusFilter !== 'active' ? 1 : 0)
+
+  const handleSearchByChange = (nextBy: string) => {
+    const prevType = admissionSearchFields.find((f) => f.value === searchBy)?.inputType
+    const nextType = admissionSearchFields.find((f) => f.value === nextBy)?.inputType
+    setSearchBy(nextBy)
+    if (prevType !== nextType || nextType === 'select') {
+      setSearchInput('')
+      setAppliedSearch('')
+      setPage(1)
     }
-    return list
-  }, [data?.data, statusFilter])
+  }
+
+  const handleClearFilters = () => {
+    setSearchBy('all')
+    setSearchInput('')
+    setAppliedSearch('')
+    setClassFilter('all')
+    setYearFilter('all')
+    setStatusFilter('active')
+    setPage(1)
+  }
 
   // Keep drawer in sync when record updates
+  const viewingId = viewing?.id
   useEffect(() => {
-    if (!viewing || !data?.data) return
-    const fresh = data.data.find((r) => r.id === viewing.id)
+    if (!viewingId || !data?.data) return
+    const fresh = data.data.find((r) => r.id === viewingId)
     if (fresh) setViewing(fresh)
-  }, [data?.data, viewing?.id])
+  }, [data?.data, viewingId])
 
   const handleSort = useCallback((col: string) => {
     if (sortBy === col) setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'))
@@ -376,6 +440,55 @@ export default function AdmissionsPage() {
 
       <CampusToursPanel refreshKey={tourRefreshKey} />
 
+      <AdvancedSearchFilters
+        searchFields={admissionSearchFields}
+        searchBy={searchBy}
+        searchValue={searchInput}
+        onSearchByChange={handleSearchByChange}
+        onSearchValueChange={(val) => {
+          setSearchInput(val)
+          const activeType = admissionSearchFields.find((f) => f.value === searchBy)?.inputType
+          if (activeType === 'select' || activeType === 'date' || val === '') {
+            setAppliedSearch(val)
+            setPage(1)
+          }
+        }}
+        filters={[
+          {
+            key: 'applyingForClass',
+            label: 'Applied Class',
+            allLabel: 'All Classes',
+            value: classFilter,
+            options: (admissionFilterOptions?.classes ?? []).map((c) => ({ value: c, label: `Class ${c}` })),
+            onChange: (v) => { setClassFilter(v); setPage(1) },
+          },
+          {
+            key: 'preferredAcademicYear',
+            label: 'Academic Year',
+            allLabel: 'All Years',
+            value: yearFilter,
+            options: (admissionFilterOptions?.academicYears ?? []).map((y) => ({ value: y, label: y })),
+            onChange: (v) => { setYearFilter(v); setPage(1) },
+          },
+          {
+            key: 'status',
+            label: 'Admission Status',
+            allLabel: 'All Records',
+            value: statusFilter,
+            options: STATUS_OPTIONS.filter((o) => o.value !== 'all'),
+            onChange: (v) => { setStatusFilter(v); setPage(1) },
+          },
+        ]}
+        onSubmit={() => {
+          setAppliedSearch(searchInput.trim())
+          setPage(1)
+        }}
+        onClear={handleClearFilters}
+        isFetching={isFetching}
+        totalRecords={data?.meta.total}
+        activeFilterCount={activeFilterCount}
+      />
+
       <Card>
         <CardContent className="p-6">
           <DataTable
@@ -384,36 +497,19 @@ export default function AdmissionsPage() {
             isLoading={isLoading}
             isError={isError}
             onRetry={refetch}
-            searchPlaceholder="Search students / parents / enquiry ID..."
-            searchValue={search}
-            onSearch={setSearch}
             page={page}
-            totalPages={
-              statusFilter === 'active' || statusFilter === 'all'
-                ? 1
-                : (data?.meta.totalPages ?? 1)
-            }
+            totalPages={data?.meta.totalPages ?? 1}
             onPageChange={setPage}
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSort={handleSort}
             exportFilename="admissions"
-            activeFilterCount={statusFilter !== 'active' && statusFilter !== 'all' ? 1 : 0}
-            toolbar={
-              <Select
-                value={statusFilter}
-                onValueChange={(v) => { setStatusFilter(v); setPage(1) }}
-              >
-                <SelectTrigger className="w-56 h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            emptyTitle={activeFilterCount > 0 ? 'No matching admissions found' : 'No students in pipeline'}
+            emptyDescription={
+              activeFilterCount > 0
+                ? 'Try changing your search criteria, clearing filters, or switching admission status.'
+                : 'Register a new student enquiry. All in-progress applications stay visible here until they join.'
             }
-            emptyTitle="No students in pipeline"
-            emptyDescription="Register a new student enquiry. All in-progress applications stay visible here until they join."
             selectable={can('admissions.update')}
             renderBulkActions={({ selectedIds, clearSelection }) => {
               const selectedRows = rows.filter(

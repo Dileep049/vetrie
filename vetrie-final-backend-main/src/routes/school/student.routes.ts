@@ -13,6 +13,14 @@ function paramId(value: string | string[]): string {
   return Array.isArray(value) ? value[0] : value
 }
 
+router.get('/filter-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await studentService.getFilterOptions(req))
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.get('/me/profile', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await studentService.getMyProfile(req))

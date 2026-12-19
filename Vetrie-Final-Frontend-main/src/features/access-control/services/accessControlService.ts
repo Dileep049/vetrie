@@ -30,7 +30,7 @@ export const accessControlService = {
   ): Promise<ManagedUser> {
     return apiPost<ManagedUser>('/access-control/users', {
       ...data,
-      password: data.password ?? 'Admin@123',
+      password: data.password ?? 'Vtr!Usr#9pQ4$nM2',
       isActive: data.isActive ?? true,
     })
   },

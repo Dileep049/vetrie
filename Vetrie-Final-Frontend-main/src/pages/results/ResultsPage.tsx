@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { Award, Plus, Pencil, Trash2, Send } from 'lucide-react'
+import { Award, Plus, Send } from 'lucide-react'
 import type { ExamResult } from '@/features/academics/types/results'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -11,7 +11,7 @@ import { ResultFormDialog } from '@/features/academics/components/ResultFormDial
 import { ResultStatusBadge } from '@/features/academics/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Badge,
 } from '@/components/ui'
 
@@ -133,23 +133,27 @@ export default function ResultsPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('results.update') && row.status === 'draft' && (
-                  <DropdownMenuItem onClick={() => publish.mutate(row.id)}>
-                    <Send className="mr-2 h-4 w-4" /> Publish
-                  </DropdownMenuItem>
-                )}
-                {can('results.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('results.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit result"
+                deleteLabel="Delete result"
+                onEdit={can('results.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('results.delete') ? () => setDeleting(row) : undefined}
+                extra={
+                  can('results.update') && row.status === 'draft' ? (
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="ghost"
+                      title="Publish result"
+                      aria-label="Publish result"
+                      onClick={() => publish.mutate(row.id)}
+                      className="h-8 w-8 rounded-lg text-emerald-600 hover:bg-emerald-50"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  ) : null
+                }
+              />
             )}
           />
         </CardContent>

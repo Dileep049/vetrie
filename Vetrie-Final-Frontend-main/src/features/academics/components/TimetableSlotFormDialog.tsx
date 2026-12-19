@@ -347,7 +347,7 @@ export function TimetableSlotFormDialog({
         )}
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {classOptions.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Class</label>
@@ -396,7 +396,7 @@ export function TimetableSlotFormDialog({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Day</label>
               <Select
@@ -433,7 +433,7 @@ export function TimetableSlotFormDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Start time" type="time" {...register('startTime')} required />
             <Input label="End time" type="time" {...register('endTime')} required />
           </div>

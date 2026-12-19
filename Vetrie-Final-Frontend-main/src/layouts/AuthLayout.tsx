@@ -44,14 +44,14 @@ export function VetrieaBrandLogo({
     <div className={`inline-flex flex-col items-center select-none ${className}`}>
       <img
         src="/vetriea-logo.png"
-        alt="Vetriea"
+        alt="Vetriea Eduverse"
         className={`${imgSize} w-auto object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.45)]`}
         draggable={false}
       />
       <span
         className={`vetriea-brand-pill inline-flex items-center justify-center rounded-full font-semibold uppercase text-white ${pillSize}`}
       >
-        SCHOOL ERP
+        EDUVERSE
       </span>
     </div>
   )
@@ -201,10 +201,10 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 flex min-h-dvh w-full flex-col min-[1180px]:h-dvh min-[1180px]:flex-row min-[1180px]:items-stretch">
         {/* Left Branding Column (~34.5% on desktop) */}
         <section
-          aria-label="Vetriea School ERP"
+          aria-label="Vetriea Eduverse"
           className="hidden shrink-0 flex-col justify-between px-[clamp(24px,2.3vw,42px)] py-[clamp(22px,3.2dvh,40px)] min-[1180px]:flex min-[1180px]:w-[34.2%]"
         >
-          {/* Top Centered Vetriea Logo + SCHOOL ERP Pill */}
+          {/* Top Centered Vetriea Logo + EDUVERSE Pill */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -233,7 +233,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
             </h1>
 
             <p className="mt-[clamp(12px,1.7dvh,18px)] max-w-[445px] text-[clamp(13.5px,1.02vw,16.5px)] font-normal leading-[1.48] text-white/92 drop-shadow-[0_1px_6px_rgba(4,24,52,0.35)]">
-              A complete School ERP to manage admissions, academics, HR, finance and more — in one
+              A complete Eduverse platform to manage admissions, academics, HR, finance and more — in one
               connected platform.
             </p>
 
@@ -262,7 +262,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           <div className="mb-5 flex max-w-full flex-col items-center px-2 text-center min-[1180px]:hidden">
             <VetrieaBrandLogo size="md" />
             <p className="mt-2.5 max-w-md text-xs font-medium text-[#425D78] sm:text-sm">
-              Every part of your campus, moving together in one connected School ERP.
+              Every part of your campus, moving together in Vetriea Eduverse.
             </p>
           </div>
 

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { Exam } from '../types/exams'
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
   Button, Input, Textarea,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -80,10 +80,17 @@ export function ExamFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{exam ? 'Edit Exam' : 'Schedule Exam'}</DialogTitle></DialogHeader>
+        <DialogHeader module="exam">
+          <DialogTitle>{exam ? 'Edit Exam' : 'Schedule Exam'}</DialogTitle>
+          <DialogDescription>
+            {exam
+              ? 'Update examination timing, room, and invigilator details.'
+              : 'Configure examination schedule, marks, and class assignment.'}
+          </DialogDescription>
+        </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Title" error={errors.title?.message} {...register('title')} required />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Subject" error={errors.subject?.message} {...register('subject')} required />
             <Select value={examType} onValueChange={(v) => setValue('examType', v as FormData['examType'])}>
               <SelectTrigger label="Type"><SelectValue /></SelectTrigger>
@@ -96,12 +103,12 @@ export function ExamFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input label="Class" {...register('class')} required />
             <Input label="Section" {...register('section')} required />
             <Input label="Max Marks" type="number" {...register('maxMarks', { valueAsNumber: true })} required />
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input label="Date" type="date" {...register('examDate')} required />
             <Input label="Start" type="time" {...register('startTime')} required />
             <Input label="End" type="time" {...register('endTime')} required />

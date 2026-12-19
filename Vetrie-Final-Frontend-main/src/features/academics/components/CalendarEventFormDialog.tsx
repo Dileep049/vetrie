@@ -90,7 +90,7 @@ export function CalendarEventFormDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Start Date" type="date" error={errors.startDate?.message} {...register('startDate')} required />
             <Input label="End Date" type="date" error={errors.endDate?.message} {...register('endDate')} required />
           </div>

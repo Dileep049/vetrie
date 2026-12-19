@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react'
-import { BookMarked, Plus, Pencil, Trash2, Calendar } from 'lucide-react'
+import { BookMarked, Plus, Calendar } from 'lucide-react'
 import type { Homework } from '@/features/academics/types/homework'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -11,7 +11,7 @@ import { HomeworkFormDialog } from '@/features/academics/components/HomeworkForm
 import { HomeworkStatusBadge } from '@/features/academics/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
@@ -132,18 +132,12 @@ export default function HomeworkPage() {
               </div>
             )}
             rowActions={(row) => (
-              <RowActionsMenu>
-                {can('homework.update') && (
-                  <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                )}
-                {can('homework.delete') && (
-                  <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                )}
-              </RowActionsMenu>
+              <TableRowActions
+                editLabel="Edit homework"
+                deleteLabel="Delete homework"
+                onEdit={can('homework.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={can('homework.delete') ? () => setDeleting(row) : undefined}
+              />
             )}
           />
         </CardContent>

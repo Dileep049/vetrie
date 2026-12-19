@@ -2,6 +2,7 @@ import type { ReactNode, SelectHTMLAttributes } from 'react'
 import { ArrowRight, Info } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { cn } from '@/utils/cn'
+import { FieldLabelIcon } from '@/components/ui/fieldLabelIcon'
 import { useWizardNavigation } from './SectionController'
 import type { SetupStepId, StaffOption } from '../types'
 
@@ -18,7 +19,10 @@ export function Field({
 }) {
   return (
     <label className={cn('block space-y-1.5', className)}>
-      <span className="block text-xs font-semibold uppercase tracking-wide text-[#425D78]">{label}</span>
+      <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]">
+        <FieldLabelIcon label={label} />
+        <span>{label}</span>
+      </span>
       {children}
       {hint && <span className="block text-xs text-[var(--color-muted)]">{hint}</span>}
     </label>
@@ -26,7 +30,7 @@ export function Field({
 }
 
 export const inputClass =
-  'flex h-10 w-full rounded-xl border border-[var(--color-input)] bg-white px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-2xs transition-all duration-200 hover:border-[#9EC4DF] focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-ring)]/15 disabled:cursor-not-allowed disabled:opacity-50'
+  'flex h-10 w-full rounded-xl border border-[#C9DFEE] bg-white px-3.5 py-2 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200 hover:border-[#7CCBDA] focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20 disabled:cursor-not-allowed disabled:opacity-50'
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, props.className)} />
@@ -109,8 +113,8 @@ export function ChipToggleGroup({
             className={cn(
               'cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150',
               on
-                ? 'border-transparent bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-xs'
-                : 'border-[#D5E5F1] bg-white text-[#4B6580] hover:border-[#79D8DF] hover:text-[#071C3D]',
+                ? 'border-transparent bg-gradient-to-r from-[#082B4C] to-[#008C95] text-white shadow-xs'
+                : 'border-[#D5E6F2] bg-white text-[#52677D] hover:border-[#00C9D2] hover:text-[#0B1F3A]',
             )}
           >
             {o.label}
@@ -144,7 +148,7 @@ export function Panel({
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h3 className="text-base font-bold text-[#071C3D]">{title}</h3>}
+            {title && <h3 className="text-base font-bold text-[#0B1F3A]">{title}</h3>}
             {description && <p className="mt-0.5 text-sm text-[var(--color-muted)]">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -159,9 +163,9 @@ export function StepIntro({ eyebrow, title, description }: { eyebrow?: string; t
   return (
     <div className="space-y-1">
       {eyebrow && (
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008C9E]">{eyebrow}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008C95]">{eyebrow}</p>
       )}
-      <h2 className="text-2xl font-bold tracking-tight text-[#071C3D]">{title}</h2>
+      <h2 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">{title}</h2>
       {description && <p className="text-sm text-[var(--color-muted)]">{description}</p>}
     </div>
   )
