@@ -3,7 +3,7 @@ import type { AuthRequest } from '../middleware/auth.js'
 import { authService } from '../services/auth.service.js'
 import { avatarService } from '../services/avatar.service.js'
 import { studentAuthService } from '../services/studentAuth.service.js'
-import { sendSuccess } from '../utils/response.js'
+import { AppError, sendSuccess } from '../utils/response.js'
 import { verifyAccessToken, verifyRefreshToken } from '../utils/jwt.js'
 import { env } from '../config/env.js'
 
@@ -39,7 +39,7 @@ export const authController = {
   async refresh(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const token = req.cookies?.[REFRESH_COOKIE] ?? req.body?.refreshToken
-      if (!token) throw new Error('Refresh token required')
+      if (!token) throw new AppError(401, 'Refresh token required', 'INVALID_REFRESH')
       const result = await authService.refresh(token)
       setRefreshCookie(res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token })

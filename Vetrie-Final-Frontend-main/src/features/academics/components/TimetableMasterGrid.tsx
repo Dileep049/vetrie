@@ -108,24 +108,24 @@ export function TimetableMasterGrid({
           No classes or periods available to render the school-wide master grid.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+        <div className="overflow-x-auto rounded-2xl border border-[#D8E7F3] bg-white">
           <table className="w-full min-w-[780px] border-collapse text-xs">
             <thead>
-              <tr className="bg-[var(--color-background)] border-b border-[var(--color-border)]">
-                <th className="sticky left-0 z-10 bg-[var(--color-background)] px-3 py-2.5 text-left font-semibold text-[var(--color-muted)] w-32 border-r border-[var(--color-border)]">
+              <tr className="bg-[#F4F9FD] border-b border-[#D8E7F3]">
+                <th className="sticky left-0 z-10 bg-[#F4F9FD] px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78] w-32 border-r border-[#D8E7F3]">
                   Class / Sec
                 </th>
                 {periods.map((p) => (
-                  <th key={p} className="px-2 py-2.5 text-center font-semibold text-[var(--color-muted)]">
+                  <th key={p} className="px-2 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
                     P{p}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E8F1F8]">
               {classRows.map((row) => (
-                <tr key={row.key} className="border-b border-[var(--color-border)]/70 last:border-0">
-                  <td className="sticky left-0 z-10 bg-[var(--color-card)] px-3 py-2 font-semibold border-r border-[var(--color-border)] whitespace-nowrap">
+                <tr key={row.key} className="odd:bg-white even:bg-[#FAFDFE]">
+                  <td className="sticky left-0 z-10 bg-white px-3.5 py-2.5 font-bold text-[#071C3D] border-r border-[#D8E7F3] whitespace-nowrap">
                     {row.class}-{row.section}
                   </td>
                   {periods.map((p) => {

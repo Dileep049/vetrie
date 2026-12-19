@@ -14,6 +14,7 @@ import {
   Button,
   Input,
 } from '@/components/ui'
+import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { isValidHexColor, normalizeHexColor } from '@/utils/theme'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { BRANDING_MANAGER_ROLES, useUpdateBranding } from '@/features/setup/hooks/useSchoolBranding'
@@ -56,7 +57,7 @@ function ColorPickerField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={(e) => onChange(normalizeHexColor(e.target.value, normalized))}
-          placeholder="#69F0EC"
+          placeholder="#00A8B5"
           className="flex-1"
         />
       </div>
@@ -131,13 +132,11 @@ export default function ThemesPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">Theme Settings</h1>
-        <p className="text-[var(--color-muted)] mt-1">
-          Set your brand colors. Changes preview instantly on this device; admins can save them for the whole school.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Theme Settings"
+        description="Set your brand colors. Changes preview instantly on this device; admins can save them for the whole school."
+      />
 
       <Card>
         <CardHeader>

@@ -100,9 +100,9 @@ export default function CustomFieldsSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Custom fields</h1>
-        <p className="text-sm text-[var(--color-muted)]">Extra details your school wants to record, shown in setup and academic settings.</p>
+      <div className="rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
+        <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Custom fields</h1>
+        <p className="mt-1 text-sm text-[#4B6580]">Extra details your school wants to record, shown in setup and academic settings.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">

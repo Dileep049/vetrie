@@ -18,8 +18,8 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 }
 
 export const ROLE_COLORS: Record<UserRole, string> = {
-  super_admin: '#8B5CF6',
-  admin: '#69F0EC',
+  super_admin: '#7C3AED',
+  admin: '#0EA5E9',
   hr: '#F59E0B',
   principal: '#0D9488',
   hod: '#7C3AED',

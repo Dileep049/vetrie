@@ -15,12 +15,12 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <div className={`flex flex-col items-center justify-center py-16 px-4 text-center ${className ?? ''}`}>
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-danger)]/10">
-        <AlertTriangle className="h-8 w-8 text-[var(--color-danger)]" />
+    <div className={`flex flex-col items-center justify-center py-14 px-4 text-center ${className ?? ''}`}>
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50">
+        <AlertTriangle className="h-8 w-8 text-rose-500" />
       </div>
-      <h3 className="text-lg font-semibold text-[var(--color-foreground)]">{title}</h3>
-      <p className="mt-2 max-w-sm text-sm text-[var(--color-muted)]">{message}</p>
+      <h3 className="text-base font-bold text-[#071C3D]">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-sm text-[#4B6580]">{message}</p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry} className="mt-6 gap-2">
           <RefreshCw className="h-4 w-4" />

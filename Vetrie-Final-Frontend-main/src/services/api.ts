@@ -2,6 +2,7 @@ import axios from 'axios'
 import { API_BASE_URL } from '@/constants/app'
 import { store } from '@/store'
 import { logout, loginSuccess } from '@/features/auth/store/authSlice'
+import type { AuthResponse } from '@/types/auth'
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -44,49 +45,39 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-let isRefreshing = false
-let refreshQueue: Array<(token: string) => void> = []
+let refreshPromise: Promise<AuthResponse> | null = null
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config
 
-    if (error.response?.status === 401 && !original._retry) {
+    if (error.response?.status === 401 && original && !original._retry) {
       if (original.url?.includes('/auth/login') || original.url?.includes('/auth/refresh')) {
         return Promise.reject(error)
       }
 
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          refreshQueue.push((token: string) => {
-            original.headers.Authorization = `Bearer ${token}`
-            resolve(api(original))
-          })
-        })
-      }
-
       original._retry = true
-      isRefreshing = true
 
       try {
-        const res = await axios.post(
-          `${API_BASE_URL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        )
-        const { token, user } = res.data.data
+        refreshPromise ??= axios
+          .post<{ data: AuthResponse }>(
+            `${API_BASE_URL}/auth/refresh`,
+            {},
+            { withCredentials: true },
+          )
+          .then((res) => res.data.data)
+          .finally(() => {
+            refreshPromise = null
+          })
+        const { token, user } = await refreshPromise
         store.dispatch(loginSuccess({ user, token }))
-        refreshQueue.forEach((cb) => cb(token))
-        refreshQueue = []
         original.headers.Authorization = `Bearer ${token}`
         return api(original)
       } catch {
         store.dispatch(logout())
         window.location.href = '/login'
         return Promise.reject(error)
-      } finally {
-        isRefreshing = false
       }
     }
 

@@ -212,22 +212,22 @@ export default function SystemRegistryPage() {
         </TabsContent>
 
         <TabsContent value="models" className="mt-4">
-          <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+          <div className="overflow-x-auto rounded-2xl border border-[#D8E7F3] bg-white">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-muted)]/10 text-left">
-                  <th className="p-3 font-medium">Model</th>
-                  <th className="p-3 font-medium">Collection</th>
-                  <th className="p-3 font-medium">TypeScript</th>
-                  <th className="p-3 font-medium">API route</th>
-                  <th className="p-3 font-medium">Modal</th>
-                  <th className="p-3 font-medium">Page</th>
-                  <th className="p-3 font-medium">Status</th>
+                <tr className="border-b border-[#D8E7F3] bg-[#F4F9FD] text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
+                  <th className="p-3.5">Model</th>
+                  <th className="p-3.5">Collection</th>
+                  <th className="p-3.5">TypeScript</th>
+                  <th className="p-3.5">API route</th>
+                  <th className="p-3.5">Modal</th>
+                  <th className="p-3.5">Page</th>
+                  <th className="p-3.5">Status</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E8F1F8]">
                 {filteredModels.map((model) => (
-                  <tr key={model.id} className="border-b border-[var(--color-border)] last:border-0">
+                  <tr key={model.id} className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/80 transition-colors">
                     <td className="p-3 font-mono text-xs">{model.model}</td>
                     <td className="p-3 font-mono text-xs">{model.collection}</td>
                     <td className="p-3">

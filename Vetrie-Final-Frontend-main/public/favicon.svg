@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#061B1A"/>
-  <path d="M8 22V10l8-4 8 4v12l-8 4-8-4z" stroke="#69F0EC" stroke-width="2" fill="none"/>
-  <path d="M16 6v20M8 10l8 4 8-4" stroke="#69F0EC" stroke-width="1.5" opacity="0.6"/>
+  <defs>
+    <linearGradient id="vetriea-fav-bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062B55"/>
+      <stop offset="100%" stop-color="#07547B"/>
+    </linearGradient>
+    <linearGradient id="vetriea-fav-v" x1="6" y1="7" x2="26" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#35E8F2"/>
+      <stop offset="100%" stop-color="#00B4C5"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#vetriea-fav-bg)"/>
+  <path d="M7.5 8.5h4.2L16 20.4l4.3-11.9h4.2L18.1 24h-4.2L7.5 8.5z" fill="url(#vetriea-fav-v)"/>
 </svg>

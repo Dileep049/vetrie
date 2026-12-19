@@ -82,12 +82,14 @@ Or from `frontend/` directory: `npm run dev`
 |-------|----------|------|
 | superadmin@mbw.in | Superadmin@123 | Super Admin |
 | admin@mbw.in | Admin@123 | Admin |
-| teacher@mbw.in | Teacher@123 | Teacher |
+| dileep.kumar@school.edu | Teacher@123 | Teacher |
 | hr@mbw.in | Hr@123 | HR |
 | principal@mbw.in | Principal@123 | Principal |
 | hod@mbw.in | Hod@123 | HOD |
 
 All CRUD endpoints are under `/api/{module}/{resource}` with tenant scoping via JWT + `X-Tenant-Id` header.
+
+To create only missing demo authentication accounts and roles in development without replacing existing data, run `npm run seed:auth`. The full `npm run seed` command replaces the demo collections.
 
 ## Production
 

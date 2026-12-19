@@ -9,6 +9,7 @@ import { useStaff } from '@/features/school/hooks/useSchool'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useStaffDuties, useSubjects, useWorkload } from '@/features/setup/hooks/useSetupData'
 import { TodayScheduleCard } from '@/features/academics/components/TodayScheduleCard'
+import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import { Card, CardContent, CardHeader, CardTitle, UserAvatar, Badge, Button } from '@/components/ui'
 
@@ -114,11 +115,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div>
-        <h1 className="text-2xl font-bold">Profile</h1>
-        <p className="text-[var(--color-muted)] mt-1">Manage your account information</p>
-      </div>
+    <div className="space-y-6 max-w-3xl">
+      <PageHeader title="Profile" description="Manage your account information and active assignments." />
 
       <Card>
         <CardContent className="p-6">

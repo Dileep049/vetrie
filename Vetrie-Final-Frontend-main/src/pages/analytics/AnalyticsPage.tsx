@@ -7,7 +7,7 @@ import {
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useAnalytics } from '@/features/finance/hooks/useFinance'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, PageLoader, SkeletonCard } from '@/components/ui'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, PageLoader, SkeletonCard, AnimatedCounter } from '@/components/ui'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } }
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }
@@ -45,20 +45,22 @@ export default function AnalyticsPage() {
       <motion.div variants={container} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((kpi) => (
           <motion.div key={kpi.id} variants={item}>
-            <Card className="hover:shadow-md transition-shadow">
+            <Card className="hover:-translate-y-0.5 hover:border-[#79D8DF] hover:shadow-[0_14px_30px_-12px_rgba(7,84,123,0.18)] transition-all duration-200">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl"
                     style={{ backgroundColor: `color-mix(in srgb, ${kpi.color} 15%, transparent)` }}>
                     <TrendingUp className="h-5 w-5" style={{ color: kpi.color }} />
                   </div>
-                  <span className={`flex items-center text-xs font-medium ${kpi.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
+                  <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${kpi.trend === 'up' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
                     {kpi.trend === 'up' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                     {kpi.change}
                   </span>
                 </div>
-                <p className="mt-4 text-2xl font-bold">{kpi.value}</p>
-                <p className="text-sm text-[var(--color-muted)]">{kpi.label}</p>
+                <p className="mt-4 text-2xl font-bold text-[#071C3D]">
+                  <AnimatedCounter value={kpi.value} />
+                </p>
+                <p className="text-sm font-medium text-[#4B6580]">{kpi.label}</p>
               </CardContent>
             </Card>
           </motion.div>

@@ -12,12 +12,13 @@ const SelectTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { label?: string; error?: string }
 >(({ className, children, label, error, ...props }, ref) => (
   <div className="space-y-1.5">
-    {label && <label className="block text-sm font-medium text-[var(--color-foreground)]">{label}</label>}
+    {label && <label className="block text-xs font-semibold uppercase tracking-wide text-[#425D78]">{label}</label>}
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        'flex h-10 w-full items-center justify-between rounded-lg border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm',
-        'focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] focus:ring-offset-1',
+        'flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--color-input)] bg-white px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-2xs transition-all duration-200',
+        'hover:border-[#9EC4DF]',
+        'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-ring)]/15',
         'disabled:cursor-not-allowed disabled:opacity-50',
         '[&>span]:line-clamp-1',
         error && 'border-[var(--color-danger)]',
@@ -27,10 +28,10 @@ const SelectTrigger = React.forwardRef<
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="h-4 w-4 opacity-50" />
+        <ChevronDown className="h-4 w-4 text-[#647D98]" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
-    {error && <p className="text-xs text-[var(--color-danger)]">{error}</p>}
+    {error && <p className="text-xs font-medium text-[var(--color-danger)]">{error}</p>}
   </div>
 ))
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
@@ -71,7 +72,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] shadow-lg',
+        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white text-[var(--color-foreground)] shadow-[0_18px_40px_-12px_rgba(6,43,85,0.22)]',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         position === 'popper' &&
           'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
@@ -83,7 +84,7 @@ const SelectContent = React.forwardRef<
       <SelectScrollUpButton />
       <SelectPrimitive.Viewport
         className={cn(
-          'p-1',
+          'p-1.5',
           position === 'popper' &&
             'h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]',
         )}
@@ -102,7 +103,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn('py-1.5 pl-8 pr-2 text-sm font-semibold', className)}
+    className={cn('py-1.5 pl-8 pr-2 text-xs font-semibold uppercase tracking-wider text-[#647D98]', className)}
     {...props}
   />
 ))
@@ -115,14 +116,14 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 pl-8 pr-2 text-sm outline-none',
-      'focus:bg-[var(--color-primary)]/10 focus:text-[var(--color-foreground)]',
+      'relative flex w-full cursor-pointer select-none items-center rounded-xl py-2 pl-8 pr-2.5 text-sm outline-none transition-colors',
+      'focus:bg-[#EAF6FC] focus:text-[#071C3D]',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+    <span className="absolute left-2.5 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
         <Check className="h-4 w-4 text-[var(--color-primary)]" />
       </SelectPrimitive.ItemIndicator>

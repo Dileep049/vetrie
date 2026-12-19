@@ -18,7 +18,7 @@ export function Field({
 }) {
   return (
     <label className={cn('block space-y-1.5', className)}>
-      <span className="block text-sm font-medium text-[var(--color-foreground)]">{label}</span>
+      <span className="block text-xs font-semibold uppercase tracking-wide text-[#425D78]">{label}</span>
       {children}
       {hint && <span className="block text-xs text-[var(--color-muted)]">{hint}</span>}
     </label>
@@ -26,7 +26,7 @@ export function Field({
 }
 
 export const inputClass =
-  'flex h-10 w-full rounded-lg border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm text-[var(--color-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] disabled:cursor-not-allowed disabled:opacity-50'
+  'flex h-10 w-full rounded-xl border border-[var(--color-input)] bg-white px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-2xs transition-all duration-200 hover:border-[#9EC4DF] focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-ring)]/15 disabled:cursor-not-allowed disabled:opacity-50'
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, props.className)} />
@@ -42,7 +42,7 @@ export function NativeSelect({
   placeholder?: string
 }) {
   return (
-    <select {...props} className={cn(inputClass, 'pr-8', className)}>
+    <select {...props} className={cn(inputClass, 'pr-8 cursor-pointer', className)}>
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -107,10 +107,10 @@ export function ChipToggleGroup({
               onChange(on ? selected.filter((s) => s !== o.value) : [...selected, o.value])
             }}
             className={cn(
-              'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+              'cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150',
               on
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-foreground)]'
-                : 'border-[var(--color-border)] text-[var(--color-muted)] hover:border-[var(--color-primary)]',
+                ? 'border-transparent bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-xs'
+                : 'border-[#D5E5F1] bg-white text-[#4B6580] hover:border-[#79D8DF] hover:text-[#071C3D]',
             )}
           >
             {o.label}
@@ -137,14 +137,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        'rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-sm space-y-4',
+        'rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-[var(--shadow-sm)] space-y-4',
         className,
       )}
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h3 className="text-base font-semibold">{title}</h3>}
+            {title && <h3 className="text-base font-bold text-[#071C3D]">{title}</h3>}
             {description && <p className="mt-0.5 text-sm text-[var(--color-muted)]">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -159,19 +159,19 @@ export function StepIntro({ eyebrow, title, description }: { eyebrow?: string; t
   return (
     <div className="space-y-1">
       {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-secondary)]">{eyebrow}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008C9E]">{eyebrow}</p>
       )}
-      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-      {description && <p className="text-[var(--color-muted)]">{description}</p>}
+      <h2 className="text-2xl font-bold tracking-tight text-[#071C3D]">{title}</h2>
+      {description && <p className="text-sm text-[var(--color-muted)]">{description}</p>}
     </div>
   )
 }
 
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] px-4 py-3">
-      <p className="text-xs text-[var(--color-muted)]">{label}</p>
-      <p className="text-lg font-semibold">{value}</p>
+    <div className="rounded-xl border border-[#D8E7F3] bg-[#FAFCFE] px-4 py-3">
+      <p className="text-xs font-medium text-[#4B6580]">{label}</p>
+      <p className="mt-0.5 text-lg font-bold text-[#071C3D]">{value}</p>
     </div>
   )
 }
@@ -189,12 +189,12 @@ export function PrerequisiteNotice({
 }) {
   const goToStep = useWizardNavigation()
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/10 px-4 py-3.5 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3.5 text-sm">
       <div className="flex items-start gap-2.5">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-warning)]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <div>
-          <p className="font-semibold text-[var(--color-foreground)]">{title}</p>
-          <p className="text-xs text-[var(--color-muted)]">{description}</p>
+          <p className="font-semibold text-[#071C3D]">{title}</p>
+          <p className="text-xs text-[#4B6580]">{description}</p>
         </div>
       </div>
       {goToStep && (

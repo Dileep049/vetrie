@@ -77,21 +77,21 @@ export function TimetableGrid({
   }
 
   return (
-    <div className="overflow-x-auto -mx-2">
+    <div className="overflow-x-auto rounded-2xl border border-[#D8E7F3] bg-white">
       <table className="w-full min-w-[640px] border-collapse">
         <thead>
-          <tr>
-            <th className="p-2 text-left text-xs font-medium text-[var(--color-muted)] w-24">
+          <tr className="border-b border-[#D8E7F3] bg-[#F4F9FD]">
+            <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78] w-24">
               Period
             </th>
             {days.map((day) => (
-              <th key={day} className="p-2 text-center text-xs font-semibold text-[var(--color-muted)]">
+              <th key={day} className="p-3 text-center text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
                 {DAY_LABELS[day]}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-[#E8F1F8]">
           {periods.map((period) => {
             const sample = slots.find((s) => s.period === period)
             const timing = sample
@@ -132,7 +132,7 @@ export function TimetableGrid({
                               }`}
                             >
                               {canEdit && (onSlotClick || onDeleteSlot) && (
-                                <div className="flex items-center gap-0.5 float-right ml-1">
+                                <div className="flex items-center gap-1.5 float-right ml-1">
                                   {onSlotClick && (
                                     <button
                                       type="button"

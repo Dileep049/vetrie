@@ -4,26 +4,28 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/utils/cn'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none active:scale-[0.98]',
   {
     variants: {
       variant: {
         default:
-          'bg-[var(--color-button)] text-[var(--color-button-foreground)] shadow-sm hover:bg-[var(--color-hover)] hover:shadow-md',
+          'bg-gradient-to-r from-[var(--color-tertiary)] via-[var(--color-secondary)] to-[var(--color-primary)] text-white shadow-[0_8px_20px_-8px_rgba(7,84,123,0.52)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(0,168,181,0.55)]',
         secondary:
-          'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] shadow-sm hover:opacity-90',
+          'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)] shadow-sm hover:opacity-95 hover:-translate-y-0.5',
         outline:
-          'border border-[var(--color-border)] bg-transparent hover:bg-[var(--color-card)] hover:border-[var(--color-primary)]',
-        ghost: 'hover:bg-[var(--color-border)]/50 text-[var(--color-foreground)]',
-        destructive: 'bg-[var(--color-danger)] text-white shadow-sm hover:opacity-90',
-        link: 'text-[var(--color-primary)] underline-offset-4 hover:underline p-0 h-auto',
+          'border border-[var(--color-input)] bg-white text-[var(--color-foreground)] shadow-xs hover:bg-[#EFF8FD] hover:border-[var(--color-primary)]/60',
+        ghost:
+          'text-[var(--color-foreground)] hover:bg-[#E8F4FA] hover:text-[var(--color-secondary)]',
+        destructive:
+          'bg-gradient-to-r from-rose-600 to-red-500 text-white shadow-sm hover:brightness-105 hover:-translate-y-0.5',
+        link: 'text-[var(--color-secondary)] underline-offset-4 hover:text-[var(--color-primary)] hover:underline p-0 h-auto',
       },
       size: {
         default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
+        sm: 'h-8.5 rounded-lg px-3 text-xs',
         lg: 'h-12 rounded-xl px-6 text-base',
         icon: 'h-10 w-10',
-        'icon-sm': 'h-8 w-8',
+        'icon-sm': 'h-8.5 w-8.5 rounded-lg',
       },
     },
     defaultVariants: {

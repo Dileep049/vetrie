@@ -464,29 +464,29 @@ export default function ApplicationsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
+          <div className="overflow-x-auto rounded-2xl border border-[#D8E7F3]">
             <table className="w-full text-sm">
-              <thead className="bg-[var(--color-muted)]/20 text-left">
+              <thead className="bg-[#F4F9FD] text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Field</th>
-                  <th className="px-3 py-2 font-medium w-24">Enabled</th>
-                  <th className="px-3 py-2 font-medium w-24">Required</th>
+                  <th className="px-4 py-3">Field</th>
+                  <th className="px-4 py-3 w-24">Enabled</th>
+                  <th className="px-4 py-3 w-24">Required</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E8F1F8]">
                 {fields.map((f) => (
-                  <tr key={f.key} className="border-t border-[var(--color-border)]">
-                    <td className="px-3 py-2">
-                      <p className="font-medium">{f.label}</p>
-                      <p className="text-xs text-[var(--color-muted)]">{f.key} · {f.type}</p>
+                  <tr key={f.key} className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/80 transition-colors">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-[#071C3D]">{f.label}</p>
+                      <p className="text-xs text-[#647D98]">{f.key} · {f.type}</p>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <Checkbox
                         checked={f.enabled}
                         onCheckedChange={(c) => updateField(f.key, { enabled: !!c, required: c ? f.required : false })}
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <Checkbox
                         checked={f.required}
                         disabled={!f.enabled}

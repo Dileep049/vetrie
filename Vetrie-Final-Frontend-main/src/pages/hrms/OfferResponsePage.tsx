@@ -100,16 +100,16 @@ export default function OfferResponsePage() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-        <p className="text-sm text-red-600">{loadError}</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#EFF8FD] p-6">
+        <p className="text-sm font-medium text-rose-600">{loadError}</p>
       </div>
     )
   }
 
   if (!payload) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-        <p className="text-sm text-slate-500">Loading offer…</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#EFF8FD] p-6">
+        <p className="text-sm text-[#4B6580]">Loading offer…</p>
       </div>
     )
   }
@@ -117,23 +117,23 @@ export default function OfferResponsePage() {
   const already = payload.offerResponse || done
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-100 to-white py-10 px-4">
-      <div className="mx-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-teal-700">Candidate Acceptance</p>
-        <h1 className="mt-1 text-xl font-semibold text-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-[#E5F5FC] via-[#F2F9FD] to-[#DDF3FA] py-10 px-4">
+      <div className="mx-auto w-full max-w-lg rounded-3xl border border-white bg-white/95 p-7 shadow-[0_24px_60px_-18px_rgba(6,43,85,0.2)] backdrop-blur-xl">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008C9E]">Candidate Acceptance</p>
+        <h1 className="mt-1.5 text-xl font-bold text-[#071C3D]">
           {payload.designation} at {payload.schoolName}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[#4B6580]">
           {payload.candidateName ? `Hi ${payload.candidateName}. ` : ''}
           {payload.department}{payload.joiningDate ? ` · joining ${payload.joiningDate}` : ''}
           {payload.ctc ? ` · CTC ${payload.ctc}` : ''}
         </p>
 
         {already && (
-          <div className={`mt-6 rounded-lg px-4 py-3 text-sm ${
+          <div className={`mt-6 rounded-xl px-4 py-3 text-sm font-medium ${
             (done?.type || payload.offerResponse) === 'accepted'
-              ? 'bg-emerald-50 text-emerald-800'
-              : 'bg-slate-100 text-slate-700'
+              ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border border-[#D8E7F3] bg-[#F2F8FC] text-[#425D78]'
           }`}>
             {done?.message
               || (payload.offerResponse === 'accepted'
@@ -148,10 +148,10 @@ export default function OfferResponsePage() {
               <button
                 type="button"
                 onClick={() => setDecision('accept')}
-                className={`rounded-lg px-4 py-2.5 text-sm font-medium ${
+                className={`cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                   decision === 'accept'
-                    ? 'bg-teal-700 text-white'
-                    : 'border border-slate-200 bg-white text-slate-700'
+                    ? 'bg-gradient-to-r from-[#062B55] via-[#07547B] to-[#00A8B5] text-white shadow-sm'
+                    : 'border border-[#D5E5F1] bg-white text-[#425D78] hover:border-[#79D8DF]'
                 }`}
               >
                 Accept
@@ -159,10 +159,10 @@ export default function OfferResponsePage() {
               <button
                 type="button"
                 onClick={() => setDecision('reject')}
-                className={`rounded-lg px-4 py-2.5 text-sm font-medium ${
+                className={`cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                   decision === 'reject'
-                    ? 'bg-red-600 text-white'
-                    : 'border border-slate-200 bg-white text-slate-700'
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'border border-[#D5E5F1] bg-white text-[#425D78] hover:border-rose-300'
                 }`}
               >
                 Reject
@@ -170,22 +170,22 @@ export default function OfferResponsePage() {
             </div>
 
             {decision === 'accept' && (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[#4B6580]">
                 Confirm to accept this offer. You will move to Onboarding &amp; Joining with the school.
               </p>
             )}
 
             {decision === 'reject' && (
               <>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#4B6580]">
                   Please select a reason. This will cancel the offer.
                 </p>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Reason for rejection <span className="text-red-500">*</span>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#425D78]">
+                    Reason for rejection <span className="text-rose-500">*</span>
                   </label>
                   <select
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                    className="w-full rounded-xl border border-[#CFE0EE] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#00A8B5] focus:ring-4 focus:ring-[#00C9CC]/15"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     required
@@ -198,11 +198,11 @@ export default function OfferResponsePage() {
                 </div>
                 {reason === 'Other' && (
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Please specify <span className="text-red-500">*</span>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#425D78]">
+                      Please specify <span className="text-rose-500">*</span>
                     </label>
                     <textarea
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-600"
+                      className="w-full rounded-xl border border-[#CFE0EE] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#00A8B5] focus:ring-4 focus:ring-[#00C9CC]/15"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
@@ -213,13 +213,15 @@ export default function OfferResponsePage() {
               </>
             )}
 
-            {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+            {submitError && <p className="text-sm font-medium text-rose-600">{submitError}</p>}
 
             <button
               type="submit"
               disabled={!canSubmit}
-              className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 ${
-                decision === 'reject' ? 'bg-red-600' : 'bg-teal-700'
+              className={`w-full cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all disabled:opacity-50 ${
+                decision === 'reject'
+                  ? 'bg-rose-600 hover:bg-rose-700'
+                  : 'bg-gradient-to-r from-[#062B55] via-[#07547B] to-[#00B4C2] hover:brightness-110'
               }`}
             >
               {submitting

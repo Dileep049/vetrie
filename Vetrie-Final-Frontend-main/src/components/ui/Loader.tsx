@@ -16,13 +16,13 @@ export function Loader({ size = 'md', className, label = 'Loading...' }: LoaderP
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3', className)} role="status" aria-label={label}>
       <svg
-        className={cn('animate-spin text-[var(--color-primary)]', sizeMap[size])}
+        className={cn('animate-spin text-[#00A8B5]', sizeMap[size])}
         viewBox="0 0 24 24"
         fill="none"
       >
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+        <circle className="opacity-20" cx="12" cy="12" r="10" stroke="#07547B" strokeWidth="4" />
         <path
-          className="opacity-75"
+          className="opacity-85"
           fill="currentColor"
           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
         />
@@ -34,7 +34,7 @@ export function Loader({ size = 'md', className, label = 'Loading...' }: LoaderP
 
 export function PageLoader() {
   return (
-    <div className="flex min-h-[400px] items-center justify-center">
+    <div className="flex min-h-[380px] items-center justify-center">
       <Loader size="lg" />
     </div>
   )

@@ -8,6 +8,7 @@ import { logger } from '../config/logger.js'
 import { User } from '../models/User.js'
 import { Role } from '../models/Role.js'
 import { authService } from '../services/auth.service.js'
+import { ACCOUNTS, SEEDED_MANAGED_USER_PASSWORD } from './accounts.js'
 import {
   TenantModel, SchoolModel, PlanModel, SubscriptionModel,
   StudentModel, StaffModel, StaffAppraisalModel, ParentModel, AdmissionModel,
@@ -17,27 +18,6 @@ import {
   TransactionModel, FeeStructureModel, FeePaymentModel, SupportTicketModel,
   AuditLogModel,
 } from '../models/index.js'
-
-const ACCOUNTS = [
-  { email: 'superadmin@mbw.in', password: 'Superadmin@123', role: 'super_admin', roleId: 'role-super-admin', firstName: 'Super', lastName: 'Admin' },
-  { email: 'admin@mbw.in', password: 'Admin@123', role: 'admin', roleId: 'role-admin', firstName: 'School', lastName: 'Admin', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'hr@mbw.in', password: 'Hr@123', role: 'hr', roleId: 'role-hr', firstName: 'HR', lastName: 'Manager', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'principal@mbw.in', password: 'Principal@123', role: 'principal', roleId: 'role-principal', firstName: 'School', lastName: 'Principal', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'hod@mbw.in', password: 'Hod@123', role: 'hod', roleId: 'role-hod', firstName: 'Head of', lastName: 'Department', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'crm@mbw.in', password: 'Crm@123', role: 'crm', roleId: 'role-crm', firstName: 'CRE', lastName: 'Executive', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'accounts@mbw.in', password: 'Accounts@123', role: 'accounts', roleId: 'role-accounts', firstName: 'Chief', lastName: 'Accountant', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'staff@mbw.in', password: 'Staff@123', role: 'staff', roleId: 'role-staff', firstName: 'Office', lastName: 'Staff', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'dileep.kumar@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Dileep', lastName: 'Kumar', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'manoj.kumar@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Manoj', lastName: 'Kumar', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'azeem@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Azeem', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'anand@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Anand', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'bhaskar@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Bhaskar', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'samuel@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Samuel', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'bharathi@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Bharathi', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'janu@school.edu', password: 'Teacher@123', role: 'teacher', roleId: 'role-teacher', firstName: 'Janu', lastName: '', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'parent@mbw.in', password: 'Parent@123', role: 'parent', roleId: 'role-parent', firstName: 'Sarah', lastName: 'Parent', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-  { email: 'student@mbw.in', password: 'Student@123', role: 'student', roleId: 'role-student', firstName: 'Alex', lastName: 'Student', tenantId: 'tenant-001', schoolId: 'school-001', schoolName: 'MBW International School' },
-]
 
 async function seedCollection(Model: { deleteMany: (f: object) => Promise<unknown>; insertMany: (d: unknown[]) => Promise<unknown> }, data: unknown[]) {
   if (data.length === 0) return
@@ -113,7 +93,7 @@ async function main() {
   for (const account of ACCOUNTS) {
     const managed = INITIAL_USERS.find((u: { email: string }) => u.email === account.email)
     await authService.createUserWithPassword({
-      id: managed?.id ?? `usr-${account.role}`,
+      id: managed?.id ?? `usr-${account.email.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       email: account.email,
       password: account.password,
       firstName: account.firstName,
@@ -134,7 +114,7 @@ async function main() {
       await authService.createUserWithPassword({
         id: u.id,
         email: u.email,
-        password: 'Admin@123',
+        password: SEEDED_MANAGED_USER_PASSWORD,
         firstName: u.firstName,
         lastName: u.lastName,
         role: u.role,

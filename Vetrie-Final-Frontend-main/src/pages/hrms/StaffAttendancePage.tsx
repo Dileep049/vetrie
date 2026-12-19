@@ -92,31 +92,31 @@ export default function StaffAttendancePage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-[var(--color-muted)] border-b border-[var(--color-border)]">
-                <th className="p-3">Employee</th>
-                <th className="p-3">Department</th>
-                <th className="p-3">Status</th>
+              <tr className="text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78] border-b border-[#D8E7F3] bg-[#F4F9FD]">
+                <th className="p-3.5">Employee</th>
+                <th className="p-3.5">Department</th>
+                <th className="p-3.5">Status</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E8F1F8]">
               {loading && (
-                <tr><td className="p-3 text-[var(--color-muted)]" colSpan={3}>Loading…</td></tr>
+                <tr><td className="p-4 text-[#4B6580]" colSpan={3}>Loading…</td></tr>
               )}
               {!loading && staff.length === 0 && (
-                <tr><td className="p-3 text-[var(--color-muted)]" colSpan={3}>No active staff found.</td></tr>
+                <tr><td className="p-4 text-[#4B6580]" colSpan={3}>No active staff found.</td></tr>
               )}
               {staff.map((member) => (
-                <tr key={member.id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="p-3">
-                    <p className="font-medium">{member.firstName} {member.lastName}</p>
-                    <p className="text-xs text-[var(--color-muted)]">{member.employeeId}</p>
+                <tr key={member.id} className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/80 transition-colors">
+                  <td className="p-3.5">
+                    <p className="font-semibold text-[#071C3D]">{member.firstName} {member.lastName}</p>
+                    <p className="text-xs text-[#647D98]">{member.employeeId}</p>
                   </td>
-                  <td className="p-3">{member.department}</td>
-                  <td className="p-3">
+                  <td className="p-3.5">{member.department}</td>
+                  <td className="p-3.5">
                     <Select
                       value={statusMap[member.id] || 'present'}
                       onValueChange={(v) => setStatusMap((prev) => ({ ...prev, [member.id]: v }))}

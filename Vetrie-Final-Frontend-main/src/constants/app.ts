@@ -1,13 +1,16 @@
-export const APP_NAME = 'VETRIE'
+export const APP_NAME = 'Vetriea'
 export const APP_TAGLINE = 'Enterprise School ERP Platform'
 export const APP_VERSION = '1.0.0'
 
 export const BRAND_COLORS = {
-  primary: '#69F0EC',
-  secondary: '#0D6B68',
-  dark: '#061B1A',
-  background: '#F7FAFC',
-  text: '#1E293B',
+  primary: '#00A8B5',
+  secondary: '#07547B',
+  dark: '#062B55',
+  turquoise: '#00C9CC',
+  cyan: '#35E8F2',
+  ice: '#E5F5FC',
+  background: '#F2F8FC',
+  text: '#071C3D',
   success: '#16A34A',
   warning: '#F59E0B',
   danger: '#EF4444',

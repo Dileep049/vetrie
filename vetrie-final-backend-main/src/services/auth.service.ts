@@ -71,7 +71,8 @@ async function resolveSetupCompleted(schoolId?: string): Promise<boolean | undef
 
 export const authService = {
   async login(email: string, password: string) {
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash')
+    const normalizedEmail = email.trim().toLowerCase()
+    const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash')
     if (!user || !user.isActive) {
       throw new AppError(401, 'Invalid email or password')
     }

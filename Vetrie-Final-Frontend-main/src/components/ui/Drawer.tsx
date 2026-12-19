@@ -6,12 +6,14 @@ import { cn } from '@/utils/cn'
 interface DrawerProps {
   open: boolean
   onClose: () => void
-  title?: string
+  title?: React.ReactNode
   description?: string
   children: React.ReactNode
   side?: 'left' | 'right' | 'bottom'
   className?: string
   overlayClassName?: string
+  headerClassName?: string
+  closeButtonClassName?: string
   contentClassName?: string
 }
 
@@ -24,6 +26,8 @@ export function Drawer({
   side = 'right',
   className,
   overlayClassName,
+  headerClassName,
+  closeButtonClassName,
   contentClassName,
 }: DrawerProps) {
   const sideVariants = {
@@ -46,7 +50,7 @@ export function Drawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={cn('fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm', overlayClassName)}
+            className={cn('fixed inset-0 z-[60] bg-[#062B55]/45 backdrop-blur-sm', overlayClassName)}
             onClick={onClose}
             aria-hidden="true"
           />
@@ -54,9 +58,9 @@ export function Drawer({
             initial={sideVariants[side]}
             animate={{ x: 0, y: 0 }}
             exit={sideVariants[side]}
-            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 320 }}
             className={cn(
-              'fixed z-[60] flex min-h-0 flex-col border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl',
+              'fixed z-[60] flex min-h-0 flex-col border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl',
               positionClasses[side],
               className,
             )}
@@ -64,7 +68,7 @@ export function Drawer({
             aria-modal="true"
             aria-labelledby={title ? 'drawer-title' : undefined}
           >
-            <div className="flex items-center justify-between border-b border-[var(--color-border)] p-4">
+            <div className={cn('flex items-center justify-between border-b border-[var(--color-border)] p-4', headerClassName)}>
               <div>
                 {title && (
                   <h2 id="drawer-title" className="text-lg font-semibold">
@@ -75,7 +79,7 @@ export function Drawer({
               </div>
               <button
                 onClick={onClose}
-                className="rounded-lg p-2 hover:bg-[var(--color-border)]/50 transition-colors"
+                className={cn('rounded-lg p-2 hover:bg-[var(--color-border)]/50 transition-colors cursor-pointer', closeButtonClassName)}
                 aria-label="Close drawer"
               >
                 <X className="h-4 w-4" />

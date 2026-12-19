@@ -1,3 +1,4 @@
+
 /**
  * Builds the Vetrie school-setup workbook.
  * Run: node templates/generate-school-setup-template.mjs

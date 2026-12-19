@@ -50,21 +50,21 @@ export default function AcademicSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Academic setup</h1>
-        <p className="text-sm text-[var(--color-muted)]">Everything configured during school setup, editable at any time.</p>
+      <div className="rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
+        <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Academic setup</h1>
+        <p className="mt-1 text-sm text-[#4B6580]">Everything configured during school setup, editable at any time.</p>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-[var(--color-border)]">
+      <nav className="flex gap-1.5 overflow-x-auto rounded-xl border border-[#D8E7F3] bg-[#EAF2F8] p-1">
         {tabs.map((t) => (
           <Link
             key={t.slug}
             to={`/settings/academic/${t.slug}${query}`}
             className={cn(
-              '-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+              'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-all',
               t.slug === active.slug
-                ? 'border-[var(--color-primary)] text-[var(--color-foreground)]'
-                : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-foreground)]',
+                ? 'bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-sm'
+                : 'text-[#4B6580] hover:text-[#071C3D]',
             )}
           >
             {t.label}

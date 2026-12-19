@@ -117,26 +117,26 @@ export function PermissionMatrix({ permissions, onChange, readOnly, className }:
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+      <div className="overflow-x-auto rounded-2xl border border-[#D8E7F3] bg-white shadow-2xs">
         <table className="w-full text-sm">
-          <thead className="bg-[var(--color-card)] border-b border-[var(--color-border)] sticky top-0 z-10">
+          <thead className="bg-[#F4F9FD] border-b border-[#D8E7F3] sticky top-0 z-10">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[var(--color-muted)] min-w-[180px]">
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78] min-w-[180px]">
                 Module
               </th>
               {ALL_PERMISSION_ACTIONS.map((action) => (
-                <th key={action} className="px-2 py-3 text-center">
+                <th key={action} className="px-2 py-3.5 text-center">
                   {!readOnly ? (
                     <button
                       type="button"
                       onClick={() => toggleActionColumn(action)}
-                      className="text-xs font-semibold uppercase text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors"
+                      className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-[#425D78] hover:text-[#071C3D] transition-colors"
                       title={`Toggle all ${ACTION_LABELS[action]}`}
                     >
                       {ACTION_LABELS[action]}
                     </button>
                   ) : (
-                    <span className="text-xs font-semibold uppercase text-[var(--color-muted)]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
                       {ACTION_LABELS[action]}
                     </span>
                   )}
@@ -144,12 +144,12 @@ export function PermissionMatrix({ permissions, onChange, readOnly, className }:
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--color-border)]">
+          <tbody className="divide-y divide-[#E8F1F8]">
             {filteredModules.map((module) => {
               const rowAll = ALL_PERMISSION_ACTIONS.every((a) => matrix[module]?.[a])
               const rowSome = ALL_PERMISSION_ACTIONS.some((a) => matrix[module]?.[a]) && !rowAll
               return (
-                <tr key={module} className="hover:bg-[var(--color-border)]/20 transition-colors">
+                <tr key={module} className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/80 transition-colors">
                   <td className="px-4 py-2.5">
                     {!readOnly ? (
                       <button

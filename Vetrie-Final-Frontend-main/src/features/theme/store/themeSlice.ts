@@ -82,6 +82,15 @@ export default themeSlice.reducer
 
 export const selectActiveTheme = (state: { theme: ThemeState }): SchoolTheme => {
   const theme = state.theme.themes.find((t) => t.id === state.theme.activeThemeId) ?? DEFAULT_THEME
+  // Migrate persisted legacy defaults automatically to current Vetriea Ocean light-sidebar theme
+  if (
+    theme.id === 'default' &&
+    (theme.sidebarColor?.toUpperCase() === '#061B1A' ||
+      theme.sidebarColor?.toUpperCase() === '#062B55' ||
+      theme.primaryColor?.toUpperCase() === '#69F0EC')
+  ) {
+    return DEFAULT_THEME
+  }
   if (!theme.tertiaryColor) {
     return {
       ...theme,

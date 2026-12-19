@@ -146,9 +146,9 @@ export function DataTable<T extends { id: string }>({
   const SortIcon = ({ columnId }: { columnId: string }) => {
     if (sortBy !== columnId) return <ChevronsUpDown className="h-3.5 w-3.5 opacity-40" />
     return sortOrder === 'asc' ? (
-      <ChevronUp className="h-3.5 w-3.5" />
+      <ChevronUp className="h-3.5 w-3.5 text-[var(--color-primary)]" />
     ) : (
-      <ChevronDown className="h-3.5 w-3.5" />
+      <ChevronDown className="h-3.5 w-3.5 text-[var(--color-primary)]" />
     )
   }
 
@@ -158,15 +158,15 @@ export function DataTable<T extends { id: string }>({
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-        <div className="flex flex-1 gap-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2.5">
           {onSearch && (
-            <div className="relative flex-1 max-w-sm">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Input
                 placeholder={searchPlaceholder}
                 value={searchValue}
                 onChange={(e) => onSearch(e.target.value)}
                 leftIcon={<Search className="h-4 w-4" />}
-                className="h-9"
+                className="h-9.5"
               />
             </div>
           )}
@@ -228,18 +228,18 @@ export function DataTable<T extends { id: string }>({
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden md:block rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden">
+      <div className="hidden md:block rounded-2xl border border-[#D8E7F3] bg-white shadow-2xs overflow-hidden">
         {isLoading ? (
-          <div className="p-4"><SkeletonTable rows={5} /></div>
+          <div className="p-5"><SkeletonTable rows={5} /></div>
         ) : data.length === 0 ? (
           <EmptyState title={emptyTitle} description={emptyDescription} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 bg-[var(--color-card)] border-b border-[var(--color-border)]">
+              <thead className="sticky top-0 z-10 border-b border-[#D8E7F3] bg-[#F4F9FD]">
                 <tr>
                   {selectable && (
-                    <th className="w-10 px-4 py-3">
+                    <th className="w-11 px-4 py-3.5">
                       <Checkbox
                         checked={allSelected ? true : someSelected ? 'indeterminate' : false}
                         onCheckedChange={toggleAll}
@@ -251,29 +251,29 @@ export function DataTable<T extends { id: string }>({
                     <th
                       key={col.id}
                       className={cn(
-                        'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]',
-                        col.sortable && 'cursor-pointer select-none hover:text-[var(--color-foreground)]',
+                        'px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[#425D78]',
+                        col.sortable && 'cursor-pointer select-none hover:text-[#071C3D]',
                         col.className,
                       )}
                       onClick={() => col.sortable && onSort?.(col.id)}
                     >
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {col.header}
                         {col.sortable && <SortIcon columnId={col.id} />}
                       </div>
                     </th>
                   ))}
-                  {rowActions && <th className="w-12 px-4 py-3" />}
+                  {rowActions && <th className="w-14 px-4 py-3.5 text-right text-[11px] font-bold uppercase tracking-[0.08em] text-[#425D78]">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
+              <tbody className="divide-y divide-[#E8F1F8]">
                 {data.map((row) => (
                   <tr
                     key={row.id}
-                    className="hover:bg-[var(--color-border)]/20 transition-colors"
+                    className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/85 transition-colors"
                   >
                     {selectable && (
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <Checkbox
                           checked={selected.has(row.id)}
                           onCheckedChange={() => toggleRow(row.id)}
@@ -282,7 +282,7 @@ export function DataTable<T extends { id: string }>({
                       </td>
                     )}
                     {visibleColumns.map((col) => (
-                      <td key={col.id} className={cn('px-4 py-3', col.className)}>
+                      <td key={col.id} className={cn('px-4 py-3.5 text-[#071C3D]', col.className)}>
                         {col.cell
                           ? col.cell(row)
                           : col.accessorKey
@@ -291,7 +291,7 @@ export function DataTable<T extends { id: string }>({
                       </td>
                     ))}
                     {rowActions && (
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5 text-right">
                         {rowActions(row)}
                       </td>
                     )}
@@ -313,22 +313,29 @@ export function DataTable<T extends { id: string }>({
           data.map((row) => (
             <div
               key={row.id}
-              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-sm"
+              className="rounded-2xl border border-[#D8E7F3] bg-white p-4 shadow-[var(--shadow-sm)]"
             >
               {renderMobileCard ? (
                 renderMobileCard(row)
               ) : (
-                <div className="space-y-1">
-                  {visibleColumns.slice(0, 3).map((col) => (
-                    <div key={col.id} className="text-sm">
-                      <span className="text-xs text-[var(--color-muted)]">{col.header}: </span>
-                      {col.cell
-                        ? col.cell(row)
-                        : col.accessorKey
-                          ? String(row[col.accessorKey] ?? '—')
-                          : '—'}
+                <div className="space-y-1.5">
+                  {visibleColumns.slice(0, 4).map((col) => (
+                    <div key={col.id} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="text-xs font-medium text-[#647D98]">{col.header}</span>
+                      <span className="font-medium text-[#071C3D] text-right">
+                        {col.cell
+                          ? col.cell(row)
+                          : col.accessorKey
+                            ? String(row[col.accessorKey] ?? '—')
+                            : '—'}
+                      </span>
                     </div>
                   ))}
+                  {rowActions && (
+                    <div className="flex justify-end pt-2 border-t border-[#E8F1F8]">
+                      {rowActions(row)}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -358,7 +365,12 @@ export function RowActionsMenu({ children }: { children: React.ReactNode }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Row actions">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Row actions"
+          className="text-[#4B6580] hover:bg-[#E2F3FB] hover:text-[#07547B]"
+        >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

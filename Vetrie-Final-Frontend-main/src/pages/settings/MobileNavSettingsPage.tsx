@@ -19,6 +19,7 @@ import {
   Checkbox,
 } from '@/components/ui'
 import { cn } from '@/utils/cn'
+import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import toast from 'react-hot-toast'
 
 export default function MobileNavSettingsPage() {
@@ -63,13 +64,11 @@ export default function MobileNavSettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">Mobile Navigation</h1>
-        <p className="text-[var(--color-muted)] mt-1">
-          Choose {BOTTOM_NAV_MIN}–{BOTTOM_NAV_MAX} shortcuts for your bottom navigation bar on mobile.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Mobile Navigation"
+        description={`Choose ${BOTTOM_NAV_MIN}–${BOTTOM_NAV_MAX} shortcuts for your bottom navigation bar on mobile.`}
+      />
 
       <Card>
         <CardHeader>

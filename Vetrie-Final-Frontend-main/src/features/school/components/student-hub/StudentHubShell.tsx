@@ -81,7 +81,7 @@ export function StudentHubShell({
   return (
     <StudentHubProvider value={hubValue}>
       <div className="flex flex-col h-full min-h-0 -m-4 sm:-m-6 lg:-m-8">
-        <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 sm:px-6">
+        <div className="shrink-0 border-b border-[#D8E7F3] bg-white/90 px-4 py-4 shadow-2xs backdrop-blur-md sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {backPath ? (
@@ -94,13 +94,13 @@ export function StudentHubShell({
                 firstName={student?.firstName}
                 lastName={student?.lastName}
                 size="md"
-                className="h-11 w-11"
+                className="h-11 w-11 ring-2 ring-[#E5F5FC]"
               />
               <div className="min-w-0">
-                <h1 className="text-lg font-semibold truncate">
+                <h1 className="text-lg font-bold tracking-tight text-[#071C3D] truncate">
                   {student ? `${student.firstName} ${student.lastName}` : 'Student hub'}
                 </h1>
-                <p className="text-xs text-[var(--color-muted)] truncate">
+                <p className="text-xs text-[#4B6580] truncate">
                   {student
                     ? `${student.studentCode || student.admissionNumber} · Class ${student.class}-${student.section} · Roll ${student.rollNumber}`
                     : 'Loading…'}
@@ -108,7 +108,7 @@ export function StudentHubShell({
               </div>
               {student && <StudentStatusBadge status={student.status} />}
               {student && hubValue.canViewEmergencyHealth && student.bloodGroup && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                   {student.bloodGroup}
                 </span>
               )}
@@ -120,16 +120,16 @@ export function StudentHubShell({
             )}
           </div>
 
-          <nav className="mt-4 flex gap-1 overflow-x-auto pb-1 -mx-1 px-1">
+          <nav className="mt-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[#D8E7F3] bg-[#EAF2F8] p-1">
             {STUDENT_HUB_TABS.map((item) => (
               <NavLink
                 key={item.id}
                 to={`${basePath}/${item.id}`}
                 className={({ isActive }) => cn(
-                  'shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap',
+                  'shrink-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap',
                   isActive || activeTab === item.id
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
-                    : 'text-[var(--color-muted)] hover:bg-[var(--color-muted)]/10 hover:text-[var(--color-foreground)]',
+                    ? 'bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-sm'
+                    : 'text-[#4B6580] hover:text-[#071C3D]',
                 )}
               >
                 {item.label}

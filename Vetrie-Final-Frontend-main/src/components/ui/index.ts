@@ -59,3 +59,4 @@ export {
 } from './Dropdown'
 export { DataTable, RowActionsMenu } from './DataTable'
 export { MobileFilters } from './MobileFilters'
+export { AnimatedCounter } from './AnimatedCounter'

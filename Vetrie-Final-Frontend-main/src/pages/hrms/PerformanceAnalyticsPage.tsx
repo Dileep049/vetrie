@@ -18,10 +18,10 @@ import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import {
   Card, CardContent, CardHeader, CardTitle, CardDescription,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-  PageLoader, SkeletonCard,
+  PageLoader, SkeletonCard, AnimatedCounter,
 } from '@/components/ui'
 
-const BAND_COLORS = ['#0D6B68', '#16A34A', '#F59E0B', '#F97316', '#EF4444']
+const BAND_COLORS = ['#07547B', '#00A8B5', '#10B981', '#F59E0B', '#EF4444']
 
 function TrendIcon({ trend }: { trend: 'up' | 'flat' | 'down' }) {
   if (trend === 'up') return <ArrowUpRight className="h-4 w-4 text-green-600" />
@@ -84,7 +84,9 @@ export default function PerformanceAnalyticsPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-primary)]/10">
                 <kpi.icon className="h-5 w-5 text-[var(--color-primary)]" />
               </div>
-              <p className="mt-4 text-2xl font-bold">{kpi.value}</p>
+              <p className="mt-4 text-2xl font-bold text-[#071C3D]">
+                <AnimatedCounter value={kpi.value} />
+              </p>
               <p className="text-sm text-[var(--color-muted)]">{kpi.label}</p>
             </CardContent>
           </Card>
@@ -99,26 +101,26 @@ export default function PerformanceAnalyticsPage() {
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--color-border)] text-left text-[var(--color-muted)]">
-                <th className="py-2 pr-3 font-medium">Department</th>
-                <th className="py-2 pr-3 font-medium">Avg rating</th>
-                <th className="py-2 pr-3 font-medium">Top performers %</th>
-                <th className="py-2 pr-3 font-medium">Low performers %</th>
-                <th className="py-2 font-medium">Trend</th>
+              <tr className="border-b border-[#D8E7F3] bg-[#F4F9FD] text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
+                <th className="py-3 pl-3 pr-3">Department</th>
+                <th className="py-3 pr-3">Avg rating</th>
+                <th className="py-3 pr-3">Top performers %</th>
+                <th className="py-3 pr-3">Low performers %</th>
+                <th className="py-3 pr-3">Trend</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E8F1F8]">
               {(data.departments ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-6 text-[var(--color-muted)]">No appraisals recorded for this cycle yet.</td>
+                  <td colSpan={5} className="py-6 pl-3 text-[#4B6580]">No appraisals recorded for this cycle yet.</td>
                 </tr>
               ) : data.departments.map((row) => (
-                <tr key={row.department} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="py-2.5 pr-3 font-medium">{row.department}</td>
-                  <td className="py-2.5 pr-3">{row.avgRating.toFixed(1)}</td>
-                  <td className="py-2.5 pr-3">{row.topPerformersPct}%</td>
-                  <td className="py-2.5 pr-3">{row.lowPerformersPct}%</td>
-                  <td className="py-2.5">
+                <tr key={row.department} className="hover:bg-[#EBF7FC]/80 transition-colors">
+                  <td className="py-3 pl-3 pr-3 font-semibold text-[#071C3D]">{row.department}</td>
+                  <td className="py-3 pr-3">{row.avgRating.toFixed(1)}</td>
+                  <td className="py-3 pr-3">{row.topPerformersPct}%</td>
+                  <td className="py-3 pr-3">{row.lowPerformersPct}%</td>
+                  <td className="py-3 pr-3">
                     <span className="inline-flex items-center gap-1 capitalize">
                       <TrendIcon trend={row.trend} />
                       {row.trend}
@@ -228,7 +230,7 @@ export default function PerformanceAnalyticsPage() {
                     borderRadius: '12px',
                   }}
                 />
-                <Bar dataKey="count" fill="var(--color-chart-1, #0D6B68)" radius={[4, 4, 0, 0]} name="Exits" />
+                <Bar dataKey="count" fill="var(--color-chart-1, #00A8B5)" radius={[6, 6, 0, 0]} name="Exits" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -260,35 +262,35 @@ export default function PerformanceAnalyticsPage() {
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--color-border)] text-left text-[var(--color-muted)]">
-                <th className="py-2 pr-3 font-medium">Staff</th>
-                <th className="py-2 pr-3 font-medium">Department</th>
-                <th className="py-2 pr-3 font-medium">KRA</th>
-                <th className="py-2 pr-3 font-medium">360°</th>
-                <th className="py-2 pr-3 font-medium">Composite</th>
-                <th className="py-2 pr-3 font-medium">Band</th>
-                <th className="py-2 pr-3 font-medium">Increment</th>
-                <th className="py-2 font-medium">HR action</th>
+              <tr className="border-b border-[#D8E7F3] bg-[#F4F9FD] text-left text-[11px] font-bold uppercase tracking-wider text-[#425D78]">
+                <th className="py-3 pl-3 pr-3">Staff</th>
+                <th className="py-3 pr-3">Department</th>
+                <th className="py-3 pr-3">KRA</th>
+                <th className="py-3 pr-3">360°</th>
+                <th className="py-3 pr-3">Composite</th>
+                <th className="py-3 pr-3">Band</th>
+                <th className="py-3 pr-3">Increment</th>
+                <th className="py-3 pr-3">HR action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E8F1F8]">
               {data.staff.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-6 text-[var(--color-muted)]">No staff in this cycle.</td>
+                  <td colSpan={8} className="py-6 pl-3 text-[#4B6580]">No staff in this cycle.</td>
                 </tr>
               ) : data.staff.map((row) => (
-                <tr key={row.staffId} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="py-2.5 pr-3">
-                    <p className="font-medium">{row.name}</p>
-                    <p className="text-xs text-[var(--color-muted)]">{row.employeeId} · {row.designation}</p>
+                <tr key={row.staffId} className="hover:bg-[#EBF7FC]/80 transition-colors">
+                  <td className="py-3 pl-3 pr-3">
+                    <p className="font-semibold text-[#071C3D]">{row.name}</p>
+                    <p className="text-xs text-[#647D98]">{row.employeeId} · {row.designation}</p>
                   </td>
-                  <td className="py-2.5 pr-3">{row.department}</td>
-                  <td className="py-2.5 pr-3">{row.kraScore != null ? row.kraScore.toFixed(2) : '—'}</td>
-                  <td className="py-2.5 pr-3">{row.feedbackScore != null ? row.feedbackScore.toFixed(2) : '—'}</td>
-                  <td className="py-2.5 pr-3">{(row.compositeScore ?? row.rating).toFixed(2)}</td>
-                  <td className="py-2.5 pr-3">{row.band}</td>
-                  <td className="py-2.5 pr-3">{row.incrementPercent}%</td>
-                  <td className="py-2.5">{row.hrAction}</td>
+                  <td className="py-3 pr-3">{row.department}</td>
+                  <td className="py-3 pr-3">{row.kraScore != null ? row.kraScore.toFixed(2) : '—'}</td>
+                  <td className="py-3 pr-3">{row.feedbackScore != null ? row.feedbackScore.toFixed(2) : '—'}</td>
+                  <td className="py-3 pr-3 font-medium">{(row.compositeScore ?? row.rating).toFixed(2)}</td>
+                  <td className="py-3 pr-3">{row.band}</td>
+                  <td className="py-3 pr-3">{row.incrementPercent}%</td>
+                  <td className="py-3 pr-3">{row.hrAction}</td>
                 </tr>
               ))}
             </tbody>

@@ -280,10 +280,10 @@ export default function CatalogSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Master lists</h1>
-          <p className="text-sm text-[var(--color-muted)]">The options offered throughout school setup, owned by this school.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Master lists</h1>
+          <p className="mt-1 text-sm text-[#4B6580]">The options offered throughout school setup, owned by this school.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect className="w-56" value={chosenPreset} onChange={(e) => setPreset(e.target.value)} options={CATALOG_PRESETS} />

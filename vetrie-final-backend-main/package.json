@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "start:cluster": "CLUSTER_MODE=true node dist/server.js",
-    "seed": "tsx src/seed/index.ts",
+    "seed": "tsx --tsconfig ../Vetrie-Final-Frontend-main/tsconfig.app.json src/seed/index.ts",
+    "seed:auth": "tsx --tsconfig ../Vetrie-Final-Frontend-main/tsconfig.app.json src/seed/auth-users.ts",
     "backfill:setup": "tsx scripts/backfill-academic-year.ts"
   },
   "dependencies": {

@@ -10,13 +10,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons.svg'],
+      includeAssets: ['favicon.svg', 'icons.svg', 'vetriea-logo.png'],
       manifest: {
-        name: 'VETRIE — School ERP',
-        short_name: 'VETRIE',
+        name: 'Vetriea — School ERP',
+        short_name: 'Vetriea',
         description: 'Enterprise multi-tenant School ERP platform',
-        theme_color: '#69F0EC',
-        background_color: '#061B1A',
+        theme_color: '#062B55',
+        background_color: '#F2F8FC',
         display: 'standalone',
         orientation: 'portrait-primary',
         scope: '/',

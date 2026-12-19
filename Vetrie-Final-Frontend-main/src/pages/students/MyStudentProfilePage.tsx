@@ -16,19 +16,19 @@ export default function MyStudentProfilePage() {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-4 shrink-0">
+      <div className="flex items-start justify-between gap-3 border-b border-[#D8E7F3] bg-white/90 px-4 py-4 shrink-0 backdrop-blur-md">
         <div className="flex items-center gap-3 min-w-0">
-          <Avatar className="h-12 w-12">
+          <Avatar className="h-12 w-12 ring-2 ring-[#E5F5FC]">
             {student?.photographUrl && (
               <AvatarImage src={resolveUploadUrl(student.photographUrl)} alt="" />
             )}
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold truncate">
+            <h1 className="text-lg font-bold tracking-tight text-[#071C3D] truncate">
               {student ? `${student.firstName} ${student.lastName}` : 'My Student Profile'}
             </h1>
-            <p className="text-xs text-[var(--color-muted)] truncate">
+            <p className="text-xs text-[#4B6580] truncate">
               {student
                 ? `${student.studentCode || student.admissionNumber} · Class ${student.class}-${student.section} · Roll ${student.rollNumber}`
                 : 'Loading your profile…'}

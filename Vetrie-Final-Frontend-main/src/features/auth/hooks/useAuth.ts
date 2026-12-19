@@ -40,8 +40,6 @@ export function useAuth() {
         }
         return response
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Login failed'
-        toast.error(message)
         dispatch(setLoading(false))
         throw error
       }
@@ -63,8 +61,6 @@ export function useAuth() {
         navigate('/my-profile')
         return response
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'OTP verification failed'
-        toast.error(message)
         dispatch(setLoading(false))
         throw error
       }

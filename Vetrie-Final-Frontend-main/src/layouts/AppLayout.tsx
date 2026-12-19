@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { Outlet, useLocation } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Sidebar } from './Sidebar'
 import { Navbar } from './Navbar'
 import { MobileBottomNav, MobileHeader } from './MobileNav'
@@ -11,10 +11,12 @@ import { useApplySchoolBranding } from '@/features/setup/hooks/useSchoolBranding
 
 export function AppLayout() {
   const breadcrumbs = useBreadcrumbs()
+  const location = useLocation()
+  const reduceMotion = useReducedMotion()
   useApplySchoolBranding()
 
   return (
-    <div className="flex min-h-screen bg-[var(--color-background)]">
+    <div className="flex min-h-dvh bg-gradient-to-br from-[#F2F8FC] via-[#F7FBFE] to-[#EAF5FB] text-[#071C3D]">
       <Sidebar />
       <MobileSidebar />
 
@@ -22,17 +24,18 @@ export function AppLayout() {
         <MobileHeader />
         <Navbar />
 
-        <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 pb-24 lg:pb-8">
+        <main className="flex-1 overflow-y-auto overflow-x-clip">
+          <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 pb-24 lg:pb-10">
             {breadcrumbs.length > 0 && (
-              <div className="mb-6">
+              <div className="mb-5">
                 <Breadcrumb items={breadcrumbs} />
               </div>
             )}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              key={location.pathname}
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: 'easeOut' }}
             >
               <SetupGate>
                 <Outlet />

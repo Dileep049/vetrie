@@ -133,9 +133,9 @@ export default function BrandingSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Branding</h1>
-        <p className="text-sm text-[var(--color-muted)]">How the app looks for everyone at {data?.schoolName || 'this school'}.</p>
+      <div className="rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
+        <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Branding</h1>
+        <p className="mt-1 text-sm text-[#4B6580]">How the app looks for everyone at {data?.schoolName || 'this school'}.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

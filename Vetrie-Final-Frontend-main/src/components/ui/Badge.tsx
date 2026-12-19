@@ -2,16 +2,16 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/utils/cn'
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-[var(--color-primary)]/15 text-[var(--color-secondary)]',
-        secondary: 'border-transparent bg-[var(--color-secondary)]/15 text-[var(--color-secondary)]',
-        success: 'border-transparent bg-[var(--color-success)]/15 text-[var(--color-success)]',
-        warning: 'border-transparent bg-[var(--color-warning)]/15 text-[var(--color-warning)]',
-        danger: 'border-transparent bg-[var(--color-danger)]/15 text-[var(--color-danger)]',
-        outline: 'border-[var(--color-border)] text-[var(--color-foreground)]',
+        default: 'border-[#BEEBF0] bg-[#E5F7FA] text-[#07547B]',
+        secondary: 'border-[#CFE1F0] bg-[#EDF5FB] text-[#062B55]',
+        success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+        warning: 'border-amber-200 bg-amber-50 text-amber-700',
+        danger: 'border-rose-200 bg-rose-50 text-rose-700',
+        outline: 'border-[var(--color-border)] bg-white/80 text-[var(--color-foreground)]',
       },
     },
     defaultVariants: {

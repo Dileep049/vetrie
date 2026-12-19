@@ -1,70 +1,172 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { ChevronDown } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import { setMobileMenuOpen } from '@/store/slices/uiSlice'
 import { NAVIGATION_ITEMS } from '@/constants/navigation'
 import { getNavIcon } from '@/utils/navigation'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { BrandMark } from '@/features/setup/components/BrandMark'
 import { Drawer } from '@/components/ui'
+import { cn } from '@/utils/cn'
 import type { NavItem } from '@/types/common'
+import {
+  filterNavByRole,
+  getNavIconColor,
+  isRouteActive,
+  NAV_CATEGORIES,
+} from './sidebarNav'
+import './Sidebar.css'
 
-function filterNav(items: NavItem[], role?: string): NavItem[] {
-  if (!role) return []
-  if (role === 'super_admin') return items
-  return items.filter((item) => !item.roles || item.roles.includes(role))
+function MobileNavItem({
+  item,
+  onNavigate,
+}: {
+  item: NavItem
+  onNavigate: () => void
+}) {
+  const location = useLocation()
+  const reduceMotion = useReducedMotion()
+  const Icon = getNavIcon(item.icon)
+  const iconColor = getNavIconColor(item.id)
+  const hasChildren = Boolean(item.children && item.children.length > 0)
+  const hasActiveChild = Boolean(
+    item.children?.some((child) => isRouteActive(location.pathname, child.path)),
+  )
+  const [expanded, setExpanded] = useState(hasActiveChild)
+
+  if (hasChildren) {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className={cn(
+            'vetriea-nav-item group w-full cursor-pointer',
+            hasActiveChild && 'vetriea-nav-item-active',
+          )}
+          aria-expanded={expanded}
+        >
+          {hasActiveChild && <span className="vetriea-nav-indicator" />}
+          <Icon
+            className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
+            style={{ color: hasActiveChild ? '#008C9E' : iconColor }}
+          />
+          <span className="flex-1 truncate text-left">{item.label}</span>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 shrink-0 text-[#5C7793] transition-transform duration-200',
+              expanded && 'rotate-180 text-[#008C9E]',
+            )}
+          />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.div
+              initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              <div className="vetriea-submenu-tree space-y-0.5">
+                {item.children!.map((child) => {
+                  const ChildIcon = getNavIcon(child.icon)
+                  const active = isRouteActive(location.pathname, child.path)
+                  const childColor = getNavIconColor(child.id, iconColor)
+                  return (
+                    <Link
+                      key={child.id}
+                      to={child.path ?? '#'}
+                      onClick={onNavigate}
+                      className={cn(
+                        'vetriea-subnav-item group',
+                        active && 'vetriea-subnav-item-active',
+                      )}
+                    >
+                      {active && <span className="vetriea-nav-indicator" />}
+                      <ChildIcon
+                        className="vetriea-nav-icon h-4 w-4 shrink-0"
+                        style={{ color: active ? '#008C9E' : childColor }}
+                      />
+                      <span className="truncate">{child.label}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    )
+  }
+
+  const active = isRouteActive(location.pathname, item.path)
+  return (
+    <Link
+      to={item.path ?? '#'}
+      onClick={onNavigate}
+      className={cn(
+        'vetriea-nav-item group',
+        active && 'vetriea-nav-item-active',
+      )}
+    >
+      {active && <span className="vetriea-nav-indicator" />}
+      <Icon
+        className="vetriea-nav-icon h-[18px] w-[18px] shrink-0"
+        style={{ color: active ? '#008C9E' : iconColor }}
+      />
+      <span className="truncate">{item.label}</span>
+    </Link>
+  )
 }
 
 export function MobileSidebar() {
   const dispatch = useAppDispatch()
   const open = useAppSelector((state) => state.ui.mobileMenuOpen)
   const { user } = useAuth()
-  const navItems = filterNav(NAVIGATION_ITEMS, user?.role)
+  const navItems = filterNavByRole(NAVIGATION_ITEMS, user?.role)
+
+  const close = () => dispatch(setMobileMenuOpen(false))
+  const categorizedIds = new Set(NAV_CATEGORIES.flatMap((c) => c.ids))
+  const uncategorized = navItems.filter((item) => !categorizedIds.has(item.id))
 
   return (
     <Drawer
       open={open}
-      onClose={() => dispatch(setMobileMenuOpen(false))}
-      title="Menu"
+      onClose={close}
+      title={<BrandMark size="sm" nameClassName="text-[#071C3D]" />}
       side="left"
-      contentClassName="pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="vetriea-sidebar max-w-[300px] border-r-[#DCEAF4]"
+      headerClassName="vetriea-sidebar-header"
+      closeButtonClassName="text-[#4B6580] hover:bg-[#EAF4FA] hover:text-[#071C3D]"
+      contentClassName="vetriea-sidebar-scroll px-3 py-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      <nav className="space-y-1">
-        {navItems.map((item) => {
-          const Icon = getNavIcon(item.icon)
-          if (item.children) {
-            return (
-              <div key={item.id} className="space-y-1">
-                <p className="px-3 py-2 text-xs font-semibold uppercase text-[var(--color-muted)]">
-                  {item.label}
-                </p>
-                {item.children.map((child) => {
-                  const ChildIcon = getNavIcon(child.icon)
-                  return (
-                    <Link
-                      key={child.id}
-                      to={child.path ?? '#'}
-                      onClick={() => dispatch(setMobileMenuOpen(false))}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--color-border)]/50 transition-colors"
-                    >
-                      <ChildIcon className="h-4 w-4" />
-                      {child.label}
-                    </Link>
-                  )
-                })}
-              </div>
-            )
-          }
+      <nav className="space-y-4" aria-label="Mobile drawer navigation">
+        {NAV_CATEGORIES.map((category) => {
+          const items = navItems.filter((item) => category.ids.includes(item.id))
+          if (items.length === 0) return null
           return (
-            <Link
-              key={item.id}
-              to={item.path ?? '#'}
-              onClick={() => dispatch(setMobileMenuOpen(false))}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--color-border)]/50 transition-colors"
-            >
-              <Icon className="h-4 w-4" />
-              {item.label}
-            </Link>
+            <div key={category.title} className="space-y-0.5">
+              <p className="px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#6E89A3]">
+                {category.title}
+              </p>
+              {items.map((item) => (
+                <MobileNavItem key={item.id} item={item} onNavigate={close} />
+              ))}
+            </div>
           )
         })}
+
+        {uncategorized.length > 0 && (
+          <div className="space-y-0.5">
+            {uncategorized.map((item) => (
+              <MobileNavItem key={item.id} item={item} onNavigate={close} />
+            ))}
+          </div>
+        )}
       </nav>
     </Drawer>
   )
