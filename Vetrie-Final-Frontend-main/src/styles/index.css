@@ -12,11 +12,25 @@
 :root {
   --color-primary: #008C95;
   --color-primary-foreground: #FFFFFF;
+  --color-primary-hover: #007780;
+  --color-primary-soft: rgba(0, 140, 149, 0.11);
+  --color-primary-soft-strong: rgba(0, 140, 149, 0.18);
+  --color-primary-border: rgba(0, 140, 149, 0.32);
+  --color-primary-glow: rgba(0, 140, 149, 0.42);
   --color-secondary: #082B4C;
   --color-secondary-foreground: #FFFFFF;
+  --color-secondary-hover: #06213A;
+  --color-secondary-soft: rgba(8, 43, 76, 0.09);
+  --color-secondary-border: rgba(8, 43, 76, 0.24);
+  --color-secondary-shadow: rgba(8, 43, 76, 0.48);
   --color-tertiary: #061D35;
   --color-tertiary-foreground: #E5F5FC;
-  --color-dark: #061D35;
+  --color-tertiary-deep: #041527;
+  --color-tertiary-overlay: rgba(6, 29, 53, 0.56);
+  --color-accent: #47ACB3;
+  --color-accent-bright: #73C2C8;
+  --color-accent-soft: rgba(71, 172, 179, 0.14);
+  --color-dark: #041527;
   --color-navy: #082B4C;
   --color-navy-dark: #061D35;
   --color-teal: #008C95;
@@ -25,6 +39,7 @@
   --color-ice: #E6F4F9;
   --color-background: #EDF6FA;
   --color-surface-subtle: #E4F2F8;
+  --color-surface-elevated: #FFFFFF;
   --color-foreground: #0B1F3A;
   --color-muted: #52677D;
   --color-muted-foreground: #748CA3;
@@ -35,12 +50,17 @@
   --color-ring: #00C9D2;
   --color-sidebar: #061D35;
   --color-sidebar-foreground: #F0F8FF;
+  --color-sidebar-muted: rgba(240, 248, 255, 0.76);
   --color-sidebar-accent: #008C95;
-  --color-navbar: #FFFFFF;
+  --color-sidebar-border: rgba(0, 201, 210, 0.2);
+  --color-navbar: rgba(255, 255, 255, 0.92);
   --color-navbar-foreground: #0B1F3A;
-  --color-button: #082B4C;
+  --color-button: #008C95;
   --color-button-foreground: #FFFFFF;
-  --color-hover: #008C95;
+  --color-hover: #007780;
+  --color-brand-gradient: linear-gradient(135deg, #061D35 0%, #082B4C 48%, #008C95 100%);
+  --color-brand-gradient-r: linear-gradient(90deg, #061D35 0%, #082B4C 50%, #008C95 100%);
+  --color-brand-gradient-active: linear-gradient(90deg, #082B4C 0%, #008C95 100%);
   --color-success: #16A34A;
   --color-warning: #F59E0B;
   --color-danger: #EF4444;
@@ -70,6 +90,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  transition: background-color 0.2s ease, color 0.18s ease;
 }
 
 #root {

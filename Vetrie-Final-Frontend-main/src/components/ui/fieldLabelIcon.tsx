@@ -24,7 +24,7 @@ import {
 export function FieldLabelIcon({ label }: { label?: string }) {
   if (!label) return null
   const l = label.toLowerCase()
-  const cls = 'h-3.5 w-3.5 shrink-0 text-[#008C95]'
+  const cls = 'h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]'
 
   if (/email|smtp/.test(l)) return <Mail className={cls} />
   if (/phone|mobile|contact/.test(l)) return <Phone className={cls} />

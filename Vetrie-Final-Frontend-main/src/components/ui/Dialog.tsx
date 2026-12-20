@@ -24,7 +24,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-[#061D35]/62 backdrop-blur-sm',
+      'fixed inset-0 z-50 bg-[var(--color-tertiary-overlay)] backdrop-blur-sm',
       'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
       className,
     )}
@@ -60,7 +60,7 @@ const DialogContent = React.forwardRef<
           }}
           className={cn(
             'fixed left-[50%] top-[50%] z-50 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] flex-col gap-4 overflow-y-auto overflow-x-hidden',
-            'rounded-[26px] border border-[#CFE3F2] bg-gradient-to-b from-white via-[#F9FDFF] to-[#ECF6FC] p-6 text-[#0B1F3A] shadow-[0_32px_80px_-18px_rgba(6,29,53,0.45)]',
+            'rounded-[26px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[var(--color-foreground)] shadow-[var(--shadow-xl)]',
             'duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out',
             'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
             'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
@@ -104,28 +104,29 @@ const DialogHeader = ({ className, icon, module, children, ...props }: DialogHea
 
   return (
     <div
+      style={{ background: 'var(--color-brand-gradient-r)' }}
       className={cn(
-        'relative shrink-0 overflow-hidden bg-gradient-to-r from-[#061D35] via-[#082B4C] to-[#008C95] text-white shadow-[0_8px_22px_-10px_rgba(6,29,53,0.45)]',
+        'relative shrink-0 overflow-hidden text-[var(--color-primary-foreground)] shadow-[0_8px_22px_-10px_var(--color-secondary-shadow)]',
         ctx?.isFlush ? 'px-6 py-5 pr-14' : '-mx-6 -mt-6 px-6 py-5 pr-14',
         'border-b border-white/12',
         className,
       )}
       {...props}
     >
-      {/* Decorative cyan waves inside modal header */}
+      {/* Decorative dynamic wave inside modal header */}
       <svg
         aria-hidden="true"
         viewBox="0 0 380 120"
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-30"
       >
-        <path d="M0,98 C85,48 185,112 380,35 L380,120 L0,120 Z" fill="#00C9D2" />
-        <path d="M100,0 C190,48 275,12 380,58 L380,0 Z" fill="#35E8F2" opacity="0.55" />
+        <path d="M0,98 C85,48 185,112 380,35 L380,120 L0,120 Z" fill="var(--color-accent)" />
+        <path d="M100,0 C190,48 275,12 380,58 L380,0 Z" fill="var(--color-accent-bright)" opacity="0.55" />
       </svg>
 
       <div className="relative z-10 flex items-center gap-4 text-left">
         {icon ? (
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-[#7CF5FA] shadow-sm backdrop-blur-md">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-[var(--color-accent-bright)] shadow-sm backdrop-blur-md">
             {icon}
           </div>
         ) : (
@@ -136,7 +137,7 @@ const DialogHeader = ({ className, icon, module, children, ...props }: DialogHea
 
       {!ctx?.hideCloseButton && (
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 z-30 flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white text-[#082B4C] shadow-md transition-all duration-150 hover:scale-105 hover:bg-[#EDF6FA] focus:outline-none focus:ring-2 focus:ring-[#00C9D2]"
+          className="absolute right-4 top-4 z-30 flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white text-[var(--color-secondary)] shadow-md transition-all duration-150 hover:scale-105 hover:bg-[var(--color-surface-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]"
           aria-label="Close modal"
         >
           <X className="h-4 w-4 stroke-[2.5]" />
@@ -153,20 +154,20 @@ const DialogFooter = ({ className, children, ...props }: React.HTMLAttributes<HT
   return (
     <div
       className={cn(
-        'relative shrink-0 overflow-hidden flex flex-col-reverse gap-2.5 border-t border-[#D5E6F2] bg-gradient-to-r from-[#F7FCFF] via-[#F1F9FD] to-[#E8F6FB] sm:flex-row sm:justify-end',
+        'relative shrink-0 overflow-hidden flex flex-col-reverse gap-2.5 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] sm:flex-row sm:justify-end',
         ctx?.isFlush ? 'px-6 py-4' : '-mx-6 -mb-6 mt-2 px-6 py-4',
         className,
       )}
       {...props}
     >
-      {/* Subtle decorative cyan wave in bottom corners */}
+      {/* Subtle decorative accent wave in bottom corners */}
       <svg
         aria-hidden="true"
         viewBox="0 0 400 72"
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
       >
-        <path d="M0,72 C95,28 190,65 400,20 L400,72 Z" fill="#00C9D2" />
+        <path d="M0,72 C95,28 190,65 400,20 L400,72 Z" fill="var(--color-primary)" />
       </svg>
       <div className="relative z-10 flex w-full flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
         {children}

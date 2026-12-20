@@ -60,3 +60,5 @@ export {
 export { DataTable, RowActionsMenu, TableRowActions } from './DataTable'
 export { MobileFilters } from './MobileFilters'
 export { AnimatedCounter } from './AnimatedCounter'
+export { EditProfileButton } from './EditProfileButton'
+export type { EditProfileButtonProps } from './EditProfileButton'

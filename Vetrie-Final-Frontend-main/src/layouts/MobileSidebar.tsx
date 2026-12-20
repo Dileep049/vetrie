@@ -50,14 +50,14 @@ function MobileNavItem({
           <Icon
             className={cn(
               'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
-              hasActiveChild ? 'text-white' : 'text-[#89B4D4]',
+              hasActiveChild ? 'text-[var(--color-primary-foreground)]' : 'text-[var(--color-sidebar-muted)]',
             )}
           />
           <span className="flex-1 truncate text-left">{item.label}</span>
           <ChevronDown
             className={cn(
-              'h-4 w-4 shrink-0 text-[#89B4D4] transition-transform duration-200',
-              expanded && 'rotate-180 text-white',
+              'h-4 w-4 shrink-0 text-[var(--color-sidebar-muted)] transition-transform duration-200',
+              expanded && 'rotate-180 text-[var(--color-primary-foreground)]',
             )}
           />
         </button>
@@ -89,7 +89,7 @@ function MobileNavItem({
                       <ChildIcon
                         className={cn(
                           'vetriea-nav-icon h-4 w-4 shrink-0',
-                          active ? 'text-[#35E8F2]' : 'text-[#7FA9CA]',
+                          active ? 'text-[var(--color-accent)]' : 'text-[var(--color-sidebar-muted)]',
                         )}
                       />
                       <span className="truncate">{child.label}</span>
@@ -118,7 +118,7 @@ function MobileNavItem({
       <Icon
         className={cn(
           'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
-          active ? 'text-white' : 'text-[#89B4D4]',
+          active ? 'text-[var(--color-primary-foreground)]' : 'text-[var(--color-sidebar-muted)]',
         )}
       />
       <span className="truncate">{item.label}</span>
@@ -153,7 +153,7 @@ export function MobileSidebar() {
           if (items.length === 0) return null
           return (
             <div key={category.title} className="space-y-1">
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7FA9CA]">
+              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-sidebar-muted)]">
                 {category.title}
               </p>
               {items.map((item) => (

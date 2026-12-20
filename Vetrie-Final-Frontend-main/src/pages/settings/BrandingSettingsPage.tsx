@@ -14,7 +14,7 @@ import { useSchoolScope } from '@/features/setup/hooks/useSchoolScope'
 import { useUpdateBranding } from '@/features/setup/hooks/useSchoolBranding'
 import { setupService } from '@/features/setup/services/setupService'
 import { Field, Panel, TextInput } from '@/features/setup/components/fields'
-import { fileToDataUrl } from '@/features/setup/utils/setupUtils'
+import { IMAGE_INPUT_ACCEPT, readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import type { SchoolBranding } from '@/features/setup/types'
 
 type PaletteKey = 'primary' | 'secondary' | 'tertiary'
@@ -36,53 +36,75 @@ function ImageField({
   onChange: (url: string) => void
 }) {
   const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [localPreview, setLocalPreview] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const upload = async (file: File | undefined) => {
     if (!file) return
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image must be 2 MB or smaller')
-      return
-    }
+    setError(null)
     setUploading(true)
+    setProgress(0)
     try {
-      const { url } = await setupService.uploadBrandingAsset(await fileToDataUrl(file))
+      const { imageBase64 } = await readImageFileAsDataUrl(file)
+      setLocalPreview(imageBase64)
+      const { url } = await setupService.uploadBrandingAsset(imageBase64, setProgress)
       onChange(url)
+      setLocalPreview(null)
+      toast.success(`${label} uploaded`)
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Upload failed')
+      const msg = e instanceof Error ? e.message : 'Upload failed'
+      setError(msg)
+      toast.error(msg)
+      setLocalPreview(null)
     } finally {
       setUploading(false)
+      setProgress(0)
     }
   }
 
+  const previewSrc = localPreview || resolveUploadUrl(value)
+
   return (
     <Field label={label} hint={hint}>
-      <div className="flex items-center gap-3">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-background)]">
-          {value ? (
-            <img src={resolveUploadUrl(value)} alt={label} className="h-full w-full object-contain" />
-          ) : (
-            <ImageUp className="h-6 w-6 text-[var(--color-muted)]" />
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-background)]">
+            {previewSrc ? (
+              <img src={previewSrc} alt={label} className="h-full w-full object-contain" />
+            ) : (
+              <ImageUp className="h-6 w-6 text-[var(--color-muted)]" />
+            )}
+          </div>
+          <label className="cursor-pointer">
+            <input
+              type="file"
+              accept={IMAGE_INPUT_ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                upload(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+            <span className="inline-flex h-9 items-center rounded-lg border border-[var(--color-border)] px-3 text-sm hover:border-[var(--color-primary)]">
+              {uploading ? `Uploading ${progress > 0 ? `${progress}%` : '…'}` : 'Upload'}
+            </span>
+          </label>
+          {value && (
+            <Button type="button" size="icon-sm" variant="ghost" onClick={() => onChange('')} aria-label={`Remove ${label}`}>
+              <X className="h-4 w-4" />
+            </Button>
           )}
         </div>
-        <label className="cursor-pointer">
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            className="hidden"
-            onChange={(e) => {
-              upload(e.target.files?.[0])
-              e.target.value = ''
-            }}
-          />
-          <span className="inline-flex h-9 items-center rounded-lg border border-[var(--color-border)] px-3 text-sm hover:border-[var(--color-primary)]">
-            {uploading ? 'Uploading…' : 'Upload'}
-          </span>
-        </label>
-        {value && (
-          <Button type="button" size="icon-sm" variant="ghost" onClick={() => onChange('')} aria-label={`Remove ${label}`}>
-            <X className="h-4 w-4" />
-          </Button>
+        {uploading && (
+          <div className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-[var(--color-border)]">
+            <div
+              className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-150"
+              style={{ width: `${Math.max(progress, 12)}%` }}
+            />
+          </div>
         )}
+        {error && <p role="alert" className="text-xs font-medium text-rose-600">{error}</p>}
       </div>
     </Field>
   )
@@ -133,9 +155,9 @@ export default function BrandingSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#D8E7F3]/80 bg-white/75 px-5 py-4 shadow-2xs backdrop-blur-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-[#071C3D]">Branding</h1>
-        <p className="mt-1 text-sm text-[#4B6580]">How the app looks for everyone at {data?.schoolName || 'this school'}.</p>
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]/90 px-5 py-4 shadow-2xs backdrop-blur-sm">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--color-foreground)]">Branding</h1>
+        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">How the app looks for everyone at {data?.schoolName || 'this school'}.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -145,14 +167,20 @@ export default function BrandingSettingsPage() {
               <TextInput value={form.appName} maxLength={60} onChange={(e) => setForm({ ...form, appName: e.target.value })} />
             </Field>
             <div className="grid gap-4 md:grid-cols-2">
-              <ImageField label="Logo" hint="Square image, up to 2 MB" value={form.logoUrl} onChange={(logoUrl) => setForm({ ...form, logoUrl })} />
+              <ImageField label="Logo" hint="JPG, PNG or WebP, up to 5 MB" value={form.logoUrl} onChange={(logoUrl) => setForm({ ...form, logoUrl })} />
               <ImageField
                 label="Favicon"
-                hint="Small square icon for the browser tab"
+                hint="Small icon for browser tab, up to 5 MB"
                 value={form.faviconUrl}
                 onChange={(faviconUrl) => setForm({ ...form, faviconUrl })}
               />
             </div>
+            <ImageField
+              label="School campus background"
+              hint="Shown on profile dropdown and banner headers (JPG, PNG or WebP, up to 5 MB)"
+              value={form.campusImageUrl ?? ''}
+              onChange={(campusImageUrl) => setForm({ ...form, campusImageUrl })}
+            />
           </Panel>
 
           <Panel title="Colours" description="Leave a colour empty to keep the default theme.">

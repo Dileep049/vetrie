@@ -6,6 +6,7 @@ import { useStudentHealth, useStudentHealthMutations } from '../../hooks/useScho
 import { schoolService } from '../../services/schoolService'
 import { Section, Field, formatDate } from './shared'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { IMAGE_INPUT_ACCEPT, readDocumentOrImageAsDataUrl } from '@/utils/fileToDataUrl'
 import {
   Button, Input, Textarea,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
@@ -62,6 +63,9 @@ export function StudentHealthTab() {
   const [medDate, setMedDate] = useState('')
   const [medCategory, setMedCategory] = useState<StudentMedicalRecordCategory>('illness')
   const [medDescription, setMedDescription] = useState('')
+  const [uploadingAttachment, setUploadingAttachment] = useState(false)
+  const [attachmentProgress, setAttachmentProgress] = useState(0)
+  const [attachmentError, setAttachmentError] = useState<string | null>(null)
   const [medTreatment, setMedTreatment] = useState('')
 
   useEffect(() => {
@@ -183,21 +187,27 @@ export function StudentHealthTab() {
   }
 
   const uploadAttachment = async (file: File, onUrl: (url: string) => void) => {
+    setAttachmentError(null)
+    setUploadingAttachment(true)
+    setAttachmentProgress(0)
     try {
-      const reader = new FileReader()
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = reject
-        reader.readAsDataURL(file)
-      })
-      const result = await schoolService.uploadHealthAttachment({
-        imageBase64: base64,
-        mimeType: file.type,
-      })
+      const payload = await readDocumentOrImageAsDataUrl(file)
+      const result = await schoolService.uploadHealthAttachment(
+        {
+          imageBase64: payload.imageBase64,
+          mimeType: payload.mimeType,
+        },
+        setAttachmentProgress,
+      )
       onUrl(result.url)
       toast.success('Attachment uploaded')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed')
+      const msg = err instanceof Error ? err.message : 'Upload failed'
+      setAttachmentError(msg)
+      toast.error(msg)
+    } finally {
+      setUploadingAttachment(false)
+      setAttachmentProgress(0)
     }
   }
 
@@ -424,12 +434,13 @@ export function StudentHealthTab() {
               </div>
               <Textarea label="Description" value={medDescription} onChange={(e) => setMedDescription(e.target.value)} />
               <Textarea label="Treatment" value={medTreatment} onChange={(e) => setMedTreatment(e.target.value)} />
-              <div>
-                <label className="block text-sm font-medium mb-1.5">Attachment (optional)</label>
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium mb-1.5">Attachment (optional · JPG, PNG, WebP or PDF · max 5 MB)</label>
                 <input
                   type="file"
-                  accept="image/*,.pdf"
+                  accept={`${IMAGE_INPUT_ACCEPT},.pdf,application/pdf`}
                   className="text-sm"
+                  disabled={uploadingAttachment}
                   onChange={async (e) => {
                     const file = e.target.files?.[0]
                     if (!file) return
@@ -449,6 +460,22 @@ export function StudentHealthTab() {
                     e.target.value = ''
                   }}
                 />
+                {uploadingAttachment && (
+                  <div className="space-y-1 max-w-xs">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-150"
+                        style={{ width: `${Math.max(attachmentProgress, 12)}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-[var(--color-muted)]">
+                      Uploading {attachmentProgress > 0 ? `${attachmentProgress}%` : '…'}
+                    </p>
+                  </div>
+                )}
+                {attachmentError && (
+                  <p role="alert" className="text-xs font-medium text-rose-600">{attachmentError}</p>
+                )}
               </div>
               <Button size="sm" onClick={submitMedicalRecord} isLoading={addMedicalRecord.isPending}>
                 Add medical record

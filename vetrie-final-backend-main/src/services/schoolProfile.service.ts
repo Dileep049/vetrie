@@ -55,6 +55,7 @@ export const schoolProfileService = {
       appName: s.branding?.appName ?? '',
       logoUrl: s.branding?.logoUrl ?? s.logo ?? '',
       faviconUrl: s.branding?.faviconUrl ?? '',
+      campusImageUrl: s.branding?.campusImageUrl ?? '',
       palette: s.branding?.palette ?? {},
       themeId: s.branding?.themeId ?? '',
       schoolName: s.name,

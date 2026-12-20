@@ -23,6 +23,17 @@ export function errorHandler(
     return
   }
 
+  const httpLike = err as Error & { type?: string; status?: number; statusCode?: number }
+  if (httpLike.type === 'entity.too.large' || httpLike.status === 413 || httpLike.statusCode === 413) {
+    res.status(413).json({
+      success: false,
+      data: null,
+      message: 'Image size should be 5 MB or less.',
+      code: 'FILE_TOO_LARGE',
+    })
+    return
+  }
+
   logger.error('Unhandled error', err)
   res.status(500).json({
     success: false,

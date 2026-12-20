@@ -18,7 +18,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]"
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]"
           >
             {labelIcon ?? <FieldLabelIcon label={label} />}
             <span>{label}</span>
@@ -28,10 +28,10 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           id={textareaId}
           className={cn(
-            'flex min-h-[96px] w-full rounded-xl border border-[#C9DFEE] bg-white px-3.5 py-2.5 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200 resize-y',
-            'placeholder:text-[#748CA3]',
-            'hover:border-[#7CCBDA]',
-            'focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20',
+            'flex min-h-[96px] w-full rounded-xl border border-[var(--color-input)] bg-[var(--color-card)] px-3.5 py-2.5 text-sm text-[var(--color-foreground)] shadow-[var(--shadow-sm)] transition-all duration-200 resize-y',
+            'placeholder:text-[var(--color-muted-foreground)]',
+            'hover:border-[var(--color-primary-border)]',
+            'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-soft)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
             error && 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger)]/15',
             className,

@@ -64,7 +64,9 @@ function NavLinkItem({
           <Icon
             className={cn(
               'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
-              hasActiveChild ? 'text-white' : 'text-[#89B4D4] group-hover:text-[#00C9D2]',
+              hasActiveChild
+                ? 'text-[var(--color-primary-foreground)]'
+                : 'text-[var(--color-sidebar-muted)] group-hover:text-[var(--color-accent)]',
             )}
           />
           {!collapsed && (
@@ -72,8 +74,8 @@ function NavLinkItem({
               <span className="flex-1 truncate text-left">{item.label}</span>
               <ChevronDown
                 className={cn(
-                  'h-4 w-4 shrink-0 text-[#89B4D4] transition-transform duration-200',
-                  expanded && 'rotate-180 text-white',
+                  'h-4 w-4 shrink-0 text-[var(--color-sidebar-muted)] transition-transform duration-200',
+                  expanded && 'rotate-180 text-[var(--color-primary-foreground)]',
                 )}
               />
             </>
@@ -106,7 +108,7 @@ function NavLinkItem({
                       <ChildIcon
                         className={cn(
                           'vetriea-nav-icon h-4 w-4 shrink-0',
-                          childActive ? 'text-[#35E8F2]' : 'text-[#7FA9CA] group-hover:text-[#35E8F2]',
+                          childActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-sidebar-muted)] group-hover:text-[var(--color-accent)]',
                         )}
                       />
                       <span className="truncate">{child.label}</span>
@@ -145,7 +147,7 @@ function NavLinkItem({
       <Icon
         className={cn(
           'vetriea-nav-icon h-[18px] w-[18px] shrink-0',
-          isActive ? 'text-white' : 'text-[#89B4D4] group-hover:text-[#00C9D2]',
+          isActive ? 'text-[var(--color-primary-foreground)]' : 'text-[var(--color-sidebar-muted)] group-hover:text-[var(--color-accent)]',
         )}
       />
       {!collapsed && (
@@ -179,14 +181,14 @@ export function Sidebar() {
       transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
       className="vetriea-sidebar relative hidden h-dvh sticky top-0 shrink-0 flex-col lg:flex overflow-hidden"
     >
-      {/* Decorative cyan/teal glow wave in bottom-left */}
+      {/* Decorative dynamic wave in bottom-left */}
       <svg
         aria-hidden="true"
         viewBox="0 0 260 220"
         className="pointer-events-none absolute bottom-0 left-0 w-full opacity-35"
       >
-        <path d="M0,120 C75,85 135,165 260,130 L260,220 L0,220 Z" fill="#008C95" />
-        <path d="M0,160 C65,135 120,200 220,175 L220,220 L0,220 Z" fill="#00C9D2" opacity="0.65" />
+        <path d="M0,120 C75,85 135,165 260,130 L260,220 L0,220 Z" fill="var(--color-primary)" />
+        <path d="M0,160 C65,135 120,200 220,175 L220,220 L0,220 Z" fill="var(--color-accent)" opacity="0.65" />
       </svg>
 
       {/* Brand Header */}
@@ -212,7 +214,7 @@ export function Sidebar() {
           return (
             <div key={category.title} className="space-y-1">
               {!collapsed ? (
-                <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7FA9CA]">
+                <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-sidebar-muted)]">
                   {category.title}
                 </p>
               ) : (
@@ -235,7 +237,7 @@ export function Sidebar() {
       </nav>
 
       {/* Collapse Toggle Button */}
-      <div className="relative z-10 border-t border-white/10 bg-[#061D35]/70 p-3 backdrop-blur-md">
+      <div className="relative z-10 border-t border-white/10 bg-black/15 p-3 backdrop-blur-md">
         <button
           type="button"
           onClick={() => dispatch(toggleSidebar())}
@@ -249,7 +251,7 @@ export function Sidebar() {
           <motion.span
             animate={{ rotate: collapsed ? 180 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/12 text-[#35E8F2]"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/12 text-[var(--color-accent)]"
           >
             <ChevronsLeft className="h-4 w-4" />
           </motion.span>

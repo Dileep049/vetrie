@@ -44,13 +44,16 @@ export const authService = {
     return apiPost<AuthResponse>('/auth/refresh')
   },
 
-  async uploadAvatar(data: {
-    imageBase64?: string
-    data?: string
-    mimeType?: string
-    avatarUrl?: string
-  }): Promise<{ avatarUrl: string; user?: AuthResponse['user'] }> {
-    return apiPost('/auth/profile/avatar', data)
+  async uploadAvatar(
+    data: {
+      imageBase64?: string
+      data?: string
+      mimeType?: string
+      avatarUrl?: string
+    },
+    onUploadProgress?: (percent: number) => void,
+  ): Promise<{ avatarUrl: string; user?: AuthResponse['user'] }> {
+    return apiPost('/auth/profile/avatar', data, { onUploadProgress, timeoutMs: 120_000 })
   },
 
   async removeAvatar(): Promise<{ avatarUrl: null; user?: AuthResponse['user'] }> {

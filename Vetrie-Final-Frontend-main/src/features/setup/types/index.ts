@@ -131,6 +131,7 @@ export interface SchoolBranding {
   appName: string
   logoUrl: string
   faviconUrl: string
+  campusImageUrl?: string
   palette: { primary?: string; secondary?: string; tertiary?: string }
   themeId: string
   schoolName?: string

@@ -154,9 +154,9 @@ export default function FeesPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => setRecording(row)}
-                      className="gap-1.5 border-[#BFE6EE] text-[#082B4C] hover:bg-[#E6F4F9]"
+                      className="gap-1.5"
                     >
-                      <CreditCard className="h-3.5 w-3.5 text-[#008C95]" /> Record
+                      <CreditCard className="h-3.5 w-3.5 text-[var(--color-primary)]" /> Record
                     </Button>
                   ) : null
                 }

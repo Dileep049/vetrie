@@ -29,6 +29,7 @@ export interface ISchoolBranding {
   appName?: string
   logoUrl?: string
   faviconUrl?: string
+  campusImageUrl?: string
   palette?: { primary?: string; secondary?: string; tertiary?: string }
   themeId?: string
 }
@@ -113,6 +114,7 @@ const schoolSchema = defineTenantScopedSchema(
       appName: String,
       logoUrl: String,
       faviconUrl: String,
+      campusImageUrl: String,
       palette: { primary: String, secondary: String, tertiary: String },
       themeId: String,
     },

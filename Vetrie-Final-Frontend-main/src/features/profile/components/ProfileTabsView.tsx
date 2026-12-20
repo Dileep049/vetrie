@@ -112,9 +112,9 @@ function InfoRow({
   highlight?: boolean
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#E7F1F8] py-3.5 last:border-b-0">
-      <span className="flex items-center gap-2.5 text-sm font-medium text-[#52677D]">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EDF6FA] text-[#008C95]">
+    <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] py-3.5 last:border-b-0">
+      <span className="flex items-center gap-2.5 text-sm font-medium text-[var(--color-muted)]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
           <Icon className="h-4 w-4" />
         </span>
         {label}
@@ -122,7 +122,7 @@ function InfoRow({
       <span
         className={cn(
           'text-right text-sm font-semibold break-words max-w-[60%]',
-          highlight ? 'text-[#008C95]' : 'text-[#0B1F3A]',
+          highlight ? 'text-[var(--color-primary)]' : 'text-[var(--color-foreground)]',
         )}
       >
         {value}
@@ -191,7 +191,7 @@ export function ProfileTabsView({
       <div
         role="tablist"
         aria-label="Profile sections"
-        className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-[#D4E6F3] bg-white p-2 shadow-[0_8px_24px_-12px_rgba(8,43,76,0.14)]"
+        className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-2 shadow-[var(--shadow-sm)]"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -203,20 +203,21 @@ export function ProfileTabsView({
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveTab(tab.id)}
+              style={selected ? { background: 'var(--color-brand-gradient-active)' } : undefined}
               className={cn(
                 'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200',
                 selected
-                  ? 'bg-gradient-to-r from-[#082B4C] to-[#008C95] text-white shadow-[0_10px_22px_-10px_rgba(0,140,149,0.75)]'
-                  : 'text-[#425D78] hover:bg-[#EDF6FA] hover:text-[#082B4C]',
+                  ? 'text-[var(--color-primary-foreground)] shadow-[var(--shadow-md)]'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-foreground)]',
               )}
             >
-              <Icon className={cn('h-4 w-4', selected ? 'text-[#35E8F2]' : 'text-[#008C95]')} />
+              <Icon className={cn('h-4 w-4', selected ? 'text-[var(--color-accent-bright)]' : 'text-[var(--color-primary)]')} />
               <span>{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
                   className={cn(
                     'rounded-full px-2 py-0.5 text-[11px] font-bold',
-                    selected ? 'bg-white/20 text-white' : 'bg-[#E5F5FC] text-[#07547B]',
+                    selected ? 'bg-white/20 text-white' : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
                   )}
                 >
                   {tab.badge}
@@ -230,10 +231,10 @@ export function ProfileTabsView({
       {/* TAB 1: Personal & Contact Information */}
       {activeTab === 'personal' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-in fade-in duration-200">
-          <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
-            <CardHeader className="border-b border-[#E7F1F8] pb-4">
-              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white">
+          <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
+            <CardHeader className="border-b border-[var(--color-border)] pb-4">
+              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient)] text-white">
                   <UserIcon className="h-4 w-4" />
                 </span>
                 Personal Information
@@ -260,10 +261,10 @@ export function ProfileTabsView({
             </CardContent>
           </Card>
 
-          <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
-            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-[#E7F1F8] pb-4">
-              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#007D91] to-[#00C9D2] text-white">
+          <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
+            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
+              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient-r)] text-white">
                   <Phone className="h-4 w-4" />
                 </span>
                 Contact Information
@@ -282,8 +283,8 @@ export function ProfileTabsView({
               />
               <InfoRow icon={MapPin} label="Address" value={fullAddress || 'Not provided'} />
               {personal.roleDescription && (
-                <div className="mt-4 rounded-2xl border border-[#DCEBF5] bg-[#F4FAFD] p-3.5 text-xs text-[#425D78]">
-                  <span className="font-semibold text-[#082B4C]">Access Scope: </span>
+                <div className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5 text-xs text-[var(--color-muted-foreground)]">
+                  <span className="font-semibold text-[var(--color-foreground)]">Access Scope: </span>
                   {personal.roleDescription}
                 </div>
               )}
@@ -296,10 +297,10 @@ export function ProfileTabsView({
       {activeTab === 'security' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
-              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#E7F1F8] pb-4">
-                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white">
+            <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient)] text-white">
                     <ShieldCheck className="h-4 w-4" />
                   </span>
                   Account Status &amp; Security
@@ -323,10 +324,10 @@ export function ProfileTabsView({
                 />
                 <InfoRow icon={Clock} label="Last Login" value={formatDisplayDateTime(account.lastLogin)} />
 
-                <div className="flex flex-col gap-3 rounded-2xl border border-[#CEE3F1] bg-gradient-to-r from-[#F4FAFD] to-[#E8F6FB] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-2xl border border-[var(--color-primary-border)] bg-gradient-to-r from-[var(--color-surface-subtle)] to-[var(--color-primary-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm font-bold text-[#082B4C]">Password &amp; Authentication</p>
-                    <p className="text-xs text-[#52677D]">
+                    <p className="text-sm font-bold text-[var(--color-foreground)]">Password &amp; Authentication</p>
+                    <p className="text-xs text-[var(--color-muted-foreground)]">
                       Keep your account protected with a strong unique password.
                     </p>
                   </div>
@@ -344,10 +345,10 @@ export function ProfileTabsView({
             </Card>
 
             {/* Role-Specific Context & Active Assignments Card */}
-            <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
-              <CardHeader className="border-b border-[#E7F1F8] pb-4">
-                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#007D91] to-[#00C9D2] text-white">
+            <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
+              <CardHeader className="border-b border-[var(--color-border)] pb-4">
+                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient-r)] text-white">
                     <Layers className="h-4 w-4" />
                   </span>
                   Role &amp; Active Assignments
@@ -374,7 +375,7 @@ export function ProfileTabsView({
                     <div className="pt-1">
                       <Link
                         to="/my-profile"
-                        className="inline-flex items-center gap-2 rounded-xl bg-[#EDF6FA] px-4 py-2.5 text-sm font-semibold text-[#07547B] transition-colors hover:bg-[#DDF0F9]"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-border)]"
                       >
                         Open Complete Academic &amp; Student Dossier
                         <ArrowRight className="h-4 w-4" />
@@ -385,18 +386,18 @@ export function ProfileTabsView({
                   <>
                     <InfoRow icon={Users} label="Relation" value={formatGender(account.relation || 'Parent')} />
                     <InfoRow icon={Briefcase} label="Occupation" value={account.occupation || 'Not specified'} />
-                    <div className="rounded-2xl border border-[#DCEBF5] bg-[#F5FAFD] p-3.5">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#082B4C]">Linked Children</p>
+                    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]">Linked Children</p>
                       {account.childrenNames && account.childrenNames.length > 0 ? (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {account.childrenNames.map((child) => (
-                            <Badge key={child} variant="outline" className="bg-white text-[#082B4C]">
+                            <Badge key={child} variant="outline" className="bg-[var(--color-card)] text-[var(--color-foreground)]">
                               {child}
                             </Badge>
                           ))}
                         </div>
                       ) : (
-                        <p className="mt-1 text-xs text-[#52677D]">No linked children records found.</p>
+                        <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">No linked children records found.</p>
                       )}
                     </div>
                   </>
@@ -417,7 +418,7 @@ export function ProfileTabsView({
                     {account.academicRoles && account.academicRoles.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {account.academicRoles.map((ar) => (
-                          <Badge key={ar} variant="outline" className="bg-[#EDF6FA] text-[#07547B] border-[#C9DFEE]">
+                          <Badge key={ar} variant="outline" className="bg-[var(--color-primary-soft)] text-[var(--color-primary)] border-[var(--color-primary-border)]">
                             {ar}
                           </Badge>
                         ))}
@@ -431,51 +432,51 @@ export function ProfileTabsView({
 
           {/* Workload & Duties (for School Staff) */}
           {(myLessons.length > 0 || myDuties.length > 0) && (
-            <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
-              <CardHeader className="border-b border-[#E7F1F8] pb-4">
-                <CardTitle className="text-base font-bold text-[#082B4C]">
+            <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)]">
+              <CardHeader className="border-b border-[var(--color-border)] pb-4">
+                <CardTitle className="text-base font-bold text-[var(--color-foreground)]">
                   Weekly Workload &amp; Additional Staff Duties
                 </CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
                 {myLessons.length > 0 && (
                   <div className="space-y-2.5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#52677D]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-muted-foreground)]">
                       Assigned Teaching Lessons ({myLessons.reduce((n, l) => n + l.lessons, 0)} / week)
                     </p>
                     {myLessons.map((l) => (
                       <div
                         key={l.key}
-                        className="flex items-center justify-between rounded-xl border border-[#DCEAF4] bg-[#F7FBFE] px-3.5 py-2.5 text-sm"
+                        className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-sm"
                       >
                         <div>
-                          <span className="font-semibold text-[#0B1F3A]">{l.subjectName}</span>
-                          <span className="ml-2 text-xs text-[#52677D]">
+                          <span className="font-semibold text-[var(--color-foreground)]">{l.subjectName}</span>
+                          <span className="ml-2 text-xs text-[var(--color-muted-foreground)]">
                             {l.subjectCode} · {l.note}
                           </span>
                         </div>
-                        <span className="font-bold text-[#008C95] tabular-nums">{l.lessons} lessons/wk</span>
+                        <span className="font-bold text-[var(--color-primary)] tabular-nums">{l.lessons} lessons/wk</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {myDuties.length > 0 && (
                   <div className="space-y-2.5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#52677D]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-muted-foreground)]">
                       Additional Staff Duties ({myDuties.reduce((n, d) => n + d.slotsPerWeek, 0)} slots / week)
                     </p>
                     {myDuties.map((d) => (
                       <div
                         key={d.id}
-                        className="flex items-center justify-between rounded-xl border border-[#DCEAF4] bg-[#F7FBFE] px-3.5 py-2.5 text-sm"
+                        className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-sm"
                       >
                         <div>
-                          <span className="font-semibold text-[#0B1F3A]">{d.dutyType}</span>
-                          <span className="ml-2 text-xs text-[#52677D]">
+                          <span className="font-semibold text-[var(--color-foreground)]">{d.dutyType}</span>
+                          <span className="ml-2 text-xs text-[var(--color-muted-foreground)]">
                             {d.dayPattern || 'Weekly'} · {d.minutesPerSlot} min
                           </span>
                         </div>
-                        <span className="font-bold text-[#07547B] tabular-nums">{d.slotsPerWeek} slots/wk</span>
+                        <span className="font-bold text-[var(--color-secondary)] tabular-nums">{d.slotsPerWeek} slots/wk</span>
                       </div>
                     ))}
                   </div>
@@ -494,16 +495,16 @@ export function ProfileTabsView({
 
       {/* TAB 3: Notifications */}
       {activeTab === 'notifications' && (
-        <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)] animate-in fade-in duration-200">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#E7F1F8] pb-4">
+        <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)] animate-in fade-in duration-200">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
             <div>
-              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white">
+              <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient)] text-white">
                   <Bell className="h-4 w-4" />
                 </span>
                 Notifications
               </CardTitle>
-              <p className="mt-1 text-xs text-[#52677D]">
+              <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                 {unreadCount > 0 ? `${unreadCount} unread notification(s)` : 'You are all caught up.'}
               </p>
             </div>
@@ -516,7 +517,7 @@ export function ProfileTabsView({
                 onClick={() => markAllRead.mutate()}
                 className="gap-1.5"
               >
-                <CheckCheck className="h-4 w-4 text-[#008C95]" />
+                <CheckCheck className="h-4 w-4 text-[var(--color-primary)]" />
                 Mark all read
               </Button>
             )}
@@ -525,16 +526,16 @@ export function ProfileTabsView({
             {notifLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#EDF6FA]" />
+                  <div key={i} className="h-16 animate-pulse rounded-2xl bg-[var(--color-surface-subtle)]" />
                 ))}
               </div>
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EDF6FA] text-[#008C95]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                   <Bell className="h-6 w-6" />
                 </span>
-                <p className="mt-3 text-sm font-semibold text-[#0B1F3A]">No notifications yet</p>
-                <p className="mt-1 text-xs text-[#52677D]">
+                <p className="mt-3 text-sm font-semibold text-[var(--color-foreground)]">No notifications yet</p>
+                <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                   Important updates about attendance, approvals, and announcements will appear here.
                 </p>
               </div>
@@ -553,23 +554,23 @@ export function ProfileTabsView({
                       className={cn(
                         'flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between',
                         isUnread
-                          ? 'border-[#9ADAE2] bg-[#F1FAFD]'
-                          : 'border-[#E2EEF6] bg-white',
+                          ? 'border-[var(--color-primary-border)] bg-[var(--color-primary-soft)]'
+                          : 'border-[var(--color-border)] bg-[var(--color-card)]',
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#008C95] shadow-xs ring-1 ring-[#D4E6F3]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-card)] text-[var(--color-primary)] shadow-xs ring-1 ring-[var(--color-border)]">
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-semibold text-[#0B1F3A]">{n.title}</p>
+                            <p className="text-sm font-semibold text-[var(--color-foreground)]">{n.title}</p>
                             {isUnread && (
-                              <Badge className="bg-[#008C95] text-white text-[10px]">Unread</Badge>
+                              <Badge className="bg-[var(--color-primary)] text-white text-[10px]">Unread</Badge>
                             )}
                           </div>
-                          <p className="text-xs text-[#52677D]">{n.message}</p>
-                          <p className="text-[11px] text-[#748CA3]">{formatDisplayDateTime(n.createdAt)}</p>
+                          <p className="text-xs text-[var(--color-muted-foreground)]">{n.message}</p>
+                          <p className="text-[11px] text-[var(--color-muted-foreground)]">{formatDisplayDateTime(n.createdAt)}</p>
                         </div>
                       </div>
                       {isUnread && (
@@ -595,10 +596,10 @@ export function ProfileTabsView({
 
       {/* TAB 4: Activity Log */}
       {activeTab === 'activity' && (
-        <Card className="rounded-3xl border-[#D4E6F3] bg-white shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)] animate-in fade-in duration-200">
-          <CardHeader className="border-b border-[#E7F1F8] pb-4">
-            <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#082B4C]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white">
+        <Card className="rounded-3xl border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_14px_34px_-18px_rgba(8,43,76,0.2)] animate-in fade-in duration-200">
+          <CardHeader className="border-b border-[var(--color-border)] pb-4">
+            <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient)] text-white">
                 <Activity className="h-4 w-4" />
               </span>
               Recent Activity Log
@@ -608,16 +609,16 @@ export function ProfileTabsView({
             {activityLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-14 animate-pulse rounded-2xl bg-[#EDF6FA]" />
+                  <div key={i} className="h-14 animate-pulse rounded-2xl bg-[var(--color-surface-subtle)]" />
                 ))}
               </div>
             ) : activityItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EDF6FA] text-[#008C95]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                   <Activity className="h-6 w-6" />
                 </span>
-                <p className="mt-3 text-sm font-semibold text-[#0B1F3A]">No recorded activity yet</p>
-                <p className="mt-1 text-xs text-[#52677D]">
+                <p className="mt-3 text-sm font-semibold text-[var(--color-foreground)]">No recorded activity yet</p>
+                <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                   Your recent account actions and profile updates will appear here.
                 </p>
               </div>
@@ -626,26 +627,26 @@ export function ProfileTabsView({
                 {activityItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col gap-2 rounded-2xl border border-[#E2EEF6] bg-[#F8FCFF] p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#07547B] ring-1 ring-[#D4E6F3]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-card)] text-[var(--color-primary)] ring-1 ring-[var(--color-border)]">
                         <Activity className="h-4 w-4" />
                       </span>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[#0B1F3A]">{item.details}</span>
-                          <Badge variant="outline" className="bg-white text-[11px] uppercase text-[#008C95] border-[#BBE5EB]">
+                          <span className="text-sm font-semibold text-[var(--color-foreground)]">{item.details}</span>
+                          <Badge variant="outline" className="bg-[var(--color-card)] text-[11px] uppercase text-[var(--color-primary)] border-[var(--color-primary-border)]">
                             {item.module.replace('_', ' ')}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 text-xs text-[#52677D]">
+                        <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
                           Action: {item.action}
                           {item.ipAddress ? ` · IP: ${item.ipAddress}` : ''}
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-[#52677D] shrink-0">
+                    <span className="text-xs font-medium text-[var(--color-muted-foreground)] shrink-0">
                       {formatDisplayDateTime(item.timestamp)}
                     </span>
                   </div>

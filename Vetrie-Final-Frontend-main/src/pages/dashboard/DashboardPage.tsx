@@ -47,6 +47,7 @@ import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useSetupState } from '@/features/setup/hooks/useSetupData'
 import { TodayScheduleCard } from '@/features/academics/components/TodayScheduleCard'
+import { useTheme } from '@/contexts/ThemeProvider'
 import type { UserRole } from '@/types/auth'
 import {
   AnimatedCounter,
@@ -82,38 +83,38 @@ const STAT_FALLBACK_PATHS: Record<string, string> = {
 
 const STAT_THEMES: Record<string, { cardBg: string; iconBg: string; iconColor: string; pillBg: string }> = {
   students: {
-    cardBg: 'bg-gradient-to-br from-[#F2FBFE] via-white to-[#E6F6FA] border-[#CBE9F3]',
-    iconBg: 'bg-[#DFF5FB] border border-[#BDEAF5]',
-    iconColor: '#008C95',
-    pillBg: 'bg-[#E3F9F1] text-[#059669]',
+    cardBg: 'bg-[var(--color-card)] border-[var(--color-primary-border)]',
+    iconBg: 'bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)]',
+    iconColor: 'var(--color-primary)',
+    pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   },
   staff: {
-    cardBg: 'bg-gradient-to-br from-[#F7F6FF] via-white to-[#EFF1FE] border-[#DCE0FA]',
-    iconBg: 'bg-[#EAEBFE] border border-[#D4D7FC]',
+    cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
+    iconBg: 'bg-indigo-500/10 border border-indigo-500/20',
     iconColor: '#6366F1',
-    pillBg: 'bg-[#E3F9F1] text-[#059669]',
+    pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   },
   admissions: {
-    cardBg: 'bg-gradient-to-br from-[#FFFBF2] via-white to-[#FEF4DF] border-[#FCE6BA]',
-    iconBg: 'bg-[#FEF0D0] border border-[#FBE0A8]',
+    cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
+    iconBg: 'bg-amber-500/10 border border-amber-500/20',
     iconColor: '#D97706',
-    pillBg: 'bg-[#E3F9F1] text-[#059669]',
+    pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   },
   attendance: {
-    cardBg: 'bg-gradient-to-br from-[#F2FCF8] via-white to-[#E6F8F0] border-[#C9EEDF]',
-    iconBg: 'bg-[#DDF5EA] border border-[#BBEBD6]',
+    cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
+    iconBg: 'bg-emerald-500/10 border border-emerald-500/20',
     iconColor: '#059669',
-    pillBg: 'bg-[#DCFCE7] text-[#047857]',
+    pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   },
 }
 
 const QUICK_ACTION_STYLES = [
-  { icon: Users, bg: 'from-[#F1FAFE] to-[#E5F4FC] border-[#CBE5F4]', iconBg: 'bg-[#DCEFFA] text-[#0284C7]' },
-  { icon: UserCheck, bg: 'from-[#F6F5FF] to-[#EDEFFE] border-[#DCDDFB]', iconBg: 'bg-[#E8E8FE] text-[#6366F1]' },
-  { icon: FilePlus2, bg: 'from-[#FFFBF2] to-[#FEF4DF] border-[#FCE5B8]', iconBg: 'bg-[#FEEFCF] text-[#D97706]' },
-  { icon: ClipboardCheck, bg: 'from-[#F2FCF7] to-[#E6F7EE] border-[#C7ECD9]', iconBg: 'bg-[#DCF5E8] text-[#059669]' },
-  { icon: Calendar, bg: 'from-[#FDF4FA] to-[#FAEBF5] border-[#F4D5EA]', iconBg: 'bg-[#F8E0F0] text-[#DB2777]' },
-  { icon: Award, bg: 'from-[#F0FBFD] to-[#E3F5FA] border-[#C4E9F2]', iconBg: 'bg-[#D9F1F7] text-[#008C95]' },
+  { icon: Users, bg: 'border-[var(--color-primary-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' },
+  { icon: UserCheck, bg: 'border-[var(--color-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400' },
+  { icon: FilePlus2, bg: 'border-[var(--color-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400' },
+  { icon: ClipboardCheck, bg: 'border-[var(--color-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' },
+  { icon: Calendar, bg: 'border-[var(--color-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-pink-500/12 text-pink-600 dark:text-pink-400' },
+  { icon: Award, bg: 'border-[var(--color-primary-border)] bg-[var(--color-surface-subtle)]', iconBg: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' },
 ]
 
 function getGreeting(): string {
@@ -135,6 +136,7 @@ const item = {
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const { theme: activeTheme } = useTheme()
   const { can } = usePermissions()
   const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
@@ -185,10 +187,10 @@ export default function DashboardPage() {
       {/* Top Greeting & Date/Year Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A] sm:text-[26px]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-foreground)] sm:text-[26px]">
             {getGreeting()}, {user?.firstName} 👋
           </h1>
-          <p className="mt-0.5 text-sm text-[#52677D]">
+          <p className="mt-0.5 text-sm text-[var(--color-muted)]">
             {user?.schoolName
               ? `Here's what's happening at ${user.schoolName} today.`
               : "Here's what's happening at Vetriea Eduverse today."}
@@ -196,11 +198,11 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-[#D5E6F2] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] shadow-[var(--shadow-sm)]">
-            <CalendarDays className="h-4 w-4 text-[#008C95]" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-2 text-xs font-semibold text-[var(--color-foreground)] shadow-[var(--shadow-sm)]">
+            <CalendarDays className="h-4 w-4 text-[var(--color-primary)]" />
             <span>{todayFormatted}</span>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-xl border border-[#D5E6F2] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] shadow-[var(--shadow-sm)]">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-2 text-xs font-semibold text-[var(--color-foreground)] shadow-[var(--shadow-sm)]">
             <span>Academic Year: {data.academicYearLabel ?? '2026 – 2027'}</span>
           </div>
         </div>
@@ -208,31 +210,35 @@ export default function DashboardPage() {
 
       {/* Complete School Setup Progress Banner */}
       {showSetupBanner && (
-        <Card className="overflow-hidden border-[#9EDCE8] bg-gradient-to-r from-[#EBF8FC] via-white to-[#E6F7FA] shadow-[var(--shadow-md)]">
+        <Card className="overflow-hidden border-[var(--color-primary-border)] bg-[var(--color-card)] shadow-[var(--shadow-md)]">
           <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex flex-1 items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-sm">
+              <div
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[var(--color-primary-foreground)] shadow-sm"
+                style={{ background: 'var(--color-brand-gradient-active)' }}
+              >
                 <WandSparkles className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-[#0B1F3A]">Complete School Setup</h2>
+                  <h2 className="text-base font-bold text-[var(--color-foreground)]">Complete School Setup</h2>
                   {setupSteps.length > 0 && (
                     <Badge variant="default" className="text-[11px]">
                       {setupDoneCount} of {setupSteps.length} steps ({setupPct}%)
                     </Badge>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs sm:text-sm text-[#52677D]">
+                <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-muted)]">
                   Finish configuring your divisions, academic year, classes, curriculum, workload, and timetable.
                 </p>
                 {setupSteps.length > 0 && (
-                  <div className="mt-2.5 h-2 w-full max-w-md overflow-hidden rounded-full bg-[#D8EBF5]">
+                  <div className="mt-2.5 h-2 w-full max-w-md overflow-hidden rounded-full bg-[var(--color-primary-soft)]">
                     <motion.div
                       initial={reduceMotion ? false : { width: 0 }}
                       animate={{ width: `${setupPct}%` }}
                       transition={{ duration: reduceMotion ? 0 : 0.7, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#082B4C] via-[#008C95] to-[#00C9D2]"
+                      className="h-full rounded-full"
+                      style={{ background: 'var(--color-brand-gradient-r)' }}
                     />
                   </div>
                 )}
@@ -259,10 +265,10 @@ export default function DashboardPage() {
           const Icon = iconMap[stat.icon as keyof typeof iconMap] ?? GraduationCap
           const path = stat.path ?? STAT_FALLBACK_PATHS[stat.id]
           const theme = STAT_THEMES[stat.id] ?? {
-            cardBg: 'bg-white border-[#D5E6F2]',
-            iconBg: 'bg-[#E5F5FC] border border-[#CBE9F3]',
-            iconColor: stat.color || '#008C95',
-            pillBg: 'bg-emerald-50 text-emerald-700',
+            cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
+            iconBg: 'bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)]',
+            iconColor: 'var(--color-primary)',
+            pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
           }
 
           const card = (
@@ -278,10 +284,10 @@ export default function DashboardPage() {
                       <Icon className="h-6 w-6" style={{ color: theme.iconColor }} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-2xl font-extrabold tracking-tight text-[#0B1F3A]">
+                      <p className="text-2xl font-extrabold tracking-tight text-[var(--color-foreground)]">
                         <AnimatedCounter value={stat.value} />
                       </p>
-                      <p className="mt-0.5 truncate text-xs font-semibold text-[#52677D] sm:text-sm">
+                      <p className="mt-0.5 truncate text-xs font-semibold text-[var(--color-muted)] sm:text-sm">
                         {stat.label}
                       </p>
                     </div>
@@ -321,16 +327,23 @@ export default function DashboardPage() {
 
       {/* Row 2: School Campus Banner (7 cols) + Quick Actions (5 cols) */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#061D35] via-[#082B4C] to-[#008C95] text-white shadow-[0_20px_48px_-16px_rgba(6,29,53,0.42)] lg:col-span-7">
-          {/* Campus visual on right with seamless teal gradient blend */}
+        <div
+          style={{ background: 'var(--color-brand-gradient)' }}
+          className="relative overflow-hidden rounded-[22px] text-[var(--color-primary-foreground)] shadow-[var(--shadow-lg)] lg:col-span-7"
+        >
+          {/* Campus visual on right with seamless theme gradient blend */}
           <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] sm:block">
             <img
               src={authCampusPhoto}
               alt="Vetriea Eduverse Campus"
               className="h-full w-full object-cover object-center opacity-85"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#082B4C] via-[#008C95]/55 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#061D35]/45 via-transparent to-transparent" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(90deg, var(--color-secondary) 0%, var(--color-tertiary-overlay) 52%, transparent 100%)',
+              }}
+            />
           </div>
 
           <div className="relative z-10 flex h-full flex-col justify-between gap-4 p-6 sm:max-w-[62%] sm:p-7">
@@ -349,10 +362,11 @@ export default function DashboardPage() {
               <Button
                 asChild
                 size="sm"
-                className="rounded-full bg-white bg-none px-5 font-bold text-[#082B4C] shadow-md hover:bg-[#EDF6FA] hover:text-[#061D35]"
+                variant="outline"
+                className="rounded-full border-white/80 bg-white px-5 font-bold text-[#082B4C] shadow-md hover:bg-[#E5F5FC] hover:text-[#061D35]"
               >
                 <Link to={isSetupOwner ? '/setup' : '/students'}>
-                  Explore Modules <ArrowRight className="ml-1.5 h-4 w-4 text-[#008C95]" />
+                  Explore Modules <ArrowRight className="ml-1.5 h-4 w-4 text-[var(--color-primary)]" />
                 </Link>
               </Button>
             </div>
@@ -360,16 +374,16 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick Actions Card */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-5">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-5">
           <CardHeader className="pb-3 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <Zap className="h-4.5 w-4.5 text-[#008C95]" />
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <Zap className="h-4.5 w-4.5 text-[var(--color-primary)]" />
               Quick Actions
             </CardTitle>
           </CardHeader>
           <CardContent className="px-5 pb-5">
             {visibleActions.length === 0 ? (
-              <p className="text-xs text-[#52677D]">Quick shortcuts for your role will appear here.</p>
+              <p className="text-xs text-[var(--color-muted)]">Quick shortcuts for your role will appear here.</p>
             ) : (
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {visibleActions.slice(0, 6).map((action, idx) => {
@@ -379,14 +393,14 @@ export default function DashboardPage() {
                     <Link
                       key={action.path}
                       to={action.path}
-                      className={`group flex items-center gap-2.5 rounded-xl border bg-gradient-to-br p-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm ${style.bg}`}
+                      className={`group flex items-center gap-2.5 rounded-xl border p-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm ${style.bg}`}
                     >
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105 ${style.iconBg}`}
                       >
                         <ActionIcon className="h-4 w-4" />
                       </span>
-                      <span className="truncate text-xs font-semibold text-[#0B1F3A]">
+                      <span className="truncate text-xs font-semibold text-[var(--color-foreground)]">
                         {action.label}
                       </span>
                     </Link>
@@ -406,16 +420,16 @@ export default function DashboardPage() {
       {/* Row 3: Student Distribution (4 cols) + Attendance Overview (4 cols) + Examination Status (4 cols) */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Student Distribution */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-4">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between pb-2 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <PieChartIcon className="h-4 w-4" />
               </span>
               Student Distribution
             </CardTitle>
-            <span className="text-xs font-semibold text-[#52677D]">
-              Total: <strong className="text-[#0B1F3A]">{totalDistStudents}</strong>
+            <span className="text-xs font-semibold text-[var(--color-muted)]">
+              Total: <strong className="text-[var(--color-foreground)]">{totalDistStudents}</strong>
             </span>
           </CardHeader>
           <CardContent className="px-5 pb-5">
@@ -441,38 +455,45 @@ export default function DashboardPage() {
                         dataKey="count"
                       >
                         {studentDist.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.color} />
+                          <Cell
+                            key={idx}
+                            fill={activeTheme.chartColors[idx % activeTheme.chartColors.length] || entry.color}
+                          />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          border: '1px solid #D5E6F2',
+                          backgroundColor: 'var(--color-card)',
+                          border: '1px solid var(--color-border)',
                           borderRadius: '12px',
                           fontSize: '12px',
+                          color: 'var(--color-foreground)',
                         }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-lg font-extrabold text-[#0B1F3A]">{totalDistStudents}</span>
-                    <span className="text-[11px] font-medium text-[#52677D]">Students</span>
+                    <span className="text-lg font-extrabold text-[var(--color-foreground)]">{totalDistStudents}</span>
+                    <span className="text-[11px] font-medium text-[var(--color-muted)]">Students</span>
                   </div>
                 </div>
 
                 <div className="w-full space-y-2 text-xs">
-                  {studentDist.map((slice) => (
-                    <div key={slice.name} className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: slice.color }} />
-                        <span className="truncate font-medium text-[#0B1F3A]">{slice.name}</span>
-                      </span>
-                      <span className="shrink-0 tabular-nums font-bold text-[#0B1F3A]">
-                        {slice.count}{' '}
-                        <span className="font-normal text-[#52677D]">({slice.pct}%)</span>
-                      </span>
-                    </div>
-                  ))}
+                  {studentDist.map((slice, idx) => {
+                    const sliceColor = activeTheme.chartColors[idx % activeTheme.chartColors.length] || slice.color
+                    return (
+                      <div key={slice.name} className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: sliceColor }} />
+                          <span className="truncate font-medium text-[var(--color-foreground)]">{slice.name}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums font-bold text-[var(--color-foreground)]">
+                          {slice.count}{' '}
+                          <span className="font-normal text-[var(--color-muted)]">({slice.pct}%)</span>
+                        </span>
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             )}
@@ -480,15 +501,15 @@ export default function DashboardPage() {
         </Card>
 
         {/* Attendance Overview */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-4">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between pb-2 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <CalendarDays className="h-4 w-4" />
               </span>
               Attendance Overview
             </CardTitle>
-            <Badge variant="outline" className="text-[11px] font-semibold text-[#082B4C]">
+            <Badge variant="outline" className="text-[11px] font-semibold">
               Recent Days
             </Badge>
           </CardHeader>
@@ -506,18 +527,18 @@ export default function DashboardPage() {
                   <BarChart data={attendanceBars}>
                     <defs>
                       <linearGradient id="attBarGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#00C9D2" />
-                        <stop offset="100%" stopColor="#008C95" />
+                        <stop offset="0%" stopColor="var(--color-accent)" />
+                        <stop offset="100%" stopColor="var(--color-primary)" />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8F1F8" vertical={false} />
-                    <XAxis dataKey="day" stroke="#52677D" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 100]} stroke="#52677D" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                    <XAxis dataKey="day" stroke="var(--color-muted)" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 100]} stroke="var(--color-muted)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
                     <Tooltip
                       formatter={(val: unknown) => [`${val}%`, 'Attendance']}
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #D5E6F2',
+                        backgroundColor: 'var(--color-card)',
+                        border: '1px solid var(--color-border)',
                         borderRadius: '12px',
                         fontSize: '12px',
                       }}
@@ -531,10 +552,10 @@ export default function DashboardPage() {
         </Card>
 
         {/* Examination Status */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-4">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-4">
           <CardHeader className="pb-3 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <Award className="h-4 w-4" />
               </span>
               Examination Status
@@ -545,39 +566,39 @@ export default function DashboardPage() {
               <div className="flex-1 space-y-2.5">
                 <Link
                   to="/exams"
-                  className="flex items-center justify-between rounded-xl border border-[#DCEBF5] bg-[#F4FAFD] px-3.5 py-2.5 transition-colors hover:border-[#00C9D2]"
+                  className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 transition-colors hover:border-[var(--color-primary)]"
                 >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A]">
-                    <Clock className="h-4 w-4 text-[#008C95]" />
+                  <span className="flex items-center gap-2 text-xs font-semibold text-[var(--color-foreground)]">
+                    <Clock className="h-4 w-4 text-[var(--color-primary)]" />
                     Upcoming Exams
                   </span>
-                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-[#DCEFFA] px-2 text-xs font-bold text-[#082B4C]">
+                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-[var(--color-primary-soft)] px-2 text-xs font-bold text-[var(--color-primary)]">
                     {examStatus.upcoming}
                   </span>
                 </Link>
 
                 <Link
                   to="/exams"
-                  className="flex items-center justify-between rounded-xl border border-[#FCE7C0] bg-[#FFFDF7] px-3.5 py-2.5 transition-colors hover:border-[#F59E0B]"
+                  className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 transition-colors hover:border-amber-500"
                 >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A]">
-                    <Activity className="h-4 w-4 text-[#D97706]" />
+                  <span className="flex items-center gap-2 text-xs font-semibold text-[var(--color-foreground)]">
+                    <Activity className="h-4 w-4 text-amber-500" />
                     Ongoing Exams
                   </span>
-                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-[#FEF0D0] px-2 text-xs font-bold text-[#B45309]">
+                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-amber-500/15 px-2 text-xs font-bold text-amber-600 dark:text-amber-400">
                     {examStatus.ongoing}
                   </span>
                 </Link>
 
                 <Link
                   to="/results"
-                  className="flex items-center justify-between rounded-xl border border-[#D1F2E4] bg-[#F5FCF9] px-3.5 py-2.5 transition-colors hover:border-[#10B981]"
+                  className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-3.5 py-2.5 transition-colors hover:border-emerald-500"
                 >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A]">
-                    <CheckCircle2 className="h-4 w-4 text-[#059669]" />
+                  <span className="flex items-center gap-2 text-xs font-semibold text-[var(--color-foreground)]">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                     Completed Exams
                   </span>
-                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-[#DCFCE7] px-2 text-xs font-bold text-[#047857]">
+                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-full bg-emerald-500/15 px-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                     {examStatus.completed}
                   </span>
                 </Link>
@@ -602,17 +623,17 @@ export default function DashboardPage() {
       {/* Row 4: Recent Students (8 cols) + Today's Schedule (4 cols) */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Recent Students Table */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-8">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-8">
           <CardHeader className="flex flex-row items-center justify-between pb-3 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <Users className="h-4 w-4" />
               </span>
               Recent Students
             </CardTitle>
             <Link
               to="/students"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#008C95] hover:text-[#082B4C]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
             >
               View All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -626,9 +647,9 @@ export default function DashboardPage() {
                 className="py-8"
               />
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-[#E2EFF7]">
+              <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
                 <table className="w-full min-w-[640px] text-xs sm:text-sm">
-                  <thead className="border-b border-[#DCEBF5] bg-[#F3F9FD] text-[11px] font-bold uppercase tracking-wider text-[#52677D]">
+                  <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
                     <tr>
                       <th className="px-3 py-2.5 text-left">#</th>
                       <th className="px-3 py-2.5 text-left">Admission No.</th>
@@ -641,11 +662,11 @@ export default function DashboardPage() {
                       <th className="px-3 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF4FA]">
+                  <tbody className="divide-y divide-[var(--color-border)]">
                     {recentStudents.map((st, idx) => (
-                      <tr key={st.id} className="hover:bg-[#F1F9FD] transition-colors">
-                        <td className="px-3 py-2.5 font-medium text-[#52677D]">{idx + 1}</td>
-                        <td className="px-3 py-2.5 font-mono text-xs font-semibold text-[#082B4C]">
+                      <tr key={st.id} className="hover:bg-[var(--color-primary-soft)] transition-colors">
+                        <td className="px-3 py-2.5 font-medium text-[var(--color-muted)]">{idx + 1}</td>
+                        <td className="px-3 py-2.5 font-mono text-xs font-semibold text-[var(--color-primary)]">
                           {st.admissionNumber || '—'}
                         </td>
                         <td className="px-3 py-2.5">
@@ -657,13 +678,13 @@ export default function DashboardPage() {
                               size="sm"
                               className="h-7 w-7"
                             />
-                            <span className="font-semibold text-[#0B1F3A]">{st.name}</span>
+                            <span className="font-semibold text-[var(--color-foreground)]">{st.name}</span>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-[#0B1F3A]">{st.class || '—'}</td>
-                        <td className="px-3 py-2.5 text-[#52677D]">{st.division || '—'}</td>
-                        <td className="px-3 py-2.5 text-[#52677D]">{st.gender}</td>
-                        <td className="px-3 py-2.5 text-[#52677D] tabular-nums">{st.admissionDate}</td>
+                        <td className="px-3 py-2.5 text-[var(--color-foreground)]">{st.class || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--color-muted)]">{st.division || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--color-muted)]">{st.gender}</td>
+                        <td className="px-3 py-2.5 text-[var(--color-muted)] tabular-nums">{st.admissionDate}</td>
                         <td className="px-3 py-2.5">
                           <Badge variant={st.status === 'active' ? 'success' : 'secondary'} className="capitalize">
                             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -704,17 +725,17 @@ export default function DashboardPage() {
         </Card>
 
         {/* Today's Schedule */}
-        <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-4">
+        <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between pb-3 pt-5 px-5">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+            <CardTitle className="flex items-center gap-2 text-base font-bold text-[var(--color-foreground)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <Calendar className="h-4 w-4" />
               </span>
               Today&apos;s Schedule
             </CardTitle>
             <Link
               to="/timetable"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#008C95] hover:text-[#082B4C]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
             >
               View Timetable <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -732,12 +753,12 @@ export default function DashboardPage() {
                 slot.kind === 'break' ? (
                   <div
                     key={slot.id}
-                    className="flex items-center gap-3 rounded-xl border border-[#FCE5B8] bg-[#FFF8E8] px-3.5 py-2.5 text-xs"
+                    className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs"
                   >
-                    <span className="min-w-[86px] font-semibold text-[#92400E] tabular-nums">
+                    <span className="min-w-[86px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                       {slot.time}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#B45309]">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-300">
                       <Coffee className="h-3.5 w-3.5" />
                       {slot.subject}
                     </span>
@@ -745,16 +766,16 @@ export default function DashboardPage() {
                 ) : (
                   <div
                     key={slot.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#DCEBF5] bg-[#F5FAFD] px-3.5 py-2.5 text-xs transition-colors hover:border-[#9FDCE3]"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-xs transition-colors hover:border-[var(--color-primary-border)]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="min-w-[86px] shrink-0 font-semibold text-[#52677D] tabular-nums">
+                      <span className="min-w-[86px] shrink-0 font-semibold text-[var(--color-muted)] tabular-nums">
                         {slot.time}
                       </span>
-                      <span className="truncate font-bold text-[#0B1F3A]">{slot.subject}</span>
+                      <span className="truncate font-bold text-[var(--color-foreground)]">{slot.subject}</span>
                     </div>
                     {slot.classSection && (
-                      <Badge variant="outline" className="shrink-0 bg-white text-[11px] font-semibold text-[#082B4C]">
+                      <Badge variant="outline" className="shrink-0 bg-[var(--color-card)] text-[11px] font-semibold text-[var(--color-foreground)]">
                         {slot.classSection}
                       </Badge>
                     )}
@@ -772,10 +793,10 @@ export default function DashboardPage() {
       data.recentActivities.length > 0 ? (
         <div className="grid gap-5 lg:grid-cols-12">
           {showAnalytics && data.revenueData.length > 0 && (
-            <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-6">
+            <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-6">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="h-4 w-4 text-[#008C95]" />
+                  <TrendingUp className="h-4 w-4 text-[var(--color-primary)]" />
                   Revenue &amp; Admissions Trend
                 </CardTitle>
                 <CardDescription>Monthly financial &amp; enrollment progression</CardDescription>
@@ -786,15 +807,15 @@ export default function DashboardPage() {
                     <AreaChart data={data.revenueData}>
                       <defs>
                         <linearGradient id="revTrend" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#00C9D2" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#008C95" stopOpacity={0.02} />
+                          <stop offset="5%" stopColor="var(--color-accent)" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E8F1F8" />
-                      <XAxis dataKey="month" stroke="#52677D" fontSize={11} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#52677D" fontSize={11} tickLine={false} axisLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                      <XAxis dataKey="month" stroke="var(--color-muted)" fontSize={11} tickLine={false} axisLine={false} />
+                      <YAxis stroke="var(--color-muted)" fontSize={11} tickLine={false} axisLine={false} />
                       <Tooltip />
-                      <Area type="monotone" dataKey="revenue" stroke="#008C95" fill="url(#revTrend)" strokeWidth={2.5} name="Revenue" />
+                      <Area type="monotone" dataKey="revenue" stroke="var(--color-primary)" fill="url(#revTrend)" strokeWidth={2.5} name="Revenue" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -803,18 +824,18 @@ export default function DashboardPage() {
           )}
 
           {data.upcomingEvents.length > 0 && (
-            <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-3">
+            <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-3">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <CalendarDays className="h-4 w-4 text-[#008C95]" />
+                  <CalendarDays className="h-4 w-4 text-[var(--color-primary)]" />
                   Upcoming Events
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2.5">
                 {data.upcomingEvents.map((ev) => (
-                  <div key={ev.id} className="rounded-xl border border-[#E2EFF7] bg-[#F6FBFE] p-2.5 text-xs">
-                    <p className="font-semibold text-[#0B1F3A] truncate">{ev.title}</p>
-                    <p className="mt-0.5 text-[#52677D]">{ev.date} · {ev.type}</p>
+                  <div key={ev.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-2.5 text-xs">
+                    <p className="font-semibold text-[var(--color-foreground)] truncate">{ev.title}</p>
+                    <p className="mt-0.5 text-[var(--color-muted)]">{ev.date} · {ev.type}</p>
                   </div>
                 ))}
               </CardContent>
@@ -822,17 +843,17 @@ export default function DashboardPage() {
           )}
 
           {data.recentActivities.length > 0 && (
-            <Card className="border-[#D5E6F2] bg-white shadow-[var(--shadow-sm)] lg:col-span-3">
+            <Card className="border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] lg:col-span-3">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <BarChart3 className="h-4 w-4 text-[#008C95]" />
+                  <BarChart3 className="h-4 w-4 text-[var(--color-primary)]" />
                   Recent Activity
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2.5">
                 {data.recentActivities.map((act) => (
-                  <div key={act.id} className="border-b border-[#EDF4FA] pb-2 last:border-0 last:pb-0 text-xs">
-                    <p className="font-semibold text-[#0B1F3A] truncate">{act.action}</p>
+                  <div key={act.id} className="border-b border-[var(--color-border)] pb-2 last:border-0 last:pb-0 text-xs">
+                    <p className="font-semibold text-[var(--color-foreground)] truncate">{act.action}</p>
                     <p className="text-[#52677D] truncate">{act.detail}</p>
                   </div>
                 ))}

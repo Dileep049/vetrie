@@ -4,6 +4,7 @@ import type { StudentDocumentEntry, StudentDocumentKey } from '../../types/stude
 import { schoolService } from '../../services/schoolService'
 import { useStudentHub } from './StudentHubContext'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { IMAGE_INPUT_ACCEPT, readDocumentOrImageAsDataUrl } from '@/utils/fileToDataUrl'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { formatDate } from './shared'
@@ -22,6 +23,8 @@ const STATUS_OPTIONS = ['pending', 'received', 'verified'] as const
 export function StudentDocumentsTab() {
   const { studentId, data, canUpdate, readOnly, refetch } = useStudentHub()
   const [uploading, setUploading] = useState<string | null>(null)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadError, setUploadError] = useState<{ key: string; message: string } | null>(null)
   const documents = data?.student.documents ?? {}
 
   const updateStatus = async (key: StudentDocumentKey, status: StudentDocumentEntry['status']) => {
@@ -35,25 +38,32 @@ export function StudentDocumentsTab() {
   }
 
   const handleUpload = async (key: StudentDocumentKey, file: File) => {
+    setUploadError(null)
     setUploading(key)
+    setUploadProgress(0)
     try {
-      const reader = new FileReader()
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = reject
-        reader.readAsDataURL(file)
-      })
-      await schoolService.uploadStudentDocument(studentId, {
-        documentType: key,
-        imageBase64: base64,
-        mimeType: file.type,
-      })
+      const payload = await readDocumentOrImageAsDataUrl(file)
+      if (key === 'photograph' && !payload.isImage) {
+        throw new Error('Please select a JPG, JPEG, PNG, or WebP image.')
+      }
+      await schoolService.uploadStudentDocument(
+        studentId,
+        {
+          documentType: key,
+          imageBase64: payload.imageBase64,
+          mimeType: payload.mimeType,
+        },
+        setUploadProgress,
+      )
       toast.success('Document uploaded')
       refetch()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed')
+      const msg = err instanceof Error ? err.message : 'Upload failed'
+      setUploadError({ key, message: msg })
+      toast.error(msg)
     } finally {
       setUploading(null)
+      setUploadProgress(0)
     }
   }
 
@@ -90,15 +100,24 @@ export function StudentDocumentsTab() {
                 )}
               </div>
               {entry?.url && (
-                <a href={resolveUploadUrl(entry.url)} target="_blank" rel="noreferrer" className="text-sm text-[var(--color-primary)] underline">
-                  View uploaded file
-                </a>
+                <div className="flex items-center gap-3">
+                  {!/\.pdf$/i.test(entry.url) && (
+                    <img
+                      src={resolveUploadUrl(entry.url)}
+                      alt={label}
+                      className="h-12 w-12 rounded-lg object-cover border border-[var(--color-border)]"
+                    />
+                  )}
+                  <a href={resolveUploadUrl(entry.url)} target="_blank" rel="noreferrer" className="text-sm text-[var(--color-primary)] underline">
+                    View uploaded file
+                  </a>
+                </div>
               )}
               {canUpdate && !readOnly && (
-                <div>
+                <div className="space-y-1.5">
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept={key === 'photograph' ? IMAGE_INPUT_ACCEPT : `${IMAGE_INPUT_ACCEPT},.pdf,application/pdf`}
                     className="text-sm"
                     disabled={uploading === key}
                     onChange={(e) => {
@@ -107,7 +126,22 @@ export function StudentDocumentsTab() {
                       e.target.value = ''
                     }}
                   />
-                  {uploading === key && <p className="text-xs text-[var(--color-muted)] mt-1">Uploading…</p>}
+                  {uploading === key && (
+                    <div className="space-y-1 max-w-xs">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border)]">
+                        <div
+                          className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-150"
+                          style={{ width: `${Math.max(uploadProgress, 12)}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-[var(--color-muted)]">
+                        Uploading {uploadProgress > 0 ? `${uploadProgress}%` : '…'}
+                      </p>
+                    </div>
+                  )}
+                  {uploadError?.key === key && (
+                    <p role="alert" className="text-xs font-medium text-rose-600">{uploadError.message}</p>
+                  )}
                 </div>
               )}
             </div>

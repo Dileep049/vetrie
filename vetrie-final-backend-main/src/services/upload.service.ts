@@ -9,15 +9,16 @@ import { AppError } from '../utils/response.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export const UPLOADS_ROOT = path.join(__dirname, '../../uploads')
 
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'])
-const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
-const MAX_BYTES = 5 * 1024 * 1024
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+export const IMAGE_SIZE_ERROR = 'Image size should be 5 MB or less.'
+
+const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
+const ALLOWED_DOCUMENT_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf'])
 
 const EXT_BY_MIME: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
-  'image/gif': '.gif',
   'application/pdf': '.pdf',
 }
 
@@ -30,13 +31,52 @@ const STUDENT_DOCUMENT_KEYS = new Set([
   'academicRecords',
 ])
 
+function normalizeMime(mime: string): string {
+  const lower = mime.trim().toLowerCase()
+  return lower === 'image/jpg' ? 'image/jpeg' : lower
+}
+
 function parseDataUrl(input: string): { mime: string; buffer: Buffer } | null {
   const match = /^data:([^;]+);base64,(.+)$/i.exec(input.trim())
   if (!match) return null
-  const mime = match[1].toLowerCase()
-  if (!ALLOWED_MIME.has(mime)) return null
-  const buffer = Buffer.from(match[2], 'base64')
-  return { mime, buffer }
+  return {
+    mime: normalizeMime(match[1]),
+    buffer: Buffer.from(match[2], 'base64'),
+  }
+}
+
+function extractUploadedFile(
+  body: Record<string, unknown>,
+  allowedMimes: Set<string>,
+  invalidTypeMessage: string,
+): { mime: string; buffer: Buffer; ext: string } {
+  const raw = String(body.imageBase64 || body.data || body.fileBase64 || '').trim()
+  if (!raw) throw new AppError(400, 'File data is required')
+
+  let mime = normalizeMime(String(body.mimeType || ''))
+  let buffer: Buffer
+
+  const parsed = parseDataUrl(raw)
+  if (parsed) {
+    mime = parsed.mime
+    buffer = parsed.buffer
+  } else {
+    buffer = Buffer.from(raw, 'base64')
+  }
+
+  if (!mime || !allowedMimes.has(mime)) {
+    throw new AppError(400, invalidTypeMessage)
+  }
+
+  if (buffer.length > MAX_UPLOAD_BYTES) {
+    throw new AppError(400, IMAGE_SIZE_ERROR)
+  }
+
+  return {
+    mime,
+    buffer,
+    ext: EXT_BY_MIME[mime] || '.jpg',
+  }
 }
 
 export const uploadService = {
@@ -44,36 +84,19 @@ export const uploadService = {
     const schoolId = req.user?.schoolId
     if (!schoolId) throw new AppError(400, 'School context is required')
 
-    const raw = String(body.imageBase64 || body.data || '').trim()
-    if (!raw) throw new AppError(400, 'Image data is required')
+    const { buffer, ext } = extractUploadedFile(
+      body,
+      ALLOWED_IMAGE_MIME,
+      'Unsupported image type. Use JPG, JPEG, PNG, or WebP.',
+    )
 
-    let mime = String(body.mimeType || '').toLowerCase()
-    let buffer: Buffer
-
-    const parsed = parseDataUrl(raw)
-    if (parsed) {
-      mime = parsed.mime
-      buffer = parsed.buffer
-    } else {
-      buffer = Buffer.from(raw, 'base64')
-      if (!mime || !ALLOWED_MIME.has(mime)) {
-        throw new AppError(400, 'Unsupported image type. Use JPEG, PNG, WebP, or GIF.')
-      }
-    }
-
-    if (buffer.length > MAX_BYTES) {
-      throw new AppError(400, 'Image must be 2 MB or smaller')
-    }
-
-    const ext = EXT_BY_MIME[mime] || '.jpg'
     const dir = path.join(UPLOADS_ROOT, 'students', String(schoolId))
     await mkdir(dir, { recursive: true })
 
     const filename = `${uuidv4().slice(0, 12)}${ext}`
     await writeFile(path.join(dir, filename), buffer)
 
-    const url = `${env.API_PREFIX}/uploads/students/${schoolId}/${filename}`
-    return { url }
+    return { url: `${env.API_PREFIX}/uploads/students/${schoolId}/${filename}` }
   },
 
   async saveStudentDocument(req: AuthRequest, body: Record<string, unknown>) {
@@ -85,54 +108,37 @@ export const uploadService = {
       throw new AppError(400, 'Invalid document type')
     }
 
-    const raw = String(body.imageBase64 || body.data || body.fileBase64 || '').trim()
-    if (!raw) throw new AppError(400, 'File data is required')
+    const allowed = documentType === 'photograph' ? ALLOWED_IMAGE_MIME : ALLOWED_DOCUMENT_MIME
+    const typeError =
+      documentType === 'photograph'
+        ? 'Unsupported image type. Use JPG, JPEG, PNG, or WebP.'
+        : 'Unsupported file type. Use JPG, JPEG, PNG, WebP, or PDF.'
 
-    let mime = String(body.mimeType || '').toLowerCase()
-    let buffer: Buffer
+    const { buffer, ext } = extractUploadedFile(body, allowed, typeError)
 
-    const parsed = parseDataUrl(raw)
-    if (parsed) {
-      mime = parsed.mime
-      buffer = parsed.buffer
-    } else {
-      buffer = Buffer.from(raw, 'base64')
-      if (!mime || !ALLOWED_MIME.has(mime)) {
-        throw new AppError(400, 'Unsupported file type. Use JPEG, PNG, WebP, GIF, or PDF.')
-      }
-    }
-
-    if (!ALLOWED_MIME.has(mime)) {
-      throw new AppError(400, 'Unsupported file type. Use JPEG, PNG, WebP, GIF, or PDF.')
-    }
-
-    if (buffer.length > MAX_BYTES) {
-      throw new AppError(400, 'File must be 5 MB or smaller')
-    }
-
-    const ext = EXT_BY_MIME[mime] || '.bin'
     const dir = path.join(UPLOADS_ROOT, 'student-documents', String(schoolId))
     await mkdir(dir, { recursive: true })
 
     const filename = `${documentType}-${uuidv4().slice(0, 12)}${ext}`
     await writeFile(path.join(dir, filename), buffer)
 
-    const url = `${env.API_PREFIX}/uploads/student-documents/${schoolId}/${filename}`
-    return { url, documentType }
+    return {
+      url: `${env.API_PREFIX}/uploads/student-documents/${schoolId}/${filename}`,
+      documentType,
+    }
   },
 
   async saveBrandingAsset(schoolId: string, body: Record<string, unknown>) {
-    const raw = String(body.imageBase64 || body.data || '').trim()
-    if (!raw) throw new AppError(400, 'Image data is required')
-    const parsed = parseDataUrl(raw)
-    if (!parsed || parsed.mime === 'application/pdf') {
-      throw new AppError(400, 'Unsupported image type. Use JPEG, PNG, WebP, or GIF.')
-    }
-    if (parsed.buffer.length > 2 * 1024 * 1024) throw new AppError(400, 'Image must be 2 MB or smaller')
+    const { buffer, ext } = extractUploadedFile(
+      body,
+      ALLOWED_IMAGE_MIME,
+      'Unsupported image type. Use JPG, JPEG, PNG, or WebP.',
+    )
+
     const dir = path.join(UPLOADS_ROOT, 'branding', schoolId)
     await mkdir(dir, { recursive: true })
-    const filename = `brand-${uuidv4().slice(0, 12)}${EXT_BY_MIME[parsed.mime] || '.png'}`
-    await writeFile(path.join(dir, filename), parsed.buffer)
+    const filename = `brand-${uuidv4().slice(0, 12)}${ext}`
+    await writeFile(path.join(dir, filename), buffer)
     return { url: `${env.API_PREFIX}/uploads/branding/${schoolId}/${filename}` }
   },
 
@@ -140,40 +146,19 @@ export const uploadService = {
     const schoolId = req.user?.schoolId
     if (!schoolId) throw new AppError(400, 'School context is required')
 
-    const raw = String(body.imageBase64 || body.data || body.fileBase64 || '').trim()
-    if (!raw) throw new AppError(400, 'File data is required')
+    const { buffer, ext } = extractUploadedFile(
+      body,
+      ALLOWED_DOCUMENT_MIME,
+      'Unsupported file type. Use JPG, JPEG, PNG, WebP, or PDF.',
+    )
 
-    let mime = String(body.mimeType || '').toLowerCase()
-    let buffer: Buffer
-
-    const parsed = parseDataUrl(raw)
-    if (parsed) {
-      mime = parsed.mime
-      buffer = parsed.buffer
-    } else {
-      buffer = Buffer.from(raw, 'base64')
-      if (!mime || !ALLOWED_MIME.has(mime)) {
-        throw new AppError(400, 'Unsupported file type. Use JPEG, PNG, WebP, GIF, or PDF.')
-      }
-    }
-
-    if (!ALLOWED_MIME.has(mime)) {
-      throw new AppError(400, 'Unsupported file type. Use JPEG, PNG, WebP, GIF, or PDF.')
-    }
-
-    if (buffer.length > MAX_BYTES) {
-      throw new AppError(400, 'File must be 5 MB or smaller')
-    }
-
-    const ext = EXT_BY_MIME[mime] || '.bin'
     const dir = path.join(UPLOADS_ROOT, 'health-attachments', String(schoolId))
     await mkdir(dir, { recursive: true })
 
     const filename = `health-${uuidv4().slice(0, 12)}${ext}`
     await writeFile(path.join(dir, filename), buffer)
 
-    const url = `${env.API_PREFIX}/uploads/health-attachments/${schoolId}/${filename}`
-    return { url }
+    return { url: `${env.API_PREFIX}/uploads/health-attachments/${schoolId}/${filename}` }
   },
 
   async saveUserAvatar(req: AuthRequest, body: Record<string, unknown>) {
@@ -181,11 +166,11 @@ export const uploadService = {
     if (!userId) throw new AppError(401, 'Authentication required')
 
     const explicitUrl = typeof body.avatarUrl === 'string' ? body.avatarUrl.trim() : ''
-    const raw = String(
-      body.imageBase64 || body.data || (explicitUrl.startsWith('data:') ? explicitUrl : ''),
-    ).trim()
+    const hasPayload = Boolean(
+      String(body.imageBase64 || body.data || (explicitUrl.startsWith('data:') ? explicitUrl : '')).trim(),
+    )
 
-    if (!raw) {
+    if (!hasPayload) {
       if (
         explicitUrl &&
         (explicitUrl.startsWith(`${env.API_PREFIX}/uploads/`) ||
@@ -197,53 +182,38 @@ export const uploadService = {
       throw new AppError(400, 'Image data or valid avatar URL is required')
     }
 
-    let mime = String(body.mimeType || '').toLowerCase()
-    let buffer: Buffer
+    const normalizedBody = explicitUrl.startsWith('data:') ? { ...body, imageBase64: explicitUrl } : body
+    const { buffer, ext } = extractUploadedFile(
+      normalizedBody,
+      ALLOWED_IMAGE_MIME,
+      'Unsupported image type. Use JPG, JPEG, PNG, or WebP.',
+    )
 
-    const parsed = parseDataUrl(raw)
-    if (parsed) {
-      mime = parsed.mime
-      buffer = parsed.buffer
-    } else {
-      buffer = Buffer.from(raw, 'base64')
-    }
-
-    if (!mime || !ALLOWED_IMAGE_MIME.has(mime)) {
-      throw new AppError(400, 'Unsupported image type. Use JPEG, PNG, WebP, or GIF.')
-    }
-
-    if (buffer.length > MAX_BYTES) {
-      throw new AppError(400, 'Image must be 5 MB or smaller')
-    }
-
-    const ext = EXT_BY_MIME[mime] || '.jpg'
     const dir = path.join(UPLOADS_ROOT, 'avatars', String(userId))
     await mkdir(dir, { recursive: true })
 
     const filename = `avatar-${uuidv4().slice(0, 12)}${ext}`
     await writeFile(path.join(dir, filename), buffer)
 
-    const url = `${env.API_PREFIX}/uploads/avatars/${userId}/${filename}`
-    return { url }
+    return { url: `${env.API_PREFIX}/uploads/avatars/${userId}/${filename}` }
   },
 
   async removeUploadFileByUrl(url?: string | null) {
     if (!url || typeof url !== 'string') return
-    const trimmed = url.trim()
     const prefixes = [`${env.API_PREFIX}/uploads/`, '/uploads/']
-    const matchedPrefix = prefixes.find((p) => trimmed.startsWith(p))
-    if (!matchedPrefix) return
+    const prefix = prefixes.find((p) => url.startsWith(p))
+    if (!prefix) return
+    const relPath = url.slice(prefix.length).replace(/^\/+/, '')
+    if (!relPath || relPath.includes('..')) return
 
-    const relPath = trimmed.slice(matchedPrefix.length).split('?')[0]
-    if (!relPath) return
     const resolved = path.resolve(UPLOADS_ROOT, relPath)
     const rootResolved = path.resolve(UPLOADS_ROOT)
-    if (!resolved.startsWith(`${rootResolved}${path.sep}`)) return
+    if (!resolved.startsWith(rootResolved + path.sep)) return
 
     try {
       await unlink(resolved)
     } catch {
-      // Ignore missing files on disk
+      // Ignore already-deleted or missing files
     }
   },
 }

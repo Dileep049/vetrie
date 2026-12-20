@@ -18,7 +18,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       'flex cursor-pointer select-none items-center rounded-xl px-2.5 py-2 text-sm outline-none',
-      'focus:bg-[#EAF6FC] data-[state=open]:bg-[#EAF6FC]',
+      'focus:bg-[var(--color-primary-soft)] data-[state=open]:bg-[var(--color-primary-soft)]',
       inset && 'pl-8',
       className,
     )}
@@ -37,7 +37,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      'z-50 min-w-[9rem] overflow-hidden rounded-2xl border border-[#D5E5F1] bg-white/98 p-1.5 text-[#071C3D] shadow-[0_18px_40px_-12px_rgba(6,43,85,0.22)] backdrop-blur-xl',
+      'z-50 min-w-[9rem] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-1.5 text-[var(--color-foreground)] shadow-[var(--shadow-lg)] backdrop-blur-xl',
       'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
       className,
     )}
@@ -73,7 +73,7 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     className={cn(
       'relative flex cursor-pointer select-none items-center rounded-xl px-2.5 py-2 text-sm outline-none transition-colors',
-      'focus:bg-[#EAF6FC] focus:text-[#071C3D]',
+      'focus:bg-[var(--color-primary-soft)] focus:text-[var(--color-foreground)]',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       inset && 'pl-8',
       className,

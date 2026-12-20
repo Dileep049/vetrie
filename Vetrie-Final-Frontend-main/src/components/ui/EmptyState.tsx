@@ -21,12 +21,12 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className={`flex flex-col items-center justify-center py-14 px-4 text-center ${className ?? ''}`}>
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#CBE7F6] bg-gradient-to-br from-[#E5F5FC] to-[#F3FAFE] shadow-xs">
-        <Icon className="h-8 w-8 text-[#07547B]" />
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] shadow-xs">
+        <Icon className="h-8 w-8 text-[var(--color-primary)]" />
       </div>
-      <h3 className="text-base font-bold text-[#071C3D]">{title}</h3>
+      <h3 className="text-base font-bold text-[var(--color-foreground)]">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-[#4B6580]">{description}</p>
+        <p className="mt-1.5 max-w-sm text-sm text-[var(--color-muted)]">{description}</p>
       )}
       {actionLabel && onAction && (
         <Button onClick={onAction} className="mt-6">

@@ -20,7 +20,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]"
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]"
           >
             {labelIcon ?? <FieldLabelIcon label={label} />}
             <span>{label}</span>
@@ -29,7 +29,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="group relative">
           {leftIcon && (
-            <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#008C95] transition-colors group-focus-within:text-[#082B4C]">
+            <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-primary)] transition-colors group-focus-within:text-[var(--color-secondary)]">
               {leftIcon}
             </div>
           )}
@@ -37,10 +37,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type={type}
             id={inputId}
             className={cn(
-              'flex h-10 w-full rounded-xl border border-[#C9DFEE] bg-white px-3.5 py-2 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200',
-              'placeholder:text-[#748CA3]',
-              'hover:border-[#7CCBDA]',
-              'focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20',
+              'flex h-10 w-full rounded-xl border border-[var(--color-input)] bg-[var(--color-card)] px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-[var(--shadow-sm)] transition-all duration-200',
+              'placeholder:text-[var(--color-muted-foreground)]',
+              'hover:border-[var(--color-primary-border)]',
+              'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-soft)]',
               'disabled:cursor-not-allowed disabled:opacity-50',
               leftIcon && 'pl-10',
               rightIcon && 'pr-10',

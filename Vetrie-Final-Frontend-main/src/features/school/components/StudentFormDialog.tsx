@@ -9,6 +9,7 @@ import { STUDENT_STATUS_LABELS } from '../types/student'
 import type { Parent } from '../types/parent'
 import { schoolService } from '../services/schoolService'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { IMAGE_INPUT_ACCEPT, readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
   Button, Input, Checkbox,
@@ -99,6 +100,9 @@ export function StudentFormDialog({
   open, onOpenChange, student, parents, canEditSensitive, onSubmit, isLoading,
 }: StudentFormDialogProps) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [photoProgress, setPhotoProgress] = useState(0)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const { register, handleSubmit, reset, setValue, watch, control, formState: { errors } } = useForm<StudentFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -128,32 +132,27 @@ export function StudentFormDialog({
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file')
-      event.target.value = ''
-      return
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image must be 2 MB or smaller')
-      event.target.value = ''
-      return
-    }
-
+    setPhotoError(null)
     setUploadingPhoto(true)
+    setPhotoProgress(0)
     try {
-      const imageBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(new Error('Could not read image'))
-        reader.readAsDataURL(file)
-      })
-      const { url } = await schoolService.uploadStudentPhoto({ imageBase64, mimeType: file.type })
+      const payload = await readImageFileAsDataUrl(file)
+      setPhotoPreview(payload.imageBase64)
+      const { url } = await schoolService.uploadStudentPhoto(
+        { imageBase64: payload.imageBase64, mimeType: payload.mimeType },
+        setPhotoProgress,
+      )
       setValue('photographUrl', url)
+      setPhotoPreview(null)
       toast.success('Photo uploaded')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Photo upload failed')
+      const msg = err instanceof Error ? err.message : 'Photo upload failed'
+      setPhotoError(msg)
+      setPhotoPreview(null)
+      toast.error(msg)
     } finally {
       setUploadingPhoto(false)
+      setPhotoProgress(0)
       event.target.value = ''
     }
   }
@@ -242,7 +241,7 @@ export function StudentFormDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#008C95]">Personal Details</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">Personal Details</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
             <Input label="Last Name" error={errors.lastName?.message} {...register('lastName')} required />
@@ -254,20 +253,34 @@ export function StudentFormDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Roll No." error={errors.rollNumber?.message} {...register('rollNumber')} required />
             <div className="space-y-2">
-              <label className="block text-sm font-medium">Photograph</label>
-              {photographUrl && (
+              <label className="block text-sm font-medium">Photograph (JPG, PNG, WebP · max 5 MB)</label>
+              {(photoPreview || photographUrl) && (
                 <img
-                  src={resolveUploadUrl(photographUrl)}
+                  src={photoPreview || resolveUploadUrl(photographUrl)}
                   alt="Student"
                   className="h-16 w-16 rounded-lg object-cover border border-[var(--color-border)]"
                 />
               )}
               <Input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept={IMAGE_INPUT_ACCEPT}
                 onChange={handlePhotoUpload}
                 disabled={uploadingPhoto}
               />
+              {uploadingPhoto && (
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-150"
+                      style={{ width: `${Math.max(photoProgress, 12)}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--color-muted)]">Uploading {photoProgress > 0 ? `${photoProgress}%` : '…'}</p>
+                </div>
+              )}
+              {photoError && (
+                <p role="alert" className="text-xs font-medium text-rose-600">{photoError}</p>
+              )}
               <Input label="Or paste image URL" {...register('photographUrl')} placeholder="https://… or /api/uploads/…" />
             </div>
           </div>
@@ -319,7 +332,7 @@ export function StudentFormDialog({
             <Input label="Section" error={errors.section?.message} {...register('section')} required />
           </div>
 
-          <p className="text-xs font-bold uppercase tracking-wider text-[#008C95] pt-2">Parent / Emergency</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] pt-2">Parent / Emergency</p>
           <div>
             <Select value={parentId ?? ''} onValueChange={(v) => setValue('parentId', v)}>
               <SelectTrigger label="Parent / Guardian"><SelectValue placeholder="Select parent" /></SelectTrigger>

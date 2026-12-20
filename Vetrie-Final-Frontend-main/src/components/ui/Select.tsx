@@ -18,7 +18,7 @@ const SelectTrigger = React.forwardRef<
 >(({ className, children, label, labelIcon, error, ...props }, ref) => (
   <div className="space-y-1.5">
     {label && (
-      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]">
+      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]">
         {labelIcon ?? <FieldLabelIcon label={label} />}
         <span>{label}</span>
       </label>
@@ -26,9 +26,9 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        'flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[#C9DFEE] bg-white px-3.5 py-2 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200',
-        'hover:border-[#7CCBDA]',
-        'focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20',
+        'flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--color-input)] bg-[var(--color-card)] px-3.5 py-2 text-sm text-[var(--color-foreground)] shadow-[var(--shadow-sm)] transition-all duration-200',
+        'hover:border-[var(--color-primary-border)]',
+        'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-soft)]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         '[&>span]:line-clamp-1',
         error && 'border-[var(--color-danger)]',
@@ -82,7 +82,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white text-[var(--color-foreground)] shadow-[0_18px_40px_-12px_rgba(6,43,85,0.22)]',
+        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] shadow-[var(--shadow-lg)]',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         position === 'popper' &&
           'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
@@ -127,7 +127,8 @@ const SelectItem = React.forwardRef<
     ref={ref}
     className={cn(
       'relative flex w-full cursor-pointer select-none items-center rounded-xl py-2 pl-8 pr-2.5 text-sm outline-none transition-colors',
-      'focus:bg-[#EAF6FC] focus:text-[#071C3D]',
+      'focus:bg-[var(--color-primary-soft)] focus:text-[var(--color-foreground)]',
+      'data-[state=checked]:bg-[var(--color-primary-soft)] data-[state=checked]:font-semibold data-[state=checked]:text-[var(--color-primary)]',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}

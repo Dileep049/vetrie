@@ -1,21 +1,22 @@
-/* Vetriea Eduverse Dark Navy Sidebar */
+/* Vetriea Eduverse Dynamic Theme Sidebar */
 
 .vetriea-sidebar {
-  background: linear-gradient(180deg, #082B4C 0%, #061D35 72%, #051629 100%);
-  border-right: 1px solid rgba(0, 201, 210, 0.14);
-  box-shadow: 8px 0 32px -12px rgba(6, 29, 53, 0.45);
-  color: #E7F4FA;
+  background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-tertiary) 68%, var(--color-tertiary-deep) 100%);
+  border-right: 1px solid var(--color-sidebar-border);
+  box-shadow: 8px 0 32px -12px var(--color-secondary-shadow);
+  color: var(--color-sidebar-foreground);
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.2s ease;
 }
 
 .vetriea-sidebar-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(6, 29, 53, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.14);
 }
 
-/* Custom dark-surface scrollbar */
+/* Custom sidebar scrollbar */
 .vetriea-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 201, 210, 0.25) transparent;
+  scrollbar-color: var(--color-primary-border) transparent;
 }
 
 .vetriea-sidebar-scroll::-webkit-scrollbar {
@@ -27,12 +28,12 @@
 }
 
 .vetriea-sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(0, 201, 210, 0.24);
+  background: var(--color-primary-border);
   border-radius: 9999px;
 }
 
 .vetriea-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 201, 210, 0.52);
+  background: var(--color-accent);
 }
 
 /* Compact menu items */
@@ -45,7 +46,7 @@
   padding: 9px 12px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #CBE0F0;
+  color: var(--color-sidebar-muted);
   border: 1px solid transparent;
   transition:
     background-color 0.18s ease,
@@ -55,22 +56,22 @@
 }
 
 .vetriea-nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.07);
-  border-color: rgba(0, 201, 210, 0.18);
-  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-primary-border);
+  color: var(--color-sidebar-foreground);
 }
 
 .vetriea-nav-item-active {
-  background: linear-gradient(90deg, #00C9D2 0%, #008C95 65%, rgba(0, 140, 149, 0.35) 100%);
-  border-color: rgba(53, 232, 242, 0.45);
-  color: #FFFFFF;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  border-color: var(--color-accent-bright);
+  color: var(--color-primary-foreground);
   font-weight: 600;
-  box-shadow: 0 8px 20px -8px rgba(0, 201, 210, 0.55);
+  box-shadow: 0 8px 20px -8px var(--color-primary-glow);
 }
 
 .vetriea-nav-item-active:hover {
-  background: linear-gradient(90deg, #00D2DB 0%, #0098A2 68%, rgba(0, 140, 149, 0.45) 100%);
-  color: #FFFFFF;
+  filter: brightness(1.06);
+  color: var(--color-primary-foreground);
 }
 
 .vetriea-nav-indicator {
@@ -80,7 +81,7 @@
   bottom: 7px;
   width: 3.5px;
   border-radius: 0 9999px 9999px 0;
-  background: #FFFFFF;
+  background: var(--color-primary-foreground);
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
 }
 
@@ -98,7 +99,7 @@
   margin-left: 18px;
   margin-top: 4px;
   padding-left: 12px;
-  border-left: 1.5px solid rgba(0, 201, 210, 0.25);
+  border-left: 1.5px solid var(--color-primary-border);
 }
 
 .vetriea-subnav-item {
@@ -110,7 +111,7 @@
   padding: 7px 10px;
   font-size: 12.75px;
   font-weight: 500;
-  color: #B4CFE3;
+  color: var(--color-sidebar-muted);
   border: 1px solid transparent;
   transition:
     background-color 0.16s ease,
@@ -125,28 +126,28 @@
   top: 50%;
   width: 9px;
   height: 1.5px;
-  background: rgba(0, 201, 210, 0.28);
+  background: var(--color-primary-border);
   transition: background-color 0.16s ease;
 }
 
 .vetriea-subnav-item:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
+  color: var(--color-sidebar-foreground);
 }
 
 .vetriea-subnav-item:hover::before {
-  background: #00C9D2;
+  background: var(--color-accent);
 }
 
 .vetriea-subnav-item-active {
-  background: linear-gradient(90deg, rgba(0, 201, 210, 0.28) 0%, rgba(0, 140, 149, 0.14) 100%);
-  border-color: rgba(0, 201, 210, 0.4);
-  color: #FFFFFF;
+  background: var(--color-primary-soft-strong);
+  border-color: var(--color-primary-border);
+  color: var(--color-sidebar-foreground);
   font-weight: 600;
 }
 
 .vetriea-subnav-item-active::before {
-  background: #00C9D2;
+  background: var(--color-accent);
 }
 
 /* Collapse button */
@@ -156,12 +157,12 @@
   align-items: center;
   gap: 8px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   padding: 8px 12px;
   font-size: 13px;
   font-weight: 600;
-  color: #E7F4FA;
+  color: var(--color-sidebar-foreground);
   cursor: pointer;
   backdrop-filter: blur(8px);
   transition:
@@ -171,7 +172,7 @@
 }
 
 .vetriea-collapse-btn:hover {
-  background: rgba(0, 201, 210, 0.18);
-  border-color: rgba(0, 201, 210, 0.45);
-  box-shadow: 0 6px 16px -6px rgba(0, 201, 210, 0.35);
+  background: var(--color-primary-soft-strong);
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 16px -6px var(--color-primary-glow);
 }

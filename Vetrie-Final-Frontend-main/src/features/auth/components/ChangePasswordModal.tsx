@@ -180,13 +180,13 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
       <DialogContent
         hideCloseButton
         preventOutsideClose={submitting}
-        className="w-[calc(100%-1.5rem)] max-w-[470px] gap-0 overflow-hidden rounded-3xl border border-[#D5E5F1] bg-white p-0 shadow-[0_28px_72px_-16px_rgba(6,43,85,0.34)]"
+        className="w-[calc(100%-1.5rem)] max-w-[470px] gap-0 overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-0 shadow-[0_28px_72px_-16px_rgba(6,43,85,0.34)]"
       >
         {/* Navy-to-Teal Gradient Header with Animated Security Shield */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#062B55] via-[#07547B] to-[#00A8B5] px-6 py-5 text-white">
+        <div className="relative overflow-hidden bg-[image:var(--color-brand-gradient-r)] px-6 py-5 text-white">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#35E8F2]/20 blur-2xl"
+            className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[var(--color-accent-bright)]/20 blur-2xl"
           />
           <button
             type="button"
@@ -205,7 +205,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                   aria-hidden="true"
                   animate={{ scale: [1, 1.24, 1], opacity: [0.45, 0.12, 0.45] }}
                   transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-0 rounded-2xl bg-[#35E8F2]/40"
+                  className="absolute inset-0 rounded-2xl bg-[var(--color-accent-bright)]/40"
                 />
               )}
               <motion.div
@@ -214,7 +214,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
                 className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md"
               >
-                <ShieldCheck className="h-6 w-6 text-[#68F4FA]" />
+                <ShieldCheck className="h-6 w-6 text-[var(--color-accent-bright)]" />
               </motion.div>
             </div>
 
@@ -222,7 +222,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
               <DialogTitle className="text-lg font-bold tracking-tight text-white">
                 Change Password
               </DialogTitle>
-              <DialogDescription className="mt-0.5 text-xs text-[#D6F2FA]">
+              <DialogDescription className="mt-0.5 text-xs text-white/80">
                 Keep your Vetriea Eduverse account protected
               </DialogDescription>
             </div>
@@ -249,8 +249,8 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                 >
                   <Check className="h-8 w-8 stroke-[2.5]" />
                 </motion.div>
-                <h3 className="text-lg font-bold text-[#071C3D]">Password Updated!</h3>
-                <p className="mt-1.5 max-w-xs text-sm text-[#4B6580]">
+                <h3 className="text-lg font-bold text-[var(--color-foreground)]">Password Updated!</h3>
+                <p className="mt-1.5 max-w-xs text-sm text-[var(--color-muted-foreground)]">
                   Your password has been securely updated and active sessions refreshed.
                 </p>
                 <Button type="button" onClick={() => onOpenChange(false)} className="mt-6 px-8">
@@ -425,11 +425,11 @@ function PasswordField({
 }: PasswordFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wide text-[#425D78]">
+      <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-foreground)]">
         {label}
       </label>
       <div className="group relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#647D98] transition-colors group-focus-within:text-[#00A8B5]">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted-foreground)] transition-colors group-focus-within:text-[var(--color-primary)]">
           {icon}
         </span>
         <input
@@ -438,9 +438,9 @@ function PasswordField({
           type={visible ? 'text' : 'password'}
           aria-invalid={Boolean(error)}
           className={cn(
-            'flex h-10.5 w-full rounded-xl border border-[#CFE0EE] bg-white pl-10 pr-10 text-sm text-[#071C3D] shadow-2xs transition-all duration-200',
-            'placeholder:text-[#7B93AB] hover:border-[#9EC4DF]',
-            'focus:border-[#00A8B5] focus:outline-none focus:ring-4 focus:ring-[#00C9CC]/15',
+            'flex h-10.5 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] pl-10 pr-10 text-sm text-[var(--color-foreground)] shadow-2xs transition-all duration-200',
+            'placeholder:text-[var(--color-muted-foreground)] hover:border-[var(--color-primary-border)]',
+            'focus:border-[var(--color-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--color-primary-soft)]',
             error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15',
             className,
           )}
@@ -449,7 +449,7 @@ function PasswordField({
           type="button"
           onClick={onToggleVisible}
           aria-label={visible ? `Hide ${label}` : `Show ${label}`}
-          className="absolute right-2 top-1/2 flex h-7.5 w-7.5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#647D98] transition hover:bg-[#EAF4FA] hover:text-[#071C3D]"
+          className="absolute right-2 top-1/2 flex h-7.5 w-7.5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--color-muted-foreground)] transition hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-foreground)]"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>

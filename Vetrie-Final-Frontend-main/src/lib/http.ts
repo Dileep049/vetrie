@@ -101,9 +101,25 @@ export async function apiGetPaginated<T>(url: string, params?: object): Promise<
   return apiGet<PaginatedResult<T>>(url, params)
 }
 
-export async function apiPost<T>(url: string, body?: unknown): Promise<T> {
+export interface UploadRequestOptions {
+  onUploadProgress?: (percent: number) => void
+  timeoutMs?: number
+}
+
+export async function apiPost<T>(url: string, body?: unknown, options?: UploadRequestOptions): Promise<T> {
   try {
-    const res = await api.post<ApiResponse<T>>(url, body)
+    const res = await api.post<ApiResponse<T>>(url, body, {
+      ...(options?.timeoutMs ? { timeout: options.timeoutMs } : {}),
+      ...(options?.onUploadProgress
+        ? {
+            onUploadProgress: (evt) => {
+              if (!evt.total || evt.total <= 0) return
+              const pct = Math.min(100, Math.max(0, Math.round((evt.loaded / evt.total) * 100)))
+              options.onUploadProgress?.(pct)
+            },
+          }
+        : {}),
+    })
     return unwrap(res.data)
   } catch (err) {
     throw toApiError(err)

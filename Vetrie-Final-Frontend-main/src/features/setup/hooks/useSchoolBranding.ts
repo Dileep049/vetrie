@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import { selectActiveTheme, setPaletteColors } from '@/features/theme/store/themeSlice'
 import { APP_NAME } from '@/constants/app'
-import { isValidHexColor } from '@/utils/theme'
+import { isValidHexColor, readUserThemePref } from '@/utils/theme'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import { setupService } from '../services/setupService'
 import type { SchoolBranding } from '../types'
@@ -50,6 +50,7 @@ function setFavicon(href: string) {
 /** Applies the school's saved palette, app name and favicon once branding loads. */
 export function useApplySchoolBranding() {
   const dispatch = useAppDispatch()
+  const { user } = useAuth()
   const theme = useAppSelector(selectActiveTheme)
   const { branding, appName, faviconUrl } = useAppBranding()
   const palette = branding?.palette
@@ -58,14 +59,16 @@ export function useApplySchoolBranding() {
     if (!palette?.primary || !palette.secondary || !palette.tertiary) return
     const colors = { primary: palette.primary, secondary: palette.secondary, tertiary: palette.tertiary }
     if (!Object.values(colors).every(isValidHexColor)) return
+    // Do not clobber an explicit personal preference saved by the current user
+    if (readUserThemePref(user?.id, user?.schoolId)) return
     const same =
       colors.primary.toUpperCase() === theme.primaryColor.toUpperCase() &&
       colors.secondary.toUpperCase() === theme.secondaryColor.toUpperCase() &&
       colors.tertiary.toUpperCase() === theme.tertiaryColor.toUpperCase()
     if (!same) dispatch(setPaletteColors(colors))
-    // Only re-apply when the saved palette changes, not when the user previews colours locally.
+    // Only apply when the saved school palette or active user changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, palette?.primary, palette?.secondary, palette?.tertiary])
+  }, [dispatch, palette?.primary, palette?.secondary, palette?.tertiary, user?.id, user?.schoolId])
 
   useEffect(() => {
     if (branding) document.title = appName

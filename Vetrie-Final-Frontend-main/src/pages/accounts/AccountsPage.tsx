@@ -85,31 +85,31 @@ export default function AccountsPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border-[#CBE9F3] bg-gradient-to-br from-[#F2FBFE] via-white to-[#E6F6FA]">
+        <Card className="border-[var(--color-primary-border)] bg-[var(--color-card)]">
           <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DFF5FB] border border-[#BDEAF5] text-[#008C95]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)] text-[var(--color-primary)]">
               <Calculator className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#52677D]">Net Balance (page)</p>
-              <p className="text-xl font-extrabold text-[#0B1F3A]">{formatCurrency(income - expense)}</p>
+              <p className="text-xs font-semibold text-[var(--color-muted)]">Net Balance (page)</p>
+              <p className="text-xl font-extrabold text-[var(--color-foreground)]">{formatCurrency(income - expense)}</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-[#C9EEDF] bg-gradient-to-br from-[#F2FCF8] via-white to-[#E6F8F0]">
+        <Card className="border-emerald-500/25 bg-[var(--color-card)]">
           <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DDF5EA] border border-[#BBEBD6] text-[#059669]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
               <ArrowDownLeft className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#52677D]">Income</p>
-              <p className="text-xl font-extrabold text-emerald-700">{formatCurrency(income)}</p>
+              <p className="text-xs font-semibold text-[var(--color-muted)]">Income</p>
+              <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{formatCurrency(income)}</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-rose-200 bg-gradient-to-br from-rose-50/70 via-white to-rose-50/40">
+        <Card className="border-rose-500/25 bg-[var(--color-card)]">
           <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 border border-rose-200 text-rose-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400">
               <ArrowUpRight className="h-5 w-5" />
             </div>
             <div>

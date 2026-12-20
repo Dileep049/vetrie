@@ -100,19 +100,19 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 px-6 py-5">
             {/* Read-only System Governance Notice */}
-            <div className="rounded-2xl border border-[#CFE4F2] bg-[#EFF7FC] p-3.5 text-xs text-[#34516D]">
+            <div className="rounded-2xl border border-[var(--color-primary-border)] bg-[var(--color-surface-subtle)] p-3.5 text-xs text-[var(--color-muted)]">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#082B4C]">
-                  <Lock className="h-3.5 w-3.5 text-[#008C95]" />
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-foreground)]">
+                  <Lock className="h-3.5 w-3.5 text-[var(--color-primary)]" />
                   Managed by administrator:
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Shield className="h-3.5 w-3.5 text-[#008C95]" />
-                  Role: <strong className="text-[#0B1F3A]">{profile.personal.roleLabel}</strong>
+                  <Shield className="h-3.5 w-3.5 text-[var(--color-primary)]" />
+                  Role: <strong className="text-[var(--color-foreground)]">{profile.personal.roleLabel}</strong>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Mail className="h-3.5 w-3.5 text-[#008C95]" />
-                  Email: <strong className="text-[#0B1F3A]">{profile.contact.email}</strong>
+                  <Mail className="h-3.5 w-3.5 text-[var(--color-primary)]" />
+                  Email: <strong className="text-[var(--color-foreground)]">{profile.contact.email}</strong>
                 </span>
               </div>
             </div>
@@ -126,7 +126,7 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
                 label="First Name"
-                labelIcon={<User className="h-3.5 w-3.5 text-[#008C95]" />}
+                labelIcon={<User className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Enter first name"
@@ -134,21 +134,21 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
               />
               <Input
                 label="Last Name"
-                labelIcon={<User className="h-3.5 w-3.5 text-[#008C95]" />}
+                labelIcon={<User className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Enter last name"
               />
               <Input
                 label="Mobile Number"
-                labelIcon={<Phone className="h-3.5 w-3.5 text-[#008C95]" />}
+                labelIcon={<Phone className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="e.g., +91 98765 43210"
               />
               <Input
                 label="Alternate Number"
-                labelIcon={<Phone className="h-3.5 w-3.5 text-[#008C95]" />}
+                labelIcon={<Phone className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
                 value={alternatePhone}
                 onChange={(e) => setAlternatePhone(e.target.value)}
                 placeholder="Optional alternate phone"
@@ -167,7 +167,7 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
               <Input
                 label="Date of Birth"
                 type="date"
-                labelIcon={<Calendar className="h-3.5 w-3.5 text-[#008C95]" />}
+                labelIcon={<Calendar className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
                 value={dateOfBirth}
                 onChange={(e) => setDateOfBirth(e.target.value)}
               />
@@ -175,7 +175,7 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
 
             <Textarea
               label="Address"
-              labelIcon={<MapPin className="h-3.5 w-3.5 text-[#008C95]" />}
+              labelIcon={<MapPin className="h-3.5 w-3.5 text-[var(--color-primary)]" />}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street address, building, or locality"

@@ -3,14 +3,14 @@ export const APP_TAGLINE = 'Enterprise Education Platform'
 export const APP_VERSION = '1.0.0'
 
 export const BRAND_COLORS = {
-  primary: '#00A8B5',
-  secondary: '#07547B',
-  dark: '#062B55',
-  turquoise: '#00C9CC',
+  primary: '#008C95',
+  secondary: '#082B4C',
+  dark: '#061D35',
+  turquoise: '#00C9D2',
   cyan: '#35E8F2',
   ice: '#E5F5FC',
-  background: '#F2F8FC',
-  text: '#071C3D',
+  background: '#EDF6FA',
+  text: '#0B1F3A',
   success: '#16A34A',
   warning: '#F59E0B',
   danger: '#EF4444',

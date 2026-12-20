@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useStudentProfile } from '../../hooks/useSchool'
 import { StudentStatusBadge } from '../StatusBadges'
 import { StudentHubProvider } from './StudentHubContext'
-import { Button, UserAvatar } from '@/components/ui'
+import { Button, EditProfileButton, UserAvatar } from '@/components/ui'
 import { cn } from '@/utils/cn'
 
 export const STUDENT_HUB_TABS = [
@@ -114,13 +114,11 @@ export function StudentHubShell({
               )}
             </div>
             {canUpdate && !readOnly && onEdit && student && (
-              <Button size="sm" variant="outline" onClick={onEdit}>
-                <Pencil className="h-3.5 w-3.5 mr-1" /> Edit profile
-              </Button>
+              <EditProfileButton size="sm" onClick={onEdit} />
             )}
           </div>
 
-          <nav className="mt-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[#D8E7F3] bg-[#EAF2F8] p-1">
+          <nav className="mt-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-1">
             {STUDENT_HUB_TABS.map((item) => (
               <NavLink
                 key={item.id}
@@ -128,8 +126,8 @@ export function StudentHubShell({
                 className={({ isActive }) => cn(
                   'shrink-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap',
                   isActive || activeTab === item.id
-                    ? 'bg-gradient-to-r from-[#065772] to-[#008C9E] text-white shadow-sm'
-                    : 'text-[#4B6580] hover:text-[#071C3D]',
+                    ? 'bg-[image:var(--color-brand-gradient-r)] text-white shadow-sm'
+                    : 'text-[var(--color-muted)] hover:text-[var(--color-foreground)]',
                 )}
               >
                 {item.label}

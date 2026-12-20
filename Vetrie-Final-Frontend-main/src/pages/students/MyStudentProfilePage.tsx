@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, GraduationCap, Mail, Pencil, Phone, Settings2 } from 'lucide-react'
-import authCampusPhoto from '@/assets/auth-campus-photo.jpg'
+import { Settings2 } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useMyStudentProfile } from '@/features/school/hooks/useSchool'
 import { StudentProfileView } from '@/features/school/components/StudentProfileView'
-import { StudentStatusBadge } from '@/features/school/components/StatusBadges'
+import { GlobalProfileBanner } from '@/features/profile/components/GlobalProfileBanner'
 import { EditProfileModal } from '@/features/profile/components/EditProfileModal'
 import { ProfilePhotoCropModal } from '@/features/profile/components/ProfilePhotoCropModal'
-import { Badge, Button, UserAvatar } from '@/components/ui'
+import { Button } from '@/components/ui'
 import { ROLE_LABELS } from '@/constants/roles'
 import { authService } from '@/services/authService'
 import type { RichProfileResponse, UserRole } from '@/types/auth'
@@ -81,7 +80,17 @@ export default function MyStudentProfilePage() {
     }
   }, [user, student, effectiveFirstName, effectiveLastName, effectiveAvatar])
 
-  const effectiveProfile = richProfile ?? fallbackProfile
+  const baseProfile = richProfile ?? fallbackProfile
+  const effectiveProfile = baseProfile
+    ? {
+        ...baseProfile,
+        user: {
+          ...baseProfile.user,
+          avatarUrl: effectiveAvatar,
+          avatar: effectiveAvatar ?? undefined,
+        },
+      }
+    : null
 
   const refreshAll = () => {
     qc.invalidateQueries({ queryKey: ['auth', 'rich-profile'] })
@@ -92,93 +101,26 @@ export default function MyStudentProfilePage() {
 
   return (
     <div className="flex flex-col h-full min-h-0 space-y-4">
-      <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#061D35] via-[#083558] to-[#008C95] px-5 py-5 text-white shadow-[0_18px_42px_-16px_rgba(8,43,76,0.42)] shrink-0">
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[36%] overflow-hidden md:block">
-          <img
-            src={authCampusPhoto}
-            alt="Campus"
-            className="h-full w-full object-cover opacity-45 mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#073A60] via-[#073A60]/70 to-transparent" />
-        </div>
-
-        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4 min-w-0">
-            <button
-              type="button"
-              onClick={() => setPhotoModalOpen(true)}
-              aria-label="Update student profile photo"
-              className="group relative shrink-0 rounded-full p-0.5 bg-gradient-to-br from-[#35E8F2] to-white/70 transition-transform hover:scale-105"
-            >
-              <UserAvatar
-                avatarUrl={effectiveAvatar}
-                firstName={effectiveFirstName}
-                lastName={effectiveLastName}
-                size="xl"
-                className="h-16 w-16 border-2 border-[#082B4C] text-lg font-bold"
-              />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#082B4C] bg-white text-[#07547B] shadow">
-                <Camera className="h-3.5 w-3.5" />
-              </span>
-            </button>
-
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="border-white/25 bg-white/15 text-white">
-                  <GraduationCap className="mr-1.5 h-3.5 w-3.5 text-[#35E8F2]" />
-                  Student Portal
-                </Badge>
-                {student && <StudentStatusBadge status={student.status} />}
-              </div>
-              <h1 className="text-xl font-bold tracking-tight text-white truncate">
-                {student ? `${student.firstName} ${student.lastName}` : effectiveProfile?.personal.fullName || 'My Student Profile'}
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#DCEFF8]">
-                {student && (
-                  <span>
-                    {student.studentCode || student.admissionNumber} · Class {student.class}-{student.section} · Roll {student.rollNumber}
-                  </span>
-                )}
-                {effectiveProfile?.contact.email && (
-                  <span className="inline-flex items-center gap-1">
-                    <Mail className="h-3.5 w-3.5 text-[#35E8F2]" />
-                    {effectiveProfile.contact.email}
-                  </span>
-                )}
-                {effectiveProfile?.contact.phone && (
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="h-3.5 w-3.5 text-[#35E8F2]" />
-                    {effectiveProfile.contact.phone}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setEditOpen(true)}
-              className="gap-1.5 bg-white text-[#082B4C] hover:bg-[#E5F5FC]"
-            >
-              <Pencil className="h-3.5 w-3.5 text-[#008C95]" />
-              Edit Profile
-            </Button>
+      {effectiveProfile && (
+        <GlobalProfileBanner
+          profile={effectiveProfile}
+          compact
+          onEditProfile={() => setEditOpen(true)}
+          onOpenPhotoModal={() => setPhotoModalOpen(true)}
+          secondaryAction={
             <Button
               asChild
               size="sm"
-              variant="outline"
-              className="gap-1.5 border-white/30 bg-white/10 text-white hover:bg-white/20"
+              className="gap-1.5 rounded-xl border border-white/50 bg-[#061D35]/75 text-white shadow-md backdrop-blur-xs hover:bg-[#061D35]/90"
             >
               <Link to="/profile">
                 <Settings2 className="h-3.5 w-3.5" />
                 Account &amp; Security
               </Link>
             </Button>
-          </div>
-        </div>
-      </div>
+          }
+        />
+      )}
 
       {isLoading && (
         <div className="flex-1 flex items-center justify-center text-sm text-[var(--color-muted)]">
@@ -213,8 +155,8 @@ export default function MyStudentProfilePage() {
             open={photoModalOpen}
             onOpenChange={setPhotoModalOpen}
             currentAvatarUrl={effectiveAvatar}
-            onUpload={async (payload) => {
-              const res = await uploadAvatar(payload)
+            onUpload={async (payload, onUploadProgress) => {
+              const res = await uploadAvatar(payload, onUploadProgress)
               refreshAll()
               return res
             }}

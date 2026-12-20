@@ -102,8 +102,11 @@ export function useAuth() {
   }, [dispatch, navigate, qc])
 
   const uploadAvatar = useCallback(
-    async (data: { imageBase64?: string; data?: string; mimeType?: string; avatarUrl?: string }) => {
-      const res = await authService.uploadAvatar(data)
+    async (
+      data: { imageBase64?: string; data?: string; mimeType?: string; avatarUrl?: string },
+      onUploadProgress?: (percent: number) => void,
+    ) => {
+      const res = await authService.uploadAvatar(data, onUploadProgress)
       const nextAvatarUrl =
         res?.avatarUrl ?? res?.user?.avatarUrl ?? res?.user?.avatar ?? undefined
       dispatch(

@@ -227,8 +227,8 @@ export default function ClassesPage() {
                   className={cn(
                     'group flex items-center gap-2 rounded-2xl border p-2.5 transition-all duration-150',
                     isSelected
-                      ? 'border-[#008C95] bg-gradient-to-r from-[#EBF8FC] via-[#F4FBFE] to-white shadow-[0_6px_18px_-8px_rgba(0,140,149,0.35)]'
-                      : 'border-[#DCEBF5] bg-[#FAFCFE] hover:border-[#9FDCE3] hover:bg-white',
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] shadow-[var(--shadow-sm)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-card)]',
                   )}
                 >
                   <button
@@ -237,22 +237,23 @@ export default function ClassesPage() {
                     className="flex flex-1 items-center gap-3 text-left min-w-0 cursor-pointer"
                   >
                     <div
+                      style={isSelected ? { background: 'var(--color-brand-gradient-active)' } : undefined}
                       className={cn(
                         'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors',
                         isSelected
-                          ? 'bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-xs'
-                          : 'bg-[#E6F4F9] text-[#082B4C]',
+                          ? 'text-[var(--color-primary-foreground)] shadow-xs'
+                          : 'bg-[var(--color-primary-soft)] text-[var(--color-secondary)]',
                       )}
                     >
                       {(cls.gradeLabel || cls.name).slice(0, 3)}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-bold text-[#0B1F3A]">
+                        <p className="truncate text-sm font-bold text-[var(--color-foreground)]">
                           Class {cls.gradeLabel || cls.name}
                         </p>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#52677D]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
                         <span className="font-medium">AY {cls.academicYear}</span>
                         <span>•</span>
                         <span>{(cls.sections || []).length} section(s)</span>
@@ -291,14 +292,17 @@ export default function ClassesPage() {
               />
             ) : (
               <>
-                <div className="flex flex-col gap-4 rounded-2xl border border-[#DCEBF5] bg-gradient-to-r from-[#F4FAFD] via-white to-[#EDF8FB] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-sm">
+                    <div
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[var(--color-primary-foreground)] shadow-sm"
+                      style={{ background: 'var(--color-brand-gradient-active)' }}
+                    >
                       <GraduationCap className="h-6 w-6" />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-extrabold text-[#0B1F3A]">
+                        <h2 className="text-lg font-extrabold text-[var(--color-foreground)]">
                           Class {selected.gradeLabel || selected.name}
                         </h2>
                         <Badge variant="default">AY {selected.academicYear}</Badge>
@@ -308,13 +312,13 @@ export default function ClassesPage() {
                             variant="ghost"
                             aria-label="Edit class"
                             onClick={() => openEditClass(selected)}
-                            className="h-7 w-7 text-[#52677D] hover:bg-white hover:text-[#082B4C]"
+                            className="h-7 w-7 text-[var(--color-muted)] hover:bg-[var(--color-card)] hover:text-[var(--color-primary)]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-[#52677D]">
+                      <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                         {(selected.sections || []).length} active section(s) · {subjects.length} subject allocation(s)
                       </p>
                     </div>
@@ -326,7 +330,7 @@ export default function ClassesPage() {
                         placeholder="New section (e.g. C)"
                         value={newSection}
                         onChange={(e) => setNewSection(e.target.value)}
-                        className="h-9 w-40 bg-white"
+                        className="h-9 w-40"
                       />
                       <Button
                         size="sm"
@@ -347,8 +351,8 @@ export default function ClassesPage() {
                 {/* Sections & Staff */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#0B1F3A] flex items-center gap-2">
-                      <Users className="h-4 w-4 text-[#008C95]" /> Sections &amp; Staff Allocation
+                    <h3 className="text-sm font-bold text-[var(--color-foreground)] flex items-center gap-2">
+                      <Users className="h-4 w-4 text-[var(--color-primary)]" /> Sections &amp; Staff Allocation
                     </h3>
                   </div>
                   <div className="grid gap-3.5 md:grid-cols-2">
@@ -358,15 +362,15 @@ export default function ClassesPage() {
                       return (
                         <div
                           key={sec.id}
-                          className="rounded-2xl border border-[#D5E6F2] bg-gradient-to-br from-white to-[#F7FBFE] p-4 space-y-3.5 shadow-2xs transition-all hover:border-[#9FDCE3]"
+                          className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 space-y-3.5 shadow-2xs transition-all hover:border-[var(--color-primary-border)]"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#082B4C] to-[#008C95] text-xs font-bold text-white">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[image:var(--color-brand-gradient)] text-xs font-bold text-white">
                                 {sec.name}
                               </span>
                               <div>
-                                <p className="font-bold text-sm text-[#0B1F3A]">Section {sec.name}</p>
+                                <p className="font-bold text-sm text-[var(--color-foreground)]">Section {sec.name}</p>
                                 <div className="mt-0.5 flex flex-wrap gap-1.5">
                                   <Badge variant={hasTeacher ? 'success' : 'warning'} className="text-[10px] py-0">
                                     {hasTeacher ? 'Teacher Assigned' : 'Teacher Unassigned'}
@@ -383,7 +387,7 @@ export default function ClassesPage() {
                                 variant="ghost"
                                 aria-label={`Edit section ${sec.name}`}
                                 onClick={() => openEditSection(sec)}
-                                className="h-8 w-8 text-[#52677D] hover:bg-[#E6F4F9] hover:text-[#082B4C]"
+                                className="h-8 w-8 text-[var(--color-muted)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </Button>
@@ -448,13 +452,13 @@ export default function ClassesPage() {
                 </div>
 
                 {/* Subject Teachers */}
-                <div className="space-y-3.5 border-t border-[#E5EFF7] pt-5">
-                  <h3 className="text-sm font-bold text-[#0B1F3A] flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-[#008C95]" /> Subject Teachers
+                <div className="space-y-3.5 border-t border-[var(--color-border)] pt-5">
+                  <h3 className="text-sm font-bold text-[var(--color-foreground)] flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-[var(--color-primary)]" /> Subject Teachers
                   </h3>
 
                   {canManage && (
-                    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#DCEBF5] bg-[#F7FBFE] p-3.5 sm:grid-cols-12 sm:items-end">
+                    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5 sm:grid-cols-12 sm:items-end">
                       <div className="sm:col-span-3">
                         <Select
                           value={subjectSectionId || selected.sections?.[0]?.id || ''}
@@ -534,15 +538,15 @@ export default function ClassesPage() {
                         {subjects.map((row) => (
                           <div
                             key={row.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-[#DCEBF5] bg-white px-3.5 py-2.5 text-sm shadow-2xs transition-colors hover:border-[#9FDCE3]"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-2.5 text-sm shadow-2xs transition-colors hover:border-[var(--color-primary-border)]"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F4F9] text-[#008C95]">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                                 <BookOpen className="h-4 w-4" />
                               </span>
                               <div className="min-w-0">
-                                <p className="truncate font-bold text-[#0B1F3A]">{row.subject}</p>
-                                <p className="truncate text-xs text-[#52677D]">
+                                <p className="truncate font-bold text-[var(--color-foreground)]">{row.subject}</p>
+                                <p className="truncate text-xs text-[var(--color-muted)]">
                                   Section {row.sectionName} · {row.teacherName}
                                 </p>
                               </div>

@@ -91,16 +91,16 @@ export default function SuperAdminOverviewPage() {
             const Icon = link.icon
             return (
               <Link key={link.path} to={link.path}>
-                <Card className="group hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(7,84,123,0.18)] hover:border-[#79D8DF] transition-all cursor-pointer h-full">
+                <Card className="group hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] hover:border-[var(--color-primary)] transition-all cursor-pointer h-full">
                   <CardContent className="p-5 flex items-center gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E5F5FC] text-[#07547B] transition-colors group-hover:bg-gradient-to-br group-hover:from-[#062B55] group-hover:to-[#00A8B5] group-hover:text-white">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] transition-colors group-hover:bg-[image:var(--color-brand-gradient)] group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[#071C3D]">{link.label}</p>
-                      <p className="text-xs text-[#4B6580]">{link.description}</p>
+                      <p className="font-bold text-[var(--color-foreground)]">{link.label}</p>
+                      <p className="text-xs text-[var(--color-muted)]">{link.description}</p>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-[#8AA3BC] transition-transform group-hover:translate-x-0.5 group-hover:text-[#07547B] shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-[var(--color-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--color-primary)] shrink-0" />
                   </CardContent>
                 </Card>
               </Link>

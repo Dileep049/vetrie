@@ -40,7 +40,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <p className="text-sm text-[#52677D]">
+        <p className="text-sm text-[var(--color-muted)]">
           {isDestructive
             ? 'Please review carefully before continuing. This action may permanently alter or remove existing records.'
             : 'Please confirm if you would like to proceed with this action.'}

@@ -1,4 +1,4 @@
-export type ThemeMode = 'light'
+export type ThemeMode = 'light' | 'dark'
 
 export interface SchoolTheme {
   id: string

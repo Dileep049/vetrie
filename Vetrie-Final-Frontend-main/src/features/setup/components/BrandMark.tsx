@@ -44,7 +44,7 @@ export function BrandMark({
         <div
           className={cn(
             box,
-            'flex shrink-0 items-center justify-center border border-[#00C9D2]/40 bg-gradient-to-br from-[#00C9D2]/25 to-[#008C95]/20 text-[#35E8F2] shadow-[0_6px_18px_-6px_rgba(0,201,210,0.45)]',
+            'flex shrink-0 items-center justify-center border border-[var(--color-primary-border)] bg-[var(--color-primary-soft-strong)] text-[var(--color-accent)] shadow-sm',
           )}
         >
           <GraduationCap className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} />
@@ -54,7 +54,10 @@ export function BrandMark({
             <span className="block truncate text-lg font-extrabold tracking-tight text-white">
               {isDefaultBrand ? 'Vetriea' : appName}
             </span>
-            <span className="mt-1 inline-flex items-center rounded-full bg-gradient-to-r from-[#008C95] to-[#00C9D2] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-xs">
+            <span
+              className="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-foreground)] shadow-xs"
+              style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
+            >
               Eduverse
             </span>
           </div>

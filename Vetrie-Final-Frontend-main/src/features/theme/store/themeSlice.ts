@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import type { SchoolTheme, ThemeState } from '@/types/theme'
+import type { SchoolTheme, ThemeMode, ThemeState } from '@/types/theme'
 import { DEFAULT_THEME, PRESET_THEMES } from '@/constants/themes'
 import { buildThemeFromPalette } from '@/utils/theme'
 
@@ -13,8 +13,8 @@ const themeSlice = createSlice({
   name: 'theme',
   initialState,
   reducers: {
-    setThemeMode: (state) => {
-      state.mode = 'light'
+    setThemeMode: (state, action: PayloadAction<ThemeMode>) => {
+      state.mode = action.payload === 'dark' ? 'dark' : 'light'
     },
     setActiveTheme: (state, action: PayloadAction<string>) => {
       state.activeThemeId = action.payload
@@ -39,6 +39,7 @@ const themeSlice = createSlice({
       }
     },
     resetThemeToDefault: (state) => {
+      state.mode = 'light'
       state.activeThemeId = DEFAULT_THEME.id
       const index = state.themes.findIndex((t) => t.id === DEFAULT_THEME.id)
       if (index !== -1) {
@@ -80,17 +81,11 @@ export const {
 } = themeSlice.actions
 export default themeSlice.reducer
 
+export const selectThemeMode = (state: { theme: ThemeState }): ThemeMode =>
+  state.theme?.mode === 'dark' ? 'dark' : 'light'
+
 export const selectActiveTheme = (state: { theme: ThemeState }): SchoolTheme => {
   const theme = state.theme.themes.find((t) => t.id === state.theme.activeThemeId) ?? DEFAULT_THEME
-  // Migrate persisted legacy defaults automatically to current Vetriea Ocean light-sidebar theme
-  if (
-    theme.id === 'default' &&
-    (theme.sidebarColor?.toUpperCase() === '#061B1A' ||
-      theme.sidebarColor?.toUpperCase() === '#062B55' ||
-      theme.primaryColor?.toUpperCase() === '#69F0EC')
-  ) {
-    return DEFAULT_THEME
-  }
   if (!theme.tertiaryColor) {
     return {
       ...theme,

@@ -11,11 +11,11 @@ interface BreadcrumbProps {
 export function Breadcrumb({ items, className }: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn('inline-flex items-center', className)}>
-      <ol className="flex flex-wrap items-center gap-1 rounded-full border border-[#D8E7F3] bg-white/85 px-3.5 py-1.5 text-xs shadow-xs backdrop-blur-sm">
+      <ol className="flex flex-wrap items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-1.5 text-xs shadow-xs backdrop-blur-sm">
         <li>
           <Link
             to="/dashboard"
-            className="flex items-center text-[#647D98] hover:text-[#07547B] transition-colors"
+            className="flex items-center text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors"
             aria-label="Home"
           >
             <Home className="h-3.5 w-3.5" />
@@ -25,15 +25,15 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
           const isLast = index === items.length - 1
           return (
             <li key={item.label} className="flex items-center gap-1">
-              <ChevronRight className="h-3.5 w-3.5 text-[#9CB4CA]" />
+              <ChevronRight className="h-3.5 w-3.5 text-[var(--color-muted-foreground)]" />
               {isLast || !item.path ? (
-                <span className="font-semibold text-[#071C3D]" aria-current="page">
+                <span className="font-semibold text-[var(--color-foreground)]" aria-current="page">
                   {item.label}
                 </span>
               ) : (
                 <Link
                   to={item.path}
-                  className="font-medium text-[#4B6580] hover:text-[#07547B] transition-colors"
+                  className="font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors"
                 >
                   {item.label}
                 </Link>

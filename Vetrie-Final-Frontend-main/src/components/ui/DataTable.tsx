@@ -230,7 +230,7 @@ export function DataTable<T extends { id: string }>({
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden md:block rounded-2xl border border-[#D8E7F3] bg-white shadow-2xs overflow-hidden">
+      <div className="hidden md:block rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] overflow-hidden transition-colors">
         {isLoading ? (
           <div className="p-5"><SkeletonTable rows={5} /></div>
         ) : data.length === 0 ? (
@@ -238,7 +238,7 @@ export function DataTable<T extends { id: string }>({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 border-b border-[#D5E6F2] bg-gradient-to-r from-[#EEF6FB] to-[#E6F4F9]">
+              <thead className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
                 <tr>
                   {selectable && (
                     <th className="w-11 px-4 py-3.5">
@@ -253,8 +253,8 @@ export function DataTable<T extends { id: string }>({
                     <th
                       key={col.id}
                       className={cn(
-                        'px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[#082B4C]',
-                        col.sortable && 'cursor-pointer select-none hover:text-[#008C95]',
+                        'px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-secondary)]',
+                        col.sortable && 'cursor-pointer select-none hover:text-[var(--color-primary)]',
                         col.className,
                       )}
                       onClick={() => col.sortable && onSort?.(col.id)}
@@ -265,14 +265,14 @@ export function DataTable<T extends { id: string }>({
                       </div>
                     </th>
                   ))}
-                  {rowActions && <th className="w-14 px-4 py-3.5 text-right text-[11px] font-bold uppercase tracking-[0.08em] text-[#425D78]">Actions</th>}
+                  {rowActions && <th className="w-14 px-4 py-3.5 text-right text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-muted)]">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8F1F8]">
+              <tbody className="divide-y divide-[var(--color-border)]">
                 {data.map((row) => (
                   <tr
                     key={row.id}
-                    className="odd:bg-white even:bg-[#FAFDFE] hover:bg-[#EBF7FC]/85 transition-colors"
+                    className="odd:bg-[var(--color-card)] even:bg-[var(--color-surface-subtle)]/55 hover:bg-[var(--color-primary-soft)] transition-colors"
                   >
                     {selectable && (
                       <td className="px-4 py-3.5">
@@ -284,7 +284,7 @@ export function DataTable<T extends { id: string }>({
                       </td>
                     )}
                     {visibleColumns.map((col) => (
-                      <td key={col.id} className={cn('px-4 py-3.5 text-[#071C3D]', col.className)}>
+                      <td key={col.id} className={cn('px-4 py-3.5 text-[var(--color-foreground)]', col.className)}>
                         {col.cell
                           ? col.cell(row)
                           : col.accessorKey
@@ -315,7 +315,7 @@ export function DataTable<T extends { id: string }>({
           data.map((row) => (
             <div
               key={row.id}
-              className="rounded-2xl border border-[#D8E7F3] bg-white p-4 shadow-[var(--shadow-sm)]"
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-[var(--shadow-sm)]"
             >
               {renderMobileCard ? (
                 renderMobileCard(row)
@@ -323,8 +323,8 @@ export function DataTable<T extends { id: string }>({
                 <div className="space-y-1.5">
                   {visibleColumns.slice(0, 4).map((col) => (
                     <div key={col.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="text-xs font-medium text-[#647D98]">{col.header}</span>
-                      <span className="font-medium text-[#071C3D] text-right">
+                      <span className="text-xs font-medium text-[var(--color-muted)]">{col.header}</span>
+                      <span className="font-medium text-[var(--color-foreground)] text-right">
                         {col.cell
                           ? col.cell(row)
                           : col.accessorKey
@@ -421,7 +421,7 @@ export function TableRowActions({
           title={editLabel}
           aria-label={editLabel}
           onClick={onEdit}
-          className="h-8 w-8 rounded-lg text-[#008C95] hover:bg-[#E4F7F8] hover:text-[#082B4C]"
+          className="h-8 w-8 rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-secondary)]"
         >
           <Pencil className="h-4 w-4" />
         </Button>

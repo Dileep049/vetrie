@@ -87,7 +87,8 @@ export const setupService = {
   updateProfile: (data: Partial<SchoolProfile>) => apiPatch<SchoolProfile>('/school/profile', data),
   getBranding: () => apiGet<SchoolBranding>('/school/branding'),
   updateBranding: (data: Partial<SchoolBranding>) => apiPatch<SchoolBranding>('/school/branding', data),
-  uploadBrandingAsset: (imageBase64: string) => apiPost<{ url: string }>('/school/branding/asset', { imageBase64 }),
+  uploadBrandingAsset: (imageBase64: string, onUploadProgress?: (percent: number) => void) =>
+    apiPost<{ url: string }>('/school/branding/asset', { imageBase64 }, { onUploadProgress, timeoutMs: 120_000 }),
 
   listWorkload: async () => (await apiGetPaginated<WorkloadRow>('/academics/workload', { limit: 100 })).data,
   syncWorkload: async () => (await apiPost<{ data: WorkloadRow[] }>('/academics/workload/sync')).data,

@@ -50,7 +50,7 @@ export function Drawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={cn('fixed inset-0 z-[60] bg-[#062B55]/45 backdrop-blur-sm', overlayClassName)}
+            className={cn('fixed inset-0 z-[60] bg-[var(--color-tertiary-overlay)] backdrop-blur-sm', overlayClassName)}
             onClick={onClose}
             aria-hidden="true"
           />

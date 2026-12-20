@@ -280,11 +280,11 @@ export default function CatalogSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D5E6F2] bg-white px-5 py-4 shadow-[var(--shadow-sm)]">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#082B4C] via-[#008C95] to-[#00C9D2]" />
+      <div className="relative overflow-hidden flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-5 py-4 shadow-[var(--shadow-sm)]">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-[image:var(--color-brand-gradient)]" />
         <div className="pl-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Master lists</h1>
-          <p className="mt-1 text-sm text-[#52677D]">The options offered throughout school setup, owned by this school.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-foreground)]">Master lists</h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">The options offered throughout school setup, owned by this school.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect className="w-56" value={chosenPreset} onChange={(e) => setPreset(e.target.value)} options={CATALOG_PRESETS} />
@@ -307,12 +307,12 @@ export default function CatalogSettingsPage() {
               className={cn(
                 'flex cursor-pointer items-center justify-between whitespace-nowrap rounded-xl px-3.5 py-2 text-left text-sm font-medium transition-all',
                 key === active
-                  ? 'bg-gradient-to-r from-[#082B4C] to-[#008C95] text-white shadow-sm font-semibold'
-                  : 'text-[#52677D] hover:bg-white hover:text-[#0B1F3A]',
+                  ? 'bg-[image:var(--color-brand-gradient-r)] text-white shadow-sm font-semibold'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-card)] hover:text-[var(--color-foreground)]',
               )}
             >
               {LIST_INFO[key].label}
-              <span className={cn('ml-2 text-xs', key === active ? 'text-[#CBEFF4]' : 'text-[#748CA3]')}>
+              <span className={cn('ml-2 text-xs', key === active ? 'text-white/80' : 'text-[var(--color-muted)]')}>
                 {catalog[key].filter((i) => i.active).length}
               </span>
             </button>

@@ -82,28 +82,28 @@ export function AdvancedSearchFilters({
   return (
     <section
       aria-label={title}
-      className="relative overflow-hidden rounded-2xl border border-[#B5E2EC] bg-gradient-to-br from-[#F4FBFE] via-[#ECFAFD] to-[#E2F4FB] p-4 shadow-[0_12px_32px_-12px_rgba(8,43,76,0.14)] sm:p-5"
+      className="relative overflow-hidden rounded-2xl border border-[var(--color-primary-border)] bg-gradient-to-br from-[var(--color-card)] via-[var(--color-surface-subtle)] to-[var(--color-primary-soft)] p-4 shadow-[var(--shadow-md)] sm:p-5"
     >
-      {/* Decorative teal waves in top-right corner */}
+      {/* Decorative theme waves in top-right corner */}
       <svg
         aria-hidden="true"
         viewBox="0 0 320 120"
         className="pointer-events-none absolute right-0 top-0 h-28 w-72 opacity-25"
       >
-        <path d="M80,0 C130,55 215,35 320,90 L320,0 Z" fill="#00C9D2" />
-        <path d="M150,0 C205,40 265,25 320,62 L320,0 Z" fill="#008C95" />
+        <path d="M80,0 C130,55 215,35 320,90 L320,0 Z" fill="var(--color-accent)" />
+        <path d="M150,0 C205,40 265,25 320,62 L320,0 Z" fill="var(--color-primary)" />
       </svg>
 
       <div className="relative z-10 space-y-4">
         {/* Heading Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#082B4C] to-[#008C95] text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--color-brand-gradient)] text-white shadow-sm">
               <SlidersHorizontal className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#0B1F3A] sm:text-base">{title}</h2>
-              <p className="text-xs text-[#52677D]">
+              <h2 className="text-sm font-bold text-[var(--color-foreground)] sm:text-base">{title}</h2>
+              <p className="text-xs text-[var(--color-muted)]">
                 Search across the entire database by specific field or combine dropdown filters.
               </p>
             </div>
@@ -116,7 +116,7 @@ export function AdvancedSearchFilters({
               </Badge>
             )}
             {typeof totalRecords === 'number' && (
-              <Badge variant="secondary" className="bg-white/90 text-xs font-semibold text-[#082B4C]">
+              <Badge variant="secondary" className="text-xs font-semibold">
                 {totalRecords} record{totalRecords === 1 ? '' : 's'}
               </Badge>
             )}
@@ -130,15 +130,15 @@ export function AdvancedSearchFilters({
         >
           {/* Search By Dropdown */}
           <div className="w-full space-y-1.5 xl:w-[175px] xl:shrink-0">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]">
-              <ActiveFieldIcon className="h-3.5 w-3.5 text-[#008C95]" />
+            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]">
+              <ActiveFieldIcon className="h-3.5 w-3.5 text-[var(--color-primary)]" />
               <span>Search By</span>
             </label>
             <Select value={searchBy} onValueChange={onSearchByChange}>
-              <SelectTrigger className="bg-white">
+              <SelectTrigger>
                 <SelectValue>
                   <span className="flex items-center gap-2 truncate">
-                    <ActiveFieldIcon className="h-3.5 w-3.5 shrink-0 text-[#008C95]" />
+                    <ActiveFieldIcon className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" />
                     <span className="truncate">{activeField.label}</span>
                   </span>
                 </SelectValue>
@@ -150,10 +150,9 @@ export function AdvancedSearchFilters({
                     <SelectItem
                       key={field.value}
                       value={field.value}
-                      className="data-[state=checked]:bg-[#E2F6F8] data-[state=checked]:font-semibold data-[state=checked]:text-[#082B4C]"
                     >
                       <span className="flex items-center gap-2">
-                        <FieldIcon className="h-3.5 w-3.5 shrink-0 text-[#008C95]" />
+                        <FieldIcon className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" />
                         <span>{field.label}</span>
                       </span>
                     </SelectItem>
@@ -165,8 +164,8 @@ export function AdvancedSearchFilters({
 
           {/* Dynamic Search Input */}
           <div className="w-full space-y-1.5 md:col-span-2 lg:col-span-2 xl:min-w-[170px] xl:flex-1">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#082B4C]">
-              <Search className="h-3.5 w-3.5 text-[#008C95]" />
+            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]">
+              <Search className="h-3.5 w-3.5 text-[var(--color-primary)]" />
               <span>{activeField.value === 'all' ? 'Search Keyword' : activeField.label}</span>
             </label>
 
@@ -175,7 +174,7 @@ export function AdvancedSearchFilters({
                 value={searchValue || '__empty__'}
                 onValueChange={(v) => onSearchValueChange(v === '__empty__' ? '' : v)}
               >
-                <SelectTrigger className="bg-white">
+                <SelectTrigger>
                   <SelectValue placeholder={activeField.placeholder} />
                 </SelectTrigger>
                 <SelectContent>
@@ -184,7 +183,6 @@ export function AdvancedSearchFilters({
                     <SelectItem
                       key={opt.value}
                       value={opt.value}
-                      className="data-[state=checked]:bg-[#E2F6F8] data-[state=checked]:font-semibold data-[state=checked]:text-[#082B4C]"
                     >
                       {opt.label}
                     </SelectItem>
@@ -193,7 +191,7 @@ export function AdvancedSearchFilters({
               </Select>
             ) : (
               <div className="group relative">
-                <ActiveFieldIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#008C95]" />
+                <ActiveFieldIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-primary)]" />
                 <input
                   type={activeField.inputType}
                   value={searchValue}
@@ -201,9 +199,9 @@ export function AdvancedSearchFilters({
                   placeholder={activeField.placeholder}
                   aria-label={activeField.label}
                   className={cn(
-                    'flex h-10 w-full rounded-xl border border-[#C9DFEE] bg-white pl-10 pr-9 py-2 text-sm text-[#0B1F3A] shadow-[0_2px_8px_-4px_rgba(8,43,76,0.08)] transition-all duration-200',
-                    'placeholder:text-[#748CA3] hover:border-[#7CCBDA]',
-                    'focus:outline-none focus:border-[#00C9D2] focus:ring-4 focus:ring-[#00C9D2]/20',
+                    'flex h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] pl-10 pr-9 py-2 text-sm text-[var(--color-foreground)] shadow-[var(--shadow-sm)] transition-all duration-200',
+                    'placeholder:text-[var(--color-muted)] hover:border-[var(--color-primary-border)]',
+                    'focus:outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary-soft)]',
                   )}
                 />
                 {searchValue && activeField.inputType !== 'date' && (
@@ -211,7 +209,7 @@ export function AdvancedSearchFilters({
                     type="button"
                     onClick={() => onSearchValueChange('')}
                     aria-label="Clear search input"
-                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#EDF6FA] text-[#52677D] hover:bg-[#D5E6F2] hover:text-[#082B4C]"
+                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-muted)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -223,7 +221,7 @@ export function AdvancedSearchFilters({
           {/* Dynamic Filter Dropdowns */}
           {filters.map((f) => (
             <div key={f.key} className="w-full space-y-1.5 xl:w-[134px] xl:shrink-0">
-              <label className="block text-xs font-bold uppercase tracking-wide text-[#082B4C]">
+              <label className="block text-xs font-bold uppercase tracking-wide text-[var(--color-foreground)]">
                 {f.label}
               </label>
               <Select
@@ -231,22 +229,15 @@ export function AdvancedSearchFilters({
                 onValueChange={f.onChange}
                 disabled={f.disabled}
               >
-                <SelectTrigger className="bg-white">
+                <SelectTrigger>
                   <SelectValue placeholder={f.allLabel} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem
-                    value="all"
-                    className="data-[state=checked]:bg-[#E2F6F8] data-[state=checked]:font-semibold data-[state=checked]:text-[#082B4C]"
-                  >
+                  <SelectItem value="all">
                     {f.allLabel}
                   </SelectItem>
                   {f.options.map((opt) => (
-                    <SelectItem
-                      key={opt.value}
-                      value={opt.value}
-                      className="data-[state=checked]:bg-[#E2F6F8] data-[state=checked]:font-semibold data-[state=checked]:text-[#082B4C]"
-                    >
+                    <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
                     </SelectItem>
                   ))}
@@ -260,7 +251,7 @@ export function AdvancedSearchFilters({
             <Button
               type="submit"
               disabled={isFetching}
-              className="h-10 w-full rounded-xl bg-gradient-to-r from-[#082B4C] via-[#07547B] to-[#008C95] px-4 font-semibold text-white shadow-[0_8px_18px_-6px_rgba(8,43,76,0.45)] transition-all hover:brightness-110 sm:flex-1 xl:w-auto"
+              className="h-10 w-full rounded-xl px-4 font-semibold sm:flex-1 xl:w-auto"
             >
               {isFetching ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -274,9 +265,9 @@ export function AdvancedSearchFilters({
               type="button"
               variant="outline"
               onClick={onClear}
-              className="h-10 w-full rounded-xl border-[#8EDBE3] bg-white px-4 font-semibold text-[#082B4C] transition-all hover:border-[#008C95] hover:bg-[#E6F7FA] sm:flex-1 xl:w-auto"
+              className="h-10 w-full rounded-xl px-4 font-semibold sm:flex-1 xl:w-auto"
             >
-              <RotateCcw className="h-4 w-4 text-[#008C95]" />
+              <RotateCcw className="h-4 w-4 text-[var(--color-primary)]" />
               <span>Clear Filters</span>
             </Button>
           </div>

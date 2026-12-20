@@ -7,7 +7,7 @@ import { useStaff } from '@/features/school/hooks/useSchool'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useStaffDuties, useSubjects, useWorkload } from '@/features/setup/hooks/useSetupData'
 import { authService } from '@/services/authService'
-import { ProfileBanner } from '@/features/profile/components/ProfileBanner'
+import { GlobalProfileBanner } from '@/features/profile/components/GlobalProfileBanner'
 import { ProfileTabsView } from '@/features/profile/components/ProfileTabsView'
 import { EditProfileModal } from '@/features/profile/components/EditProfileModal'
 import { ProfilePhotoCropModal } from '@/features/profile/components/ProfilePhotoCropModal'
@@ -82,7 +82,7 @@ export default function ProfilePage() {
   const roleLabel = ROLE_LABELS[role] || user.role
   const showTenantId = ['super_admin', 'admin', 'principal', 'hr'].includes(user.role)
 
-  const effectiveProfile: RichProfileResponse = richProfile ?? {
+  const baseProfile: RichProfileResponse = richProfile ?? {
     user,
     personal: {
       fullName: `${user.firstName} ${user.lastName}`.trim() || user.email,
@@ -122,6 +122,16 @@ export default function ProfilePage() {
     },
   }
 
+  // Keep banner avatar instantaneously synced with Redux auth.user after upload/remove
+  const effectiveProfile: RichProfileResponse = {
+    ...baseProfile,
+    user: {
+      ...baseProfile.user,
+      avatarUrl: user.avatarUrl !== undefined ? user.avatarUrl : baseProfile.user.avatarUrl,
+      avatar: user.avatarUrl === null ? undefined : (user.avatar ?? baseProfile.user.avatar),
+    },
+  }
+
   const refreshProfileData = () => {
     qc.invalidateQueries({ queryKey: ['auth', 'rich-profile'] })
     qc.invalidateQueries({ queryKey: ['auth', 'profile-activity'] })
@@ -132,7 +142,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 pb-8">
-      <ProfileBanner
+      <GlobalProfileBanner
         profile={effectiveProfile}
         onEditProfile={() => setEditOpen(true)}
         onOpenPhotoModal={() => setPhotoModalOpen(true)}
@@ -160,8 +170,8 @@ export default function ProfilePage() {
         open={photoModalOpen}
         onOpenChange={setPhotoModalOpen}
         currentAvatarUrl={effectiveProfile.user.avatarUrl || effectiveProfile.user.avatar || null}
-        onUpload={async (payload) => {
-          const res = await uploadAvatar(payload)
+        onUpload={async (payload, onUploadProgress) => {
+          const res = await uploadAvatar(payload, onUploadProgress)
           refreshProfileData()
           return res
         }}

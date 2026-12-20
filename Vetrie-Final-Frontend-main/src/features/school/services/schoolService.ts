@@ -107,8 +107,9 @@ export const schoolService = {
   async uploadStudentDocument(
     studentId: string,
     data: { documentType: string; imageBase64: string; mimeType?: string },
+    onUploadProgress?: (percent: number) => void,
   ): Promise<{ url: string; documentType: string }> {
-    return apiPost('/school/uploads/student-document', { studentId, ...data })
+    return apiPost('/school/uploads/student-document', { studentId, ...data }, { onUploadProgress, timeoutMs: 120_000 })
   },
 
   async getStudentHealth(id: string): Promise<import('../types/student').StudentHealthProfile> {
@@ -188,11 +189,14 @@ export const schoolService = {
     return apiDelete(`/school/students/${id}/health/medical-records/${recordId}`)
   },
 
-  async uploadHealthAttachment(data: {
-    imageBase64: string
-    mimeType?: string
-  }): Promise<{ url: string }> {
-    return apiPost('/school/uploads/health-attachment', data)
+  async uploadHealthAttachment(
+    data: {
+      imageBase64: string
+      mimeType?: string
+    },
+    onUploadProgress?: (percent: number) => void,
+  ): Promise<{ url: string }> {
+    return apiPost('/school/uploads/health-attachment', data, { onUploadProgress, timeoutMs: 120_000 })
   },
 
   async getStudentStatus(id: string): Promise<import('../types/student').StudentStatusProfile> {
@@ -279,8 +283,11 @@ export const schoolService = {
     return apiPost(`/school/students/${id}/communication`, data)
   },
 
-  async uploadStudentPhoto(data: { imageBase64: string; mimeType?: string }): Promise<{ url: string }> {
-    return apiPost<{ url: string }>('/school/uploads/student-photo', data)
+  async uploadStudentPhoto(
+    data: { imageBase64: string; mimeType?: string },
+    onUploadProgress?: (percent: number) => void,
+  ): Promise<{ url: string }> {
+    return apiPost<{ url: string }>('/school/uploads/student-photo', data, { onUploadProgress, timeoutMs: 120_000 })
   },
 
   async createStudent(data: Omit<Student, 'id' | 'createdAt' | 'updatedAt' | 'parentName'>): Promise<Student> {

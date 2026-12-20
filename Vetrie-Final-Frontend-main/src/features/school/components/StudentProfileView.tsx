@@ -7,7 +7,7 @@ import { StudentTimelinePanel } from './StudentTimelinePanel'
 import { schoolService } from '../services/schoolService'
 import { schoolKeys } from '../hooks/useSchool'
 import { useAuth } from '@/features/auth/hooks/useAuth'
-import { readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
+import { IMAGE_INPUT_ACCEPT, readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
   Button, Textarea, UserAvatar,
@@ -62,6 +62,8 @@ export function StudentProfileView({
   const [commChannel, setCommChannel] = useState('phone')
   const [commSummary, setCommSummary] = useState('')
   const [avatarBusy, setAvatarBusy] = useState(false)
+  const [avatarProgress, setAvatarProgress] = useState(0)
+  const [avatarError, setAvatarError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const qc = useQueryClient()
   const { user, uploadAvatar, removeAvatar } = useAuth()
@@ -89,13 +91,15 @@ export function StudentProfileView({
     e.target.value = ''
     if (!file) return
 
+    setAvatarError(null)
     setAvatarBusy(true)
+    setAvatarProgress(0)
     try {
       const payload = await readImageFileAsDataUrl(file)
       if (isOwnStudentProfile) {
-        await uploadAvatar(payload)
+        await uploadAvatar(payload, setAvatarProgress)
       } else {
-        const uploaded = await schoolService.uploadStudentPhoto(payload)
+        const uploaded = await schoolService.uploadStudentPhoto(payload, setAvatarProgress)
         await schoolService.updateStudent(student.id, {
           avatarUrl: uploaded.url,
           photographUrl: uploaded.url,
@@ -104,9 +108,12 @@ export function StudentProfileView({
       invalidateAvatarViews()
       toast.success('Student profile photo updated')
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update profile photo')
+      const msg = err instanceof Error ? err.message : 'Failed to update profile photo'
+      setAvatarError(msg)
+      toast.error(msg)
     } finally {
       setAvatarBusy(false)
+      setAvatarProgress(0)
     }
   }
 
@@ -165,35 +172,52 @@ export function StudentProfileView({
               </div>
             </div>
             {canEditPhoto && (
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="hidden"
-                  onChange={handlePhotoSelected}
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={avatarBusy}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Camera className="h-4 w-4 mr-1.5" />
-                  {currentAvatarUrl ? 'Change Photo' : 'Upload Photo'}
-                </Button>
-                {currentAvatarUrl && (
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={IMAGE_INPUT_ACCEPT}
+                    className="hidden"
+                    onChange={handlePhotoSelected}
+                  />
                   <Button
                     type="button"
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     disabled={avatarBusy}
-                    onClick={handleRemovePhoto}
+                    onClick={() => fileInputRef.current?.click()}
                   >
-                    <Trash2 className="h-4 w-4 mr-1.5" />
-                    Remove
+                    <Camera className="h-4 w-4 mr-1.5" />
+                    {avatarBusy
+                      ? `Uploading ${avatarProgress > 0 ? `${avatarProgress}%` : '…'}`
+                      : currentAvatarUrl
+                        ? 'Change Photo'
+                        : 'Upload Photo'}
                   </Button>
+                  {currentAvatarUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={avatarBusy}
+                      onClick={handleRemovePhoto}
+                    >
+                      <Trash2 className="h-4 w-4 mr-1.5" />
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                {avatarBusy && (
+                  <div className="h-1.5 w-36 overflow-hidden rounded-full bg-[var(--color-border)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-150"
+                      style={{ width: `${Math.max(avatarProgress, 12)}%` }}
+                    />
+                  </div>
+                )}
+                {avatarError && (
+                  <p role="alert" className="text-xs font-medium text-rose-600">{avatarError}</p>
                 )}
               </div>
             )}

@@ -136,6 +136,7 @@ export const brandingSchema = z.object({
   appName: z.string().trim().max(60).optional(),
   logoUrl: z.string().max(500).optional(),
   faviconUrl: z.string().max(500).optional(),
+  campusImageUrl: z.string().max(500).optional(),
   palette: z
     .object({ primary: hex.optional(), secondary: hex.optional(), tertiary: hex.optional() })
     .optional(),

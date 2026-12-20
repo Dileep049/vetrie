@@ -50,15 +50,15 @@ export default function AcademicSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-[#D5E6F2] bg-white px-5 py-4 shadow-[var(--shadow-sm)]">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#082B4C] via-[#008C95] to-[#00C9D2]" />
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-5 py-4 shadow-[var(--shadow-sm)]">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-[image:var(--color-brand-gradient)]" />
         <div className="pl-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Academic setup</h1>
-          <p className="mt-1 text-sm text-[#52677D]">Everything configured during school setup, editable at any time.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-foreground)]">Academic setup</h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">Everything configured during school setup, editable at any time.</p>
         </div>
       </div>
 
-      <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#D5E6F2] bg-[#E4F2F8] p-1.5">
+      <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-1.5">
         {tabs.map((t) => (
           <Link
             key={t.slug}
@@ -66,8 +66,8 @@ export default function AcademicSettingsPage() {
             className={cn(
               'whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-all',
               t.slug === active.slug
-                ? 'bg-gradient-to-r from-[#082B4C] to-[#008C95] text-white shadow-sm'
-                : 'text-[#52677D] hover:bg-white/60 hover:text-[#0B1F3A]',
+                ? 'bg-[image:var(--color-brand-gradient-r)] text-white shadow-sm'
+                : 'text-[var(--color-muted)] hover:bg-[var(--color-card)] hover:text-[var(--color-foreground)]',
             )}
           >
             {t.label}

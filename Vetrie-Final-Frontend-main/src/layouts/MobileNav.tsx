@@ -18,7 +18,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-[#D8E7F3] bg-white/92 px-1 pb-safe shadow-[0_-6px_24px_-10px_rgba(6,43,85,0.12)] backdrop-blur-xl"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-[var(--color-border)] bg-[var(--color-navbar)] px-1 pb-safe shadow-[0_-6px_24px_-10px_rgba(6,43,85,0.12)] backdrop-blur-xl transition-colors duration-200"
       aria-label="Mobile navigation"
     >
       {items.map((item) => {
@@ -34,13 +34,16 @@ export function MobileBottomNav() {
             to={item.path ?? '#'}
             className={cn(
               'relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] sm:text-xs font-medium transition-colors',
-              isActive ? 'text-[#07547B] font-semibold' : 'text-[#647D98]',
+              isActive ? 'text-[var(--color-primary)] font-semibold' : 'text-[var(--color-muted)]',
             )}
           >
             {isActive && (
-              <span className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-[#07547B] to-[#00C9CC]" />
+              <span
+                className="absolute top-0 h-0.5 w-8 rounded-full"
+                style={{ background: 'var(--color-brand-gradient-active)' }}
+              />
             )}
-            <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-[#00A8B5]')} />
+            <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-[var(--color-primary)]')} />
             <span className="truncate max-w-full">{item.label}</span>
             {item.badge !== undefined && (
               <span className="absolute top-0.5 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-danger)] text-[9px] font-bold text-white">
@@ -58,9 +61,9 @@ export function MobileHeader() {
   const dispatch = useAppDispatch()
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-[#D8E7F3] bg-white/88 px-3 pt-[max(0px,env(safe-area-inset-top))] shadow-[0_4px_18px_-8px_rgba(6,43,85,0.1)] backdrop-blur-xl">
+    <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-navbar)] px-3 pt-[max(0px,env(safe-area-inset-top))] shadow-[var(--shadow-sm)] backdrop-blur-xl transition-colors duration-200">
       <Link to="/dashboard" className="flex min-w-0 flex-1 items-center gap-2">
-        <BrandMark size="sm" nameClassName="text-[#071C3D]" />
+        <BrandMark size="sm" nameClassName="text-[var(--color-navbar-foreground)]" />
       </Link>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -70,7 +73,7 @@ export function MobileHeader() {
           size="icon-sm"
           onClick={() => dispatch(setMobileMenuOpen(true))}
           aria-label="Open menu"
-          className="shrink-0 text-[#071C3D]"
+          className="shrink-0 text-[var(--color-navbar-foreground)]"
         >
           <Menu className="h-5 w-5" />
         </Button>
