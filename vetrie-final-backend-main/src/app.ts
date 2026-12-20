@@ -1,8 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
-import express, { type RequestHandler } from 'express'
-import * as helmetNamespace from 'helmet'
-import type { HelmetOptions } from 'helmet'
+import express from 'express'
+import { default as helmet } from 'helmet'
 import cors from 'cors'
 import compression from 'compression'
 import cookieParser from 'cookie-parser'
@@ -36,20 +35,13 @@ function normalizeOrigin(origin: string): string {
   }
 }
 
-type HelmetFactory = (options?: Readonly<HelmetOptions>) => RequestHandler
-const helmetExport = helmetNamespace as unknown as { default?: HelmetFactory }
-const helmetMiddleware: HelmetFactory =
-  typeof helmetExport.default === 'function'
-    ? helmetExport.default
-    : (helmetNamespace as unknown as HelmetFactory)
-
 export function createApp() {
   const app = express()
 
   app.set('trust proxy', 1)
   app.set('etag', false)
 
-  app.use(helmetMiddleware({
+  app.use(helmet({
     contentSecurityPolicy: env.NODE_ENV === 'production',
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
