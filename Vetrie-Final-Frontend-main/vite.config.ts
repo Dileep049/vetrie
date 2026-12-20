@@ -42,6 +42,14 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api/, /^\/uploads/],
         runtimeCaching: [
           {
+            // Never cache authentication or API responses in Service Worker Cache Storage
+            urlPattern: ({ url }) =>
+              url.pathname === '/api' ||
+              url.pathname.startsWith('/api/') ||
+              url.pathname.startsWith('/uploads/'),
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
             options: {
@@ -62,7 +70,7 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
     }),
   ],
@@ -76,11 +84,11 @@ export default defineConfig({
     open: true,
     proxy: {
       '/uploads': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:5000',
         changeOrigin: true,
       },
       '/api/uploads': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:5000',
         changeOrigin: true,
       },
     },

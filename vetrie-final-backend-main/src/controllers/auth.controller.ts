@@ -9,20 +9,32 @@ import { verifyAccessToken, verifyRefreshToken } from '../utils/jwt.js'
 import { env } from '../config/env.js'
 
 const REFRESH_COOKIE = 'vetrie_refresh'
-const isProd = env.NODE_ENV === 'production'
 
-function setRefreshCookie(res: Response, token: string) {
-  res.cookie(REFRESH_COOKIE, token, {
+function isSecureCookieRequest(req: AuthRequest): boolean {
+  const proto = req.headers['x-forwarded-proto']
+  const isHttps = req.secure || (typeof proto === 'string' && proto.split(',')[0]?.trim() === 'https')
+  return env.NODE_ENV === 'production' || isHttps
+}
+
+function getRefreshCookieOptions(req: AuthRequest) {
+  const secure = isSecureCookieRequest(req)
+  return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'strict' : 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    secure,
+    sameSite: (secure ? 'none' : 'lax') as 'none' | 'lax',
     path: '/api/auth',
+  }
+}
+
+function setRefreshCookie(req: AuthRequest, res: Response, token: string) {
+  res.cookie(REFRESH_COOKIE, token, {
+    ...getRefreshCookieOptions(req),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   })
 }
 
-function clearRefreshCookie(res: Response) {
-  res.clearCookie(REFRESH_COOKIE, { path: '/api/auth' })
+function clearRefreshCookie(req: AuthRequest, res: Response) {
+  res.clearCookie(REFRESH_COOKIE, getRefreshCookieOptions(req))
 }
 
 export const authController = {
@@ -30,7 +42,7 @@ export const authController = {
     try {
       const { email, password } = req.body
       const result = await authService.login(email, password)
-      setRefreshCookie(res, result.refreshToken)
+      setRefreshCookie(req, res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token }, 'Login successful')
     } catch (err) {
       next(err)
@@ -42,7 +54,7 @@ export const authController = {
       const token = req.cookies?.[REFRESH_COOKIE] ?? req.body?.refreshToken
       if (!token) throw new AppError(401, 'Refresh token required', 'INVALID_REFRESH')
       const result = await authService.refresh(token)
-      setRefreshCookie(res, result.refreshToken)
+      setRefreshCookie(req, res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token })
     } catch (err) {
       next(err)
@@ -73,7 +85,7 @@ export const authController = {
       if (req.user) {
         await authService.logout(req.user.sub, accessJti, refreshJti)
       }
-      clearRefreshCookie(res)
+      clearRefreshCookie(req, res)
       sendSuccess(res, null, 'Logged out')
     } catch (err) {
       next(err)
@@ -121,7 +133,7 @@ export const authController = {
   async verifyStudentOtp(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const result = await studentAuthService.verifyOtp(req.body.email, req.body.code)
-      setRefreshCookie(res, result.refreshToken)
+      setRefreshCookie(req, res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token }, 'Login successful')
     } catch (err) {
       next(err)
@@ -132,7 +144,7 @@ export const authController = {
     try {
       const { currentPassword, newPassword } = req.body
       const result = await authService.changePassword(req.user!.sub, currentPassword, newPassword)
-      setRefreshCookie(res, result.refreshToken)
+      setRefreshCookie(req, res, result.refreshToken)
       sendSuccess(res, { token: result.token }, 'Password updated successfully')
     } catch (err) {
       next(err)

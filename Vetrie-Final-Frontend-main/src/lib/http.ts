@@ -25,6 +25,27 @@ export class ApiError extends Error {
   }
 }
 
+function defaultStatusMessage(status?: number): string {
+  switch (status) {
+    case 400:
+      return 'Invalid request details. Please check your input.'
+    case 401:
+      return 'Authentication failed or your session expired. Please sign in again.'
+    case 403:
+      return 'Access denied. You do not have permission for this action.'
+    case 404:
+      return 'Requested resource was not found.'
+    case 429:
+      return 'Too many attempts. Please wait a few minutes and try again.'
+    case 502:
+    case 503:
+    case 504:
+      return 'Server is starting up or temporarily unavailable. Please try again shortly.'
+    default:
+      return 'Request failed. Please try again.'
+  }
+}
+
 function unwrap<T>(response: ApiResponse<T>): T {
   if (!response.success) {
     throw new ApiError(response.message ?? 'Request failed')
@@ -35,22 +56,33 @@ function unwrap<T>(response: ApiResponse<T>): T {
 function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   if (error && typeof error === 'object' && 'response' in error) {
-    const res = (
-      error as {
-        response?: {
-          status?: number
-          data?: StructuredApiErrorPayload
-        }
+    const axiosErr = error as {
+      code?: string
+      message?: string
+      response?: {
+        status?: number
+        data?: StructuredApiErrorPayload | string
       }
-    ).response
-    if (res?.data?.message) {
-      return new ApiError(res.data.message, {
-        code: res.data.code,
-        field: res.data.field,
-        conflictingSlotId: res.data.conflictingSlotId,
+    }
+    const res = axiosErr.response
+    if (res) {
+      const payload = typeof res.data === 'object' && res.data !== null ? res.data : undefined
+      const message = payload?.message || defaultStatusMessage(res.status)
+      return new ApiError(message, {
+        code: payload?.code,
+        field: payload?.field,
+        conflictingSlotId: payload?.conflictingSlotId,
         statusCode: res.status,
       })
     }
+    if (axiosErr.code === 'ECONNABORTED' || /timeout/i.test(axiosErr.message || '')) {
+      return new ApiError('Server request timed out. If the server is waking up, please retry in a moment.', {
+        code: 'TIMEOUT',
+      })
+    }
+    return new ApiError('Unable to reach the server. Check your internet connection and try again.', {
+      code: 'NETWORK_ERROR',
+    })
   }
   if (error instanceof Error) return new ApiError(error.message)
   return new ApiError('An unexpected error occurred')

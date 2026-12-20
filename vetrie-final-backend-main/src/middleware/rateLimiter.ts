@@ -37,6 +37,7 @@ export function getAuthLimiter(): RateLimitRequestHandler {
     _authLimiter = rateLimit({
       windowMs: env.RATE_LIMIT_WINDOW_MS,
       max: env.AUTH_RATE_LIMIT_MAX,
+      skipSuccessfulRequests: true,
       standardHeaders: true,
       legacyHeaders: false,
       store: createStore('auth'),
@@ -44,6 +45,22 @@ export function getAuthLimiter(): RateLimitRequestHandler {
     })
   }
   return _authLimiter
+}
+
+let _refreshLimiter: RateLimitRequestHandler | null = null
+
+export function getRefreshLimiter(): RateLimitRequestHandler {
+  if (!_refreshLimiter) {
+    _refreshLimiter = rateLimit({
+      windowMs: env.RATE_LIMIT_WINDOW_MS,
+      max: Math.max(env.AUTH_RATE_LIMIT_MAX * 6, 120),
+      standardHeaders: true,
+      legacyHeaders: false,
+      store: createStore('auth-refresh'),
+      message: { success: false, data: null, message: 'Too many session refresh requests. Please try again later.' },
+    })
+  }
+  return _refreshLimiter
 }
 
 export function getApiLimiter(): RateLimitRequestHandler {
@@ -90,4 +107,5 @@ export function getPublicEnquiryLimiter(): RateLimitRequestHandler {
 /** @deprecated Use getGlobalLimiter() — kept for any direct imports */
 export const globalLimiter = ((req, res, next) => getGlobalLimiter()(req, res, next)) as RateLimitRequestHandler
 export const authLimiter = ((req, res, next) => getAuthLimiter()(req, res, next)) as RateLimitRequestHandler
+export const refreshLimiter = ((req, res, next) => getRefreshLimiter()(req, res, next)) as RateLimitRequestHandler
 export const apiLimiter = ((req, res, next) => getApiLimiter()(req, res, next)) as RateLimitRequestHandler

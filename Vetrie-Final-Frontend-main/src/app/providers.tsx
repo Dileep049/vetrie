@@ -7,19 +7,29 @@ import { store, persistor } from '@/store'
 import { router } from '@/routes'
 import { ThemeProvider } from '@/contexts/ThemeProvider'
 import { TooltipProvider, PageLoader } from '@/components/ui'
+import { ApiError } from '@/lib/http'
+import { AuthSessionGuard } from '@/features/auth/components/AuthSessionGuard'
 import { OfflineBanner } from '@/components/pwa/OfflineBanner'
 import { InstallPrompt } from '@/components/pwa/InstallPrompt'
 import { UpdatePrompt } from '@/components/pwa/UpdatePrompt'
+
+const NON_RETRYABLE_STATUS_CODES = new Set([400, 401, 403, 404, 422, 429])
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000,
-      retry: 1,
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError && error.statusCode && NON_RETRYABLE_STATUS_CODES.has(error.statusCode)) {
+          return false
+        }
+        return failureCount < 1
+      },
       refetchOnWindowFocus: false,
       networkMode: 'offlineFirst',
     },
     mutations: {
+      retry: false,
       networkMode: 'offlineFirst',
     },
   },
@@ -32,6 +42,7 @@ export function AppProviders() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
             <TooltipProvider delayDuration={200}>
+              <AuthSessionGuard />
               <OfflineBanner />
               <UpdatePrompt />
               <RouterProvider router={router} />

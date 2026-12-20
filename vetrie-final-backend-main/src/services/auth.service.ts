@@ -95,13 +95,17 @@ export const authService = {
   async login(email: string, password: string) {
     const normalizedEmail = email.trim().toLowerCase()
     const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash')
-    if (!user || !user.isActive) {
-      throw new AppError(401, 'Invalid email or password')
+    if (!user) {
+      throw new AppError(401, 'Invalid email or password', 'INVALID_CREDENTIALS')
     }
 
     const valid = await comparePassword(password, user.passwordHash)
     if (!valid) {
-      throw new AppError(401, 'Invalid email or password')
+      throw new AppError(401, 'Invalid email or password', 'INVALID_CREDENTIALS')
+    }
+
+    if (!user.isActive) {
+      throw new AppError(403, 'Your account is deactivated. Please contact your school administrator.', 'ACCOUNT_INACTIVE')
     }
 
     const role = await Role.findOne({ id: user.roleId }).lean()

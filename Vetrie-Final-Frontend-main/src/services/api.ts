@@ -9,7 +9,7 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 30000,
+  timeout: 45000,
   withCredentials: true,
 })
 
@@ -29,6 +29,20 @@ export function getSchoolScopeOverride() {
   return scopeOverride
 }
 
+const PUBLIC_OR_CREDENTIAL_AUTH_PATHS = [
+  '/auth/login',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/student/request-otp',
+  '/auth/student/verify-otp',
+  '/auth/change-password',
+]
+
+function isNonRefreshableAuthRequest(url?: string): boolean {
+  if (!url) return false
+  return PUBLIC_OR_CREDENTIAL_AUTH_PATHS.some((segment) => url.includes(segment))
+}
+
 api.interceptors.request.use((config) => {
   const token = store.getState().auth.token
   if (token) {
@@ -46,14 +60,24 @@ api.interceptors.request.use((config) => {
 })
 
 let refreshPromise: Promise<AuthResponse> | null = null
+let sessionCleanupHandled = false
+
+export function resetAuthRedirectFlag() {
+  sessionCleanupHandled = false
+}
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const original = error.config
+    const original = error.config as (typeof error.config & { _retry?: boolean }) | undefined
 
     if (error.response?.status === 401 && original && !original._retry) {
-      if (original.url?.includes('/auth/login') || original.url?.includes('/auth/refresh')) {
+      if (isNonRefreshableAuthRequest(original.url)) {
+        return Promise.reject(error)
+      }
+
+      const authState = store.getState().auth
+      if (!authState.token && !authState.isAuthenticated) {
         return Promise.reject(error)
       }
 
@@ -64,19 +88,25 @@ api.interceptors.response.use(
           .post<{ data: AuthResponse }>(
             `${API_BASE_URL}/auth/refresh`,
             {},
-            { withCredentials: true },
+            { withCredentials: true, timeout: 30000 },
           )
           .then((res) => res.data.data)
           .finally(() => {
             refreshPromise = null
           })
         const { token, user } = await refreshPromise
+        sessionCleanupHandled = false
         store.dispatch(loginSuccess({ user, token }))
         original.headers.Authorization = `Bearer ${token}`
         return api(original)
       } catch {
-        store.dispatch(logout())
-        window.location.href = '/login'
+        if (!sessionCleanupHandled) {
+          sessionCleanupHandled = true
+          store.dispatch(logout())
+          if (!window.location.pathname.startsWith('/login')) {
+            window.location.replace('/login')
+          }
+        }
         return Promise.reject(error)
       }
     }

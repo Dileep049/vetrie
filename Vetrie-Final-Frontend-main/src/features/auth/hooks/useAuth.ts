@@ -1,10 +1,11 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import { loginSuccess, logout, setLoading, updateToken, updateUser } from '@/features/auth/store/authSlice'
 import { authService } from '@/services/authService'
+import { resetAuthRedirectFlag } from '@/services/api'
 import type { ChangePasswordPayload, LoginCredentials, StudentOtpCredentials, UpdateMyProfilePayload } from '@/types/auth'
 import { checkPermission } from '@/features/access-control/utils/permissionUtils'
 
@@ -13,6 +14,7 @@ export function useAuth() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { user, token, isAuthenticated, isLoading } = useAppSelector((state) => state.auth)
+  const loginInFlightRef = useRef(false)
 
   const invalidateAvatarQueries = useCallback(() => {
     qc.invalidateQueries({ queryKey: ['school'] })
@@ -25,9 +27,16 @@ export function useAuth() {
 
   const login = useCallback(
     async (credentials: LoginCredentials) => {
+      if (loginInFlightRef.current) return undefined
+      loginInFlightRef.current = true
       dispatch(setLoading(true))
       try {
-        const response = await authService.login(credentials)
+        const response = await authService.login({
+          email: credentials.email.trim().toLowerCase(),
+          password: credentials.password,
+        })
+        resetAuthRedirectFlag()
+        qc.clear()
         dispatch(loginSuccess(response))
         toast.success(`Welcome back, ${response.user.firstName}!`)
         const isSetupOwner = response.user.role === 'admin' || response.user.role === 'principal'
@@ -42,20 +51,29 @@ export function useAuth() {
       } catch (error) {
         dispatch(setLoading(false))
         throw error
+      } finally {
+        loginInFlightRef.current = false
       }
     },
-    [dispatch, navigate],
+    [dispatch, navigate, qc],
   )
 
   const requestStudentOtp = useCallback(async (email: string) => {
-    return authService.requestStudentOtp(email)
+    return authService.requestStudentOtp(email.trim().toLowerCase())
   }, [])
 
   const loginWithStudentOtp = useCallback(
     async (credentials: StudentOtpCredentials) => {
+      if (loginInFlightRef.current) return undefined
+      loginInFlightRef.current = true
       dispatch(setLoading(true))
       try {
-        const response = await authService.verifyStudentOtp(credentials)
+        const response = await authService.verifyStudentOtp({
+          email: credentials.email.trim().toLowerCase(),
+          code: credentials.code.trim(),
+        })
+        resetAuthRedirectFlag()
+        qc.clear()
         dispatch(loginSuccess(response))
         toast.success(`Welcome, ${response.user.firstName}!`)
         navigate('/my-profile')
@@ -63,22 +81,25 @@ export function useAuth() {
       } catch (error) {
         dispatch(setLoading(false))
         throw error
+      } finally {
+        loginInFlightRef.current = false
       }
     },
-    [dispatch, navigate],
+    [dispatch, navigate, qc],
   )
 
   const signOut = useCallback(async () => {
     try {
       await authService.logout()
+    } catch {
+      // Even if token already expired on server, clear local session cleanly
+    } finally {
+      qc.clear()
       dispatch(logout())
       toast.success('Logged out successfully')
-      navigate('/login')
-    } catch {
-      dispatch(logout())
-      navigate('/login')
+      navigate('/login', { replace: true })
     }
-  }, [dispatch, navigate])
+  }, [dispatch, navigate, qc])
 
   const uploadAvatar = useCallback(
     async (data: { imageBase64?: string; data?: string; mimeType?: string; avatarUrl?: string }) => {

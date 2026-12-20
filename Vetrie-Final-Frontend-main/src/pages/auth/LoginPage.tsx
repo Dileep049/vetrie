@@ -40,7 +40,10 @@ import './LoginPage.css'
 
 const loginSchema = z.object({
   email: emailField(),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .min(6, 'Password must be at least 6 characters'),
 })
 
 const studentEmailSchema = z.object({
@@ -141,11 +144,12 @@ LabeledInput.displayName = 'LabeledInput'
 
 function getAuthErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
+    if (error.message?.trim()) return error.message
     if (error.statusCode === 401) return fallback
     if (error.statusCode === undefined) {
       return 'Unable to connect to the server. Check your connection and try again.'
     }
-    return error.message
+    return fallback
   }
   if (error instanceof Error && /network|timeout|fetch/i.test(error.message)) {
     return 'Unable to connect to the server. Check your connection and try again.'
