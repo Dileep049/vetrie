@@ -36,10 +36,12 @@ function normalizeOrigin(origin: string): string {
   }
 }
 
-const helmetMiddleware: (options?: Readonly<HelmetOptions>) => RequestHandler =
-  typeof helmetNamespace.default === 'function'
-    ? (helmetNamespace.default as (options?: Readonly<HelmetOptions>) => RequestHandler)
-    : (helmetNamespace as unknown as (options?: Readonly<HelmetOptions>) => RequestHandler)
+type HelmetFactory = (options?: Readonly<HelmetOptions>) => RequestHandler
+const helmetExport = helmetNamespace as unknown as { default?: HelmetFactory }
+const helmetMiddleware: HelmetFactory =
+  typeof helmetExport.default === 'function'
+    ? helmetExport.default
+    : (helmetNamespace as unknown as HelmetFactory)
 
 export function createApp() {
   const app = express()
