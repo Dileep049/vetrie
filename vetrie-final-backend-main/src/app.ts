@@ -1,7 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 import express from 'express'
-import { default as helmet } from 'helmet'
+import helmet from 'helmet';
 import cors from 'cors'
 import compression from 'compression'
 import cookieParser from 'cookie-parser'
