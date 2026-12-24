@@ -1,8 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { Assignment } from '../types/assignment'
+import { useSchoolClasses } from '@/features/school/hooks/useSchool'
+import {
+  ConnectedSubjectSelect,
+  ConnectedTeacherSelect,
+} from '@/features/school/components/ConnectedAcademicSelectors'
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
   Button, Input, Textarea,
@@ -47,6 +52,9 @@ export function AssignmentFormDialog({
   open, onOpenChange, assignment, teachers, classOptions = [], sectionOptions = [],
   subjects = [], onClassChange, onSubmit, isLoading,
 }: AssignmentFormDialogProps) {
+  const { data: classesData } = useSchoolClasses({ limit: 100, status: 'active' })
+  const classes = useMemo(() => classesData?.data ?? [], [classesData?.data])
+
   const { register, handleSubmit, reset, setValue, watch } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -64,6 +72,22 @@ export function AssignmentFormDialog({
   const classValue = watch('class')
   const sectionValue = watch('section')
   const subjectValue = watch('subject')
+
+  const matchedClass = useMemo(
+    () => classes.find((c) => c.gradeLabel === classValue || c.id === classValue),
+    [classes, classValue],
+  )
+  const resolvedClassOptions = useMemo(
+    () => (classOptions.length > 0 ? classOptions : classes.map((c) => c.gradeLabel)),
+    [classOptions, classes],
+  )
+  const resolvedSectionOptions = useMemo(
+    () =>
+      sectionOptions.length > 0
+        ? sectionOptions
+        : (matchedClass?.sections ?? []).map((s) => s.name),
+    [sectionOptions, matchedClass],
+  )
 
   useEffect(() => {
     if (assignment) {
@@ -112,7 +136,20 @@ export function AssignmentFormDialog({
           <Textarea label="Instructions (optional)" {...register('instructions')} rows={2} />
           <Input label="Attachment URL (optional)" {...register('attachmentUrl')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {subjects.length > 0 ? (
+            {classes.length > 0 ? (
+              <ConnectedSubjectSelect
+                academicYear={matchedClass?.academicYear}
+                classId={matchedClass?.id}
+                className={classValue}
+                sectionName={sectionValue}
+                value={subjectValue}
+                onChange={(name) => {
+                  setValue('subject', name)
+                  setValue('teacherId', '')
+                  setValue('teacherName', '')
+                }}
+              />
+            ) : subjects.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Subject</label>
                 <Select value={subjectValue || undefined} onValueChange={(v) => setValue('subject', v)}>
@@ -137,32 +174,45 @@ export function AssignmentFormDialog({
             </Select>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {classOptions.length > 0 ? (
+            {resolvedClassOptions.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Class</label>
                 <Select
                   value={classValue}
                   onValueChange={(v) => {
+                    const cls = classes.find((c) => c.gradeLabel === v)
                     setValue('class', v)
+                    if (cls?.sections?.[0]?.name) setValue('section', cls.sections[0].name)
+                    setValue('subject', '')
+                    setValue('teacherId', '')
+                    setValue('teacherName', '')
                     onClassChange?.(v)
                   }}
                 >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {classOptions.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    {resolvedClassOptions.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             ) : (
               <Input label="Class" {...register('class')} required />
             )}
-            {sectionOptions.length > 0 ? (
+            {resolvedSectionOptions.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Section</label>
-                <Select value={sectionValue} onValueChange={(v) => setValue('section', v)}>
+                <Select
+                  value={sectionValue}
+                  onValueChange={(v) => {
+                    setValue('section', v)
+                    setValue('subject', '')
+                    setValue('teacherId', '')
+                    setValue('teacherName', '')
+                  }}
+                >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {sectionOptions.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    {resolvedSectionOptions.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -171,12 +221,28 @@ export function AssignmentFormDialog({
             )}
             <Input label="Max Marks" type="number" {...register('maxMarks', { valueAsNumber: true })} required />
           </div>
-          <Select value={teacherId || undefined} onValueChange={(v) => setValue('teacherId', v)}>
-            <SelectTrigger label="Teacher"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {teachers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          {classes.length > 0 ? (
+            <ConnectedTeacherSelect
+              roleFilter="subject_teacher"
+              academicYear={matchedClass?.academicYear}
+              classId={matchedClass?.id}
+              className={classValue}
+              sectionName={sectionValue}
+              subject={subjectValue}
+              value={teacherId}
+              onChange={(id, name) => {
+                setValue('teacherId', id)
+                setValue('teacherName', name)
+              }}
+            />
+          ) : (
+            <Select value={teacherId || undefined} onValueChange={(v) => setValue('teacherId', v)}>
+              <SelectTrigger label="Teacher"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {teachers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Assigned Date" type="date" {...register('assignedDate')} required />
             <Input label="Due Date" type="date" {...register('dueDate')} required />

@@ -9,8 +9,11 @@ export interface IParent {
   lastName: string
   email: string
   phone: string
-  relation: 'father' | 'mother' | 'guardian'
+  alternatePhone?: string
+  emergencyContact?: string
+  relation: 'father' | 'mother' | 'guardian' | 'other'
   occupation?: string
+  familyId?: string
   childrenIds: string[]
   childrenNames?: string[]
   address: string
@@ -28,8 +31,11 @@ const parentSchema = defineSchoolScopedSchema(
     lastName: { type: String, required: true },
     email: { type: String, required: true },
     phone: { type: String, required: true },
+    alternatePhone: String,
+    emergencyContact: String,
     relation: { type: String, required: true },
     occupation: String,
+    familyId: { type: String, index: true },
     childrenIds: { type: [String], default: [] },
     childrenNames: { type: [String], default: [] },
     address: { type: String, required: true },

@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useFaqs, useTickets, useTicketMutations } from '@/features/support/hooks/useSupport'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import { APP_NAME } from '@/constants/app'
 import { TicketFormDialog } from '@/features/support/components/TicketFormDialog'
 import {
   TicketPriorityBadge, TicketStatusBadge, TicketCategoryBadge,
@@ -77,7 +78,7 @@ export default function HelpPage() {
     <div className="space-y-6">
       <PageHeader
         title="Help Desk"
-        description="FAQs, support tickets, and platform assistance."
+        description={`FAQs, support tickets, and ${APP_NAME} platform assistance.`}
         actions={
           <Button onClick={() => setTicketOpen(true)}>
             <Plus className="h-4 w-4 mr-2" /> New Ticket

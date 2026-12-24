@@ -50,7 +50,6 @@ const tenantSchema = definePlatformSchema(
     smtp: smtpSchema,
   },
   'tenants',
-  [{ slug: 1 }],
 )
 
 export const TenantModel = model<ITenant>('Tenant', tenantSchema)

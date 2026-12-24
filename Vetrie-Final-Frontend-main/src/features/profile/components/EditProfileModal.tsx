@@ -18,6 +18,7 @@ import {
   Textarea,
 } from '@/components/ui'
 import type { RichProfileResponse, UpdateMyProfilePayload } from '@/types/auth'
+import { APP_NAME } from '@/constants/app'
 
 interface EditProfileModalProps {
   open: boolean
@@ -93,7 +94,7 @@ export function EditProfileModal({ open, onOpenChange, profile, onSave }: EditPr
         <DialogHeader module="admin">
           <DialogTitle>Edit Profile Details</DialogTitle>
           <DialogDescription>
-            Update your personal and contact information. Changes sync immediately across Vetriea Eduverse.
+            Update your personal and contact information. Changes sync immediately across {APP_NAME}.
           </DialogDescription>
         </DialogHeader>
 

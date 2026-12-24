@@ -12,10 +12,11 @@ import {
   Badge,
 } from '@/components/ui'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
-import { useTheme } from '@/contexts/ThemeProvider'
+import { useTheme } from '@/contexts/ThemeContext'
 import { DEFAULT_THEME, THEME_PRESETS } from '@/constants/themes'
 import { isValidHexColor, normalizeHexColor, pickForeground } from '@/utils/theme'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { APP_NAME } from '@/constants/app'
 import {
   BRANDING_MANAGER_ROLES,
   useAppBranding,
@@ -193,7 +194,7 @@ export default function ThemesPage() {
         themeId: DEFAULT_THEME.id,
       })
     } else {
-      toast.success('Theme reset to Vetriea default')
+      toast.success(`Theme reset to ${APP_NAME} default`)
     }
   }
 

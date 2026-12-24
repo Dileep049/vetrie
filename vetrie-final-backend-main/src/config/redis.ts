@@ -46,8 +46,9 @@ export function getRedis(): Redis {
 export async function connectRedis(): Promise<boolean> {
   if (redisReady && redis) return true
 
+  let client: Redis | null = null
   try {
-    const client = new Redis(env.REDIS_URL, {
+    client = new Redis(env.REDIS_URL, {
       maxRetriesPerRequest: 1,
       enableReadyCheck: true,
       lazyConnect: true,
@@ -65,9 +66,10 @@ export async function connectRedis(): Promise<boolean> {
     logger.info('Redis connected')
     return true
   } catch (err) {
+    client?.disconnect()
     redisReady = false
     redis = null
-    logger.warn('Redis unavailable — using in-memory store (dev mode)', {
+    logger.warn('Redis unavailable — using in-memory fallback store', {
       error: err instanceof Error ? err.message : String(err),
     })
     return false

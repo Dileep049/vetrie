@@ -4,7 +4,17 @@ import { buildTenantFilter } from '../middleware/tenantScope.js'
 import { StaffModel, type StaffLifecyclePhase } from '../models/Staff.js'
 import { StaffAppraisalModel } from '../models/StaffAppraisal.js'
 import { withTimestamps } from '../models/base.js'
-import { AppError } from '../utils/response.js'
+import { AppError, paginate, parseListQuery, sortItems } from '../utils/response.js'
+import {
+  matchesDateExact,
+  matchesEmployeeType,
+  matchesIdExact,
+  matchesPhone,
+  matchesSelectExact,
+  matchesTextPartial,
+  resolveAllowlistedSearchBy,
+} from '../utils/fieldSearch.js'
+import { getHrFilterOptions, matchStaffSearchFields } from './hrFilterOptions.service.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { createEntityService } from './base/entity.service.js'
 import { notificationService } from './notification.service.js'
@@ -59,6 +69,8 @@ function actorName(req: AuthRequest) {
 async function invalidateCaches() {
   await Promise.all([
     cacheDelPattern('cache:*/school/staff*'),
+    cacheDelPattern('cache:*/school/academic-mapping*'),
+    cacheDelPattern('cache:*/school/classes*'),
     cacheDelPattern('cache:*/hrms*'),
   ])
 }
@@ -166,8 +178,60 @@ const base = createEntityService({
   },
 })
 
+const STAFF_SEARCH_FIELDS = new Set([
+  'all',
+  'employeeId',
+  'staffName',
+  'department',
+  'designation',
+  'phone',
+  'email',
+  'employeeType',
+  'joiningDate',
+  'status',
+])
+
+const FIELD_HELPERS = {
+  matchesTextPartial,
+  matchesIdExact,
+  matchesSelectExact,
+  matchesPhone,
+  matchesDateExact,
+  matchesEmployeeType,
+}
+
 export const staffService = {
   ...base,
+
+  async getFilterOptions(req: AuthRequest) {
+    return getHrFilterOptions(req)
+  },
+
+  async list(req: AuthRequest, query: Record<string, unknown> = {}) {
+    const { page, limit, search, searchBy: rawSearchBy, sortBy, sortOrder, status, extra } = parseListQuery(query)
+    const tenantFilter = buildTenantFilter(req)
+    if (req.user?.role !== 'super_admin' && !tenantFilter.tenantId) {
+      throw new AppError(403, 'Tenant scope required')
+    }
+
+    const filter: Record<string, unknown> = { ...tenantFilter }
+    if (status) filter.status = status
+    if (extra.department) filter.department = extra.department
+    if (extra.designation) filter.designation = extra.designation
+    if (extra.staffCategory) filter.staffCategory = extra.staffCategory
+
+    let items = (await StaffModel.find(filter).lean()) as unknown as Record<string, unknown>[]
+
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = resolveAllowlistedSearchBy(rawSearchBy ?? query.searchBy, STAFF_SEARCH_FIELDS)
+      items = items.filter((s) => matchStaffSearchFields(s, searchBy, q, FIELD_HELPERS))
+    }
+
+    const normalizedSortBy = sortBy === 'name' ? 'firstName' : sortBy
+    items = sortItems(items, normalizedSortBy, sortOrder as 'asc' | 'desc')
+    return paginate(items, page, limit)
+  },
 
   async applyLifecycleAction(req: AuthRequest, id: string, body: Record<string, unknown>) {
     assertCanProcess(req)
@@ -504,6 +568,40 @@ export const staffService = {
         }
       })
     }
+    doc.updatedAt = new Date().toISOString()
+    await doc.save()
+    await invalidateCaches()
+    return doc.toObject()
+  },
+
+  async updateAcademicAssignments(req: AuthRequest, id: string, body: Record<string, unknown>) {
+    if (!req.user || !['admin', 'super_admin', 'principal', 'hr', 'hod'].includes(req.user.role)) {
+      throw new AppError(403, 'Not allowed to configure staff academic assignments')
+    }
+    const tenantFilter = buildTenantFilter(req)
+    const doc = await StaffModel.findOne({ id, ...tenantFilter })
+    if (!doc) throw new AppError(404, 'Staff member not found')
+
+    const toCleanArray = (raw: unknown): string[] =>
+      Array.isArray(raw) ? [...new Set(raw.map((v) => String(v || '').trim()).filter(Boolean))] : []
+
+    if (body.teachingSubjects !== undefined) doc.teachingSubjects = toCleanArray(body.teachingSubjects)
+    if (body.eligibleGrades !== undefined) doc.eligibleGrades = toCleanArray(body.eligibleGrades)
+    if (body.eligibleSections !== undefined) doc.eligibleSections = toCleanArray(body.eligibleSections)
+    if (body.academicYears !== undefined) doc.academicYears = toCleanArray(body.academicYears)
+    if (body.academicRoles !== undefined) doc.academicRoles = toCleanArray(body.academicRoles)
+    if (body.department !== undefined && String(body.department).trim()) {
+      doc.department = String(body.department).trim()
+    }
+    if (body.campus !== undefined) doc.campus = String(body.campus || '').trim() || undefined
+    if (body.classTeacherEligible !== undefined) doc.classTeacherEligible = Boolean(body.classTeacherEligible)
+    if (body.coordinatorEligible !== undefined) doc.coordinatorEligible = Boolean(body.coordinatorEligible)
+    if (body.lmsInstructorEligible !== undefined) doc.lmsInstructorEligible = Boolean(body.lmsInstructorEligible)
+    if (body.substituteEligible !== undefined) doc.substituteEligible = Boolean(body.substituteEligible)
+    if (body.status !== undefined && ['active', 'on_leave', 'resigned', 'terminated'].includes(String(body.status))) {
+      doc.status = String(body.status) as 'active' | 'on_leave' | 'resigned' | 'terminated'
+    }
+
     doc.updatedAt = new Date().toISOString()
     await doc.save()
     await invalidateCaches()

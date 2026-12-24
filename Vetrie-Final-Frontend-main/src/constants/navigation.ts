@@ -74,6 +74,7 @@ export const NAVIGATION_ITEMS: NavItem[] = [
       { id: 'users', label: 'User Management', path: '/settings/users', icon: 'Users', roles: ['admin', 'super_admin'] },
       { id: 'roles', label: 'Roles', path: '/settings/roles', icon: 'ShieldCheck', roles: ['admin', 'super_admin'] },
       { id: 'permissions', label: 'Permissions', path: '/settings/permissions', icon: 'Key', roles: ['admin', 'super_admin'] },
+      { id: 'student_data_access', label: 'Student Data Access', path: '/settings/student-data-access', icon: 'ShieldCheck', roles: ['admin', 'principal', 'super_admin'] },
       { id: 'themes', label: 'Themes', path: '/settings/themes', icon: 'Palette' },
       { id: 'email_smtp', label: 'Email (SMTP)', path: '/settings/email', icon: 'Mail', roles: ['admin', 'super_admin'] },
       { id: 'notification_settings', label: 'Notifications', path: '/settings/notifications', icon: 'Bell', roles: ['admin', 'principal', 'super_admin'] },

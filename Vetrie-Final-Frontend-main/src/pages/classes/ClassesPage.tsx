@@ -10,6 +10,7 @@ import {
   Trash2,
   UserCheck,
   Users,
+  ArrowUpRight,
 } from 'lucide-react'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -21,6 +22,10 @@ import {
   useStaff,
 } from '@/features/school/hooks/useSchool'
 import type { SchoolClass, ClassSection } from '@/features/school/types/schoolClass'
+import {
+  ConnectedSubjectSelect,
+  ConnectedTeacherSelect,
+} from '@/features/school/components/ConnectedAcademicSelectors'
 import {
   Badge,
   Button,
@@ -81,9 +86,19 @@ export default function ClassesPage() {
   const [editSection, setEditSection] = useState<ClassSection | null>(null)
   const [editSectionName, setEditSectionName] = useState('')
 
+  const [promoteOpen, setPromoteOpen] = useState(false)
+  const [promoSourceClass, setPromoSourceClass] = useState('')
+  const [promoSourceSection, setPromoSourceSection] = useState('all')
+  const [promoTargetClass, setPromoTargetClass] = useState('')
+  const [promoTargetSection, setPromoTargetSection] = useState('A')
+  const [promoTargetYear, setPromoTargetYear] = useState('')
+  const [promoReason, setPromoReason] = useState('Annual promotion')
+
   const [newSection, setNewSection] = useState('')
   const [subjectName, setSubjectName] = useState('')
+  const [subjectId, setSubjectId] = useState('')
   const [subjectTeacherId, setSubjectTeacherId] = useState('')
+  const [subjectTeacherName, setSubjectTeacherName] = useState('')
   const [subjectSectionId, setSubjectSectionId] = useState('')
 
   const { data: subjects = [] } = useClassSubjects({
@@ -188,9 +203,26 @@ export default function ClassesPage() {
         description="Create grades with sections, assign class teachers / coordinators, and map subjects to teachers."
         actions={
           canManage && (
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" /> New Class
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {classes.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setPromoSourceClass(selected?.gradeLabel || classes[0]?.gradeLabel || '')
+                    setPromoSourceSection(selected?.sections?.[0]?.name || 'all')
+                    setPromoTargetClass(classes[1]?.gradeLabel || classes[0]?.gradeLabel || '')
+                    setPromoTargetSection(classes[1]?.sections?.[0]?.name || classes[0]?.sections?.[0]?.name || 'A')
+                    setPromoTargetYear(`${new Date().getFullYear() + 1}-${String(new Date().getFullYear() + 2).slice(-2)}`)
+                    setPromoteOpen(true)
+                  }}
+                >
+                  <ArrowUpRight className="h-4 w-4 mr-1" /> Bulk Promote
+                </Button>
+              )}
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus className="h-4 w-4" /> New Class
+              </Button>
+            </div>
           )
         }
       />
@@ -395,55 +427,49 @@ export default function ClassesPage() {
                           </div>
 
                           <div className="grid grid-cols-1 gap-3">
-                            <Select
-                              value={sec.classTeacherId || '__none__'}
-                              onValueChange={(v) => {
+                            <ConnectedTeacherSelect
+                              roleFilter="class_teacher"
+                              academicYear={selected.academicYear}
+                              classId={selected.id}
+                              className={selected.gradeLabel}
+                              sectionId={sec.id}
+                              sectionName={sec.name}
+                              allowUnassigned
+                              requireSubject={false}
+                              label="Class Teacher"
+                              placeholder={sec.classTeacherName || 'Unassigned'}
+                              value={sec.classTeacherId || ''}
+                              onChange={(id, name) => {
                                 if (!canManage) return
-                                const t = teachers.find((x) => x.id === v)
                                 updateSectionStaff(sec, {
-                                  classTeacherId: v === '__none__' ? '' : v,
-                                  classTeacherName: t?.name || '',
+                                  classTeacherId: id,
+                                  classTeacherName: name,
                                 })
                               }}
                               disabled={!canManage}
-                            >
-                              <SelectTrigger label="Class Teacher">
-                                <SelectValue placeholder="Select teacher" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="__none__">Unassigned</SelectItem>
-                                {teachers.map((t) => (
-                                  <SelectItem key={t.id} value={t.id}>
-                                    {t.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            />
 
-                            <Select
-                              value={sec.coordinatorId || '__none__'}
-                              onValueChange={(v) => {
+                            <ConnectedTeacherSelect
+                              roleFilter="coordinator"
+                              academicYear={selected.academicYear}
+                              classId={selected.id}
+                              className={selected.gradeLabel}
+                              sectionId={sec.id}
+                              sectionName={sec.name}
+                              allowUnassigned
+                              requireSubject={false}
+                              label="Coordinator"
+                              placeholder={sec.coordinatorName || 'Unassigned'}
+                              value={sec.coordinatorId || ''}
+                              onChange={(id, name) => {
                                 if (!canManage) return
-                                const t = teachers.find((x) => x.id === v)
                                 updateSectionStaff(sec, {
-                                  coordinatorId: v === '__none__' ? '' : v,
-                                  coordinatorName: t?.name || '',
+                                  coordinatorId: id,
+                                  coordinatorName: name,
                                 })
                               }}
                               disabled={!canManage}
-                            >
-                              <SelectTrigger label="Coordinator">
-                                <SelectValue placeholder="Select coordinator" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="__none__">Unassigned</SelectItem>
-                                {teachers.map((t) => (
-                                  <SelectItem key={t.id} value={t.id}>
-                                    {t.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            />
                           </div>
                         </div>
                       )
@@ -462,7 +488,13 @@ export default function ClassesPage() {
                       <div className="sm:col-span-3">
                         <Select
                           value={subjectSectionId || selected.sections?.[0]?.id || ''}
-                          onValueChange={setSubjectSectionId}
+                          onValueChange={(v) => {
+                            setSubjectSectionId(v)
+                            setSubjectName('')
+                            setSubjectId('')
+                            setSubjectTeacherId('')
+                            setSubjectTeacherName('')
+                          }}
                         >
                           <SelectTrigger label="Section">
                             <SelectValue placeholder="Section" />
@@ -477,27 +509,45 @@ export default function ClassesPage() {
                         </Select>
                       </div>
                       <div className="sm:col-span-4">
-                        <Input
-                          label="Subject"
+                        <ConnectedSubjectSelect
+                          academicYear={selected.academicYear}
+                          classId={selected.id}
+                          className={selected.gradeLabel}
+                          sectionId={subjectSectionId || selected.sections?.[0]?.id}
+                          sectionName={
+                            (selected.sections || []).find(
+                              (s) => s.id === (subjectSectionId || selected.sections?.[0]?.id),
+                            )?.name
+                          }
                           value={subjectName}
-                          onChange={(e) => setSubjectName(e.target.value)}
-                          placeholder="e.g. Mathematics"
-                          leftIcon={<BookOpen className="h-4 w-4" />}
+                          onChange={(name, id) => {
+                            setSubjectName(name)
+                            setSubjectId(id ?? '')
+                            setSubjectTeacherId('')
+                            setSubjectTeacherName('')
+                          }}
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <Select value={subjectTeacherId} onValueChange={setSubjectTeacherId}>
-                          <SelectTrigger label="Teacher">
-                            <SelectValue placeholder="Select teacher" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {teachers.map((t) => (
-                              <SelectItem key={t.id} value={t.id}>
-                                {t.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <ConnectedTeacherSelect
+                          roleFilter="subject_teacher"
+                          academicYear={selected.academicYear}
+                          classId={selected.id}
+                          className={selected.gradeLabel}
+                          sectionId={subjectSectionId || selected.sections?.[0]?.id}
+                          sectionName={
+                            (selected.sections || []).find(
+                              (s) => s.id === (subjectSectionId || selected.sections?.[0]?.id),
+                            )?.name
+                          }
+                          subject={subjectName}
+                          subjectId={subjectId || undefined}
+                          value={subjectTeacherId}
+                          onChange={(id, name) => {
+                            setSubjectTeacherId(id)
+                            setSubjectTeacherName(name)
+                          }}
+                        />
                       </div>
                       <div className="sm:col-span-2">
                         <Button
@@ -506,16 +556,26 @@ export default function ClassesPage() {
                           onClick={() => {
                             const sectionId = subjectSectionId || selected.sections?.[0]?.id
                             const teacher = teachers.find((t) => t.id === subjectTeacherId)
-                            if (!sectionId || !teacher) return
+                            const resolvedName = subjectTeacherName || teacher?.name || ''
+                            if (!sectionId || !subjectTeacherId || !resolvedName) return
                             mutations.upsertSubject.mutate(
                               {
                                 classId: selected.id,
                                 sectionId,
+                                academicYear: selected.academicYear,
+                                subjectId: subjectId || undefined,
                                 subject: subjectName.trim(),
-                                teacherId: teacher.id,
-                                teacherName: teacher.name,
+                                teacherId: subjectTeacherId,
+                                teacherName: resolvedName,
                               },
-                              { onSuccess: () => { setSubjectName(''); setSubjectTeacherId('') } },
+                              {
+                                onSuccess: () => {
+                                  setSubjectName('')
+                                  setSubjectId('')
+                                  setSubjectTeacherId('')
+                                  setSubjectTeacherName('')
+                                },
+                              },
                             )
                           }}
                         >
@@ -718,6 +778,114 @@ export default function ClassesPage() {
               onClick={saveSectionEdit}
             >
               Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Student Promotion Dialog */}
+      <Dialog open={promoteOpen} onOpenChange={setPromoteOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader icon={<ArrowUpRight className="h-5 w-5" />}>
+            <DialogTitle>Bulk Promote Students</DialogTitle>
+            <DialogDescription>
+              Promote active students from a class/section into the next academic year while preserving all prior marks, attendance, and enrollment history.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Select value={promoSourceClass} onValueChange={setPromoSourceClass}>
+                <SelectTrigger label="Source Class">
+                  <SelectValue placeholder="Select class" />
+                </SelectTrigger>
+                <SelectContent>
+                  {classes.map((c) => (
+                    <SelectItem key={c.id} value={c.gradeLabel || c.name}>
+                      {c.gradeLabel || c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                label="Source Section (or 'all')"
+                value={promoSourceSection}
+                onChange={(e) => setPromoSourceSection(e.target.value)}
+                placeholder="all or A"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Input
+                label="Target Academic Year"
+                value={promoTargetYear}
+                onChange={(e) => setPromoTargetYear(e.target.value)}
+                placeholder="2027-28"
+                required
+              />
+              <Select value={promoTargetClass} onValueChange={setPromoTargetClass}>
+                <SelectTrigger label="Target Class">
+                  <SelectValue placeholder="Select target class" />
+                </SelectTrigger>
+                <SelectContent>
+                  {classes.map((c) => (
+                    <SelectItem key={`t-${c.id}`} value={c.gradeLabel || c.name}>
+                      {c.gradeLabel || c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                label="Target Section"
+                value={promoTargetSection}
+                onChange={(e) => setPromoTargetSection(e.target.value.toUpperCase())}
+                placeholder="A"
+                required
+              />
+            </div>
+
+            <Input
+              label="Promotion Reason"
+              value={promoReason}
+              onChange={(e) => setPromoReason(e.target.value)}
+              placeholder="Annual academic progression"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPromoteOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={
+                !promoSourceClass ||
+                !promoTargetClass ||
+                !promoTargetSection.trim() ||
+                !promoTargetYear.trim() ||
+                mutations.bulkPromote.isPending
+              }
+              isLoading={mutations.bulkPromote.isPending}
+              onClick={() => {
+                mutations.bulkPromote.mutate(
+                  {
+                    sourceClass: promoSourceClass,
+                    sourceSection:
+                      promoSourceSection.trim().toLowerCase() === 'all'
+                        ? undefined
+                        : promoSourceSection.trim(),
+                    targetClass: promoTargetClass,
+                    targetSection: promoTargetSection.trim().toUpperCase(),
+                    targetAcademicYear: promoTargetYear.trim(),
+                    reason: promoReason.trim() || undefined,
+                  },
+                  {
+                    onSuccess: () => {
+                      setPromoteOpen(false)
+                      refetch()
+                    },
+                  },
+                )
+              }}
+            >
+              Promote Students
             </Button>
           </DialogFooter>
         </DialogContent>

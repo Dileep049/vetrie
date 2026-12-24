@@ -10,6 +10,14 @@ function paramId(value: string | string[]): string {
   return Array.isArray(value) ? value[0] : value
 }
 
+router.get('/filter-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await staffService.getFilterOptions(req))
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.get('/:id/appraisal', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const cycle = typeof req.query.cycle === 'string' ? req.query.cycle : undefined
@@ -32,6 +40,15 @@ router.patch('/:id/documents', async (req: AuthRequest, res: Response, next: Nex
   try {
     const doc = await staffService.updateDocuments(req, paramId(req.params.id), req.body ?? {})
     sendSuccess(res, doc, 'Staff documents updated')
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch('/:id/academic-assignments', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const doc = await staffService.updateAcademicAssignments(req, paramId(req.params.id), req.body ?? {})
+    sendSuccess(res, doc, 'Academic assignments updated')
   } catch (err) {
     next(err)
   }

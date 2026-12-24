@@ -6,11 +6,19 @@ import { connectRedis } from './config/redis.js'
 import { env } from './config/env.js'
 import { logger } from './config/logger.js'
 import { ensureDefaultTimetableVersions } from './services/timetableMigration.service.js'
+import { ensureStudentParentAndEnquiryLinks } from './services/studentParentLink.service.js'
+import { reconcileStudentSynchronization } from './services/studentSynchronization.service.js'
+import { familyService } from './services/family.service.js'
 
 async function startServer(): Promise<void> {
   await connectDatabase()
   await connectRedis()
-  await ensureDefaultTimetableVersions()
+  if (env.RUN_STARTUP_RECONCILIATIONS === 'true') {
+    await ensureDefaultTimetableVersions()
+    await ensureStudentParentAndEnquiryLinks()
+    await reconcileStudentSynchronization()
+    await familyService.reconcile()
+  }
 
   const app = createApp()
   app.listen(env.PORT, () => {

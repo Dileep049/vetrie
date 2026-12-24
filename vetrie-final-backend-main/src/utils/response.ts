@@ -43,9 +43,12 @@ export class AppError extends Error {
 }
 
 export function parseListQuery(query: Record<string, unknown>) {
+  const isExport = query.export === 'true' || query.export === '1'
   const page = Math.max(1, Number(query.page) || 1)
-  const limit = Math.min(100, Math.max(1, Number(query.limit) || 10))
+  const maxLimit = isExport ? 5000 : 100
+  const limit = Math.min(maxLimit, Math.max(1, Number(query.limit) || 10))
   const search = typeof query.search === 'string' ? query.search.trim() : undefined
+  const searchBy = typeof query.searchBy === 'string' && query.searchBy.trim() ? query.searchBy.trim() : undefined
   const sortBy = typeof query.sortBy === 'string' ? query.sortBy : 'createdAt'
   const sortOrder: 'asc' | 'desc' = query.sortOrder === 'asc' ? 'asc' : 'desc'
   const status = typeof query.status === 'string' && query.status !== 'all' ? query.status : undefined
@@ -53,7 +56,7 @@ export function parseListQuery(query: Record<string, unknown>) {
   const extra: Record<string, string> = {}
   for (const [key, val] of Object.entries(query)) {
     if (
-      !['page', 'limit', 'search', 'sortBy', 'sortOrder', 'status'].includes(key) &&
+      !['page', 'limit', 'search', 'searchBy', 'export', 'sortBy', 'sortOrder', 'status'].includes(key) &&
       typeof val === 'string' &&
       val !== 'all'
     ) {
@@ -61,7 +64,7 @@ export function parseListQuery(query: Record<string, unknown>) {
     }
   }
 
-  return { page, limit, search, sortBy, sortOrder, status, extra }
+  return { page, limit, search, searchBy, sortBy, sortOrder, status, extra }
 }
 
 export function paginate<T>(items: T[], page: number, limit: number): PaginatedResult<T> {

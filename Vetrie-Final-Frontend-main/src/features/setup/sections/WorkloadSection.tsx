@@ -16,8 +16,8 @@ import {
   useWorkload,
 } from '../hooks/useSetupData'
 import { setupService } from '../services/setupService'
-import { Field, NativeSelect, Panel, PrerequisiteNotice, StaffSelect, Stat, StepIntro, TextInput } from '../components/fields'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { Field, NativeSelect, Panel, PrerequisiteNotice, SectionErrorState, StaffSelect, Stat, StepIntro, TextInput } from '../components/fields'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { isTemp, staffName, syncCollection, tempId } from '../utils/setupUtils'
 import type { Division, Grade, StaffDuty, Subject, WorkloadAllocation } from '../types'
 
@@ -194,7 +194,8 @@ export function WorkloadSection() {
   const { user } = useAuth()
   const workloadQ = useWorkload()
   const dutiesQ = useStaffDuties()
-  const { data: subjects = [] } = useSubjects()
+  const subjectsQ = useSubjects()
+  const subjects = useMemo(() => subjectsQ.data ?? [], [subjectsQ.data])
   const { data: departments = [] } = useDepartments()
   const { data: divisions = [] } = useDivisions()
   const { data: grades = [] } = useGrades()
@@ -216,7 +217,7 @@ export function WorkloadSection() {
     }
   }, [workloadQ.data, dutiesQ.data])
 
-  const { draft, setDraft, dirty, reload } = useDraft<WorkloadDraft>(source, 'workload')
+  const { draft, setDraft, dirty, reload, discard } = useDraft<WorkloadDraft>(source, 'workload')
   const savedById = useMemo(() => new Map((workloadQ.data ?? []).map((r) => [r.id, r])), [workloadQ.data])
   const run = useSaveRunner(reload)
 
@@ -248,7 +249,7 @@ export function WorkloadSection() {
 
   const lastSyncSigRef = useRef('')
   useEffect(() => {
-    if (!workloadQ.data || sync.isPending) return
+    if (!workloadQ.data || subjectsQ.isLoading || subjectsQ.isError || sync.isPending) return
     const subIds = subjects.map((s) => s.id).sort()
     const wlSubIds = workloadQ.data.map((r) => r.subjectId).sort()
     const sig = `${subIds.join(',')}::${wlSubIds.join(',')}`
@@ -260,7 +261,7 @@ export function WorkloadSection() {
       lastSyncSigRef.current = sig
       sync.mutate()
     }
-  }, [workloadQ.data, subjects, sync])
+  }, [workloadQ.data, subjectsQ.isLoading, subjectsQ.isError, subjects, sync])
 
   // Ensure stale localStorage drafts never hide newly added/refreshed curriculum subjects
   useEffect(() => {
@@ -310,6 +311,7 @@ export function WorkloadSection() {
       }, 'Staff workload & duties saved'),
     dirty,
     draft,
+    discard,
   )
 
   const gradeById = useMemo(() => new Map(grades.map((g) => [g.id, g])), [grades])
@@ -422,6 +424,20 @@ export function WorkloadSection() {
     }
     return [...map.values()].sort((a, b) => b.teachingLessons - a.teachingLessons)
   }, [draft, subjectById])
+
+  if (workloadQ.isError || dutiesQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load staff workload"
+        error={workloadQ.error ?? dutiesQ.error}
+        isRetrying={workloadQ.isFetching || dutiesQ.isFetching}
+        onRetry={() => {
+          void workloadQ.refetch()
+          void dutiesQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
 

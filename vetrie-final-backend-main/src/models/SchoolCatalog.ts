@@ -26,6 +26,7 @@ const listFields = Object.fromEntries(
 
 const schoolCatalogSchema = defineSchoolScopedSchema(
   {
+    schoolId: { type: String },
     preset: { type: String, default: 'default' },
     ...listFields,
   },

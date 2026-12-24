@@ -26,6 +26,7 @@ export interface ISchoolSetup {
 
 const schoolSetupSchema = defineSchoolScopedSchema(
   {
+    schoolId: { type: String },
     templateId: String,
     stepOverrides: {
       type: [{ id: String, enabled: Boolean, required: Boolean, locked: Boolean, order: Number }],

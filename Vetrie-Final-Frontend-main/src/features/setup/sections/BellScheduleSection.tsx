@@ -13,10 +13,10 @@ import {
   useSubjects,
   useWorkload,
 } from '../hooks/useSetupData'
-import { Field, NativeSelect, Panel, PrerequisiteNotice, Stat, StepIntro, TextInput } from '../components/fields'
+import { Field, NativeSelect, Panel, PrerequisiteNotice, SectionErrorState, Stat, StepIntro, TextInput } from '../components/fields'
 import { DivisionBreaksPanel } from '../components/DivisionBreaksPanel'
 import { validateDivisionBreaks } from '../utils/breakValidation'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { breakMinutes, isTemp, syncCollection, tempId, toMinutes, toTime, WEEKDAY_LABELS } from '../utils/setupUtils'
 import type { BellSchedule, DayTiming, TimetableDisplayPreferences } from '../types'
 
@@ -154,7 +154,14 @@ function scheduleBoundaryProblems(s: BellSchedule): string[] {
 }
 
 export function BellScheduleSection() {
-  const { year, isLoading: yearLoading } = useCurrentYear()
+  const {
+    year,
+    isLoading: yearLoading,
+    isError: yearError,
+    error: yearErrObj,
+    refetch: refetchYears,
+    isFetching: yearsFetching,
+  } = useCurrentYear()
   const schedulesQ = useBellSchedules()
   const { data: divisions = [] } = useDivisions()
   const { data: grades = [] } = useGrades()
@@ -201,7 +208,7 @@ export function BellScheduleSection() {
       : [defaultSchedule(year.id, '', 'School Default', year.weekends), ...normalized]
   }, [year, yearLoading, schedulesQ.data])
 
-  const { draft, setDraft, dirty, reload } = useDraft(source, 'timetable')
+  const { draft, setDraft, dirty, reload, discard } = useDraft(source, 'timetable')
   const run = useSaveRunner(reload)
   const hasUnsaved = !!draft?.some((s) => isTemp(s.id))
 
@@ -226,6 +233,7 @@ export function BellScheduleSection() {
       }, 'Timetable manager settings saved'),
     dirty || hasUnsaved,
     draft,
+    discard,
   )
 
   const sampleEntries = useMemo(() => {
@@ -264,6 +272,20 @@ export function BellScheduleSection() {
     }
     return list
   }, [grades, rooms, subjects, workload, staff, departments])
+
+  if (yearError || schedulesQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load bell schedule"
+        error={yearErrObj ?? schedulesQ.error}
+        isRetrying={yearsFetching || schedulesQ.isFetching}
+        onRetry={() => {
+          void refetchYears()
+          void schedulesQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
   if (!year) {

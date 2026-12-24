@@ -64,8 +64,8 @@ export const academicYearField = (label = 'Preferred academic year') =>
   z
     .string()
     .trim()
-    .min(1, `${label} is required`)
-    .regex(/^\d{4}$/, 'Enter a valid 4-digit year')
+    .min(2, `${label} is required`)
+    .refine((value) => /\d{4}/.test(value), 'Select or enter a valid academic year (e.g., 2026–2027)')
 
 export const pincodeField = () =>
   z

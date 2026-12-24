@@ -6,6 +6,8 @@ interface EmbedConfig {
   schoolName: string
   schoolLogo?: string
   enabled: boolean
+  academicYears?: string[]
+  classes?: string[]
   theme: {
     primaryColor?: string
     logoUrl?: string
@@ -66,7 +68,7 @@ export default function EmbedEnquiryPage() {
   }, [form])
 
   const onChange = (field: keyof typeof form) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }))
   }
@@ -161,12 +163,26 @@ export default function EmbedEnquiryPage() {
 
         <label className="block text-sm font-medium text-slate-700">
           Class / Grade interested *
-          <input
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            value={form.applyingForClass}
-            onChange={onChange('applyingForClass')}
-            required
-          />
+          {config.classes && config.classes.length > 0 ? (
+            <select
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              value={form.applyingForClass}
+              onChange={onChange('applyingForClass')}
+              required
+            >
+              <option value="">Select class / grade</option>
+              {config.classes.map((cls) => (
+                <option key={cls} value={cls}>{cls}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              value={form.applyingForClass}
+              onChange={onChange('applyingForClass')}
+              required
+            />
+          )}
         </label>
 
         <label className="block text-sm font-medium text-slate-700">
@@ -203,12 +219,25 @@ export default function EmbedEnquiryPage() {
 
         <label className="block text-sm font-medium text-slate-700">
           Preferred academic year
-          <input
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            value={form.preferredAcademicYear}
-            onChange={onChange('preferredAcademicYear')}
-            placeholder="e.g. 2026-27"
-          />
+          {config.academicYears && config.academicYears.length > 0 ? (
+            <select
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              value={form.preferredAcademicYear}
+              onChange={onChange('preferredAcademicYear')}
+            >
+              <option value="">Select academic year</option>
+              {config.academicYears.map((yr) => (
+                <option key={yr} value={yr}>{yr}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              value={form.preferredAcademicYear}
+              onChange={onChange('preferredAcademicYear')}
+              placeholder="e.g. 2026-27"
+            />
+          )}
         </label>
 
         <label className="block text-sm font-medium text-slate-700">

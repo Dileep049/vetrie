@@ -1,9 +1,9 @@
 import type { ReactNode, SelectHTMLAttributes } from 'react'
-import { ArrowRight, Info } from 'lucide-react'
+import { AlertCircle, ArrowRight, Info, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { FieldLabelIcon } from '@/components/ui/fieldLabelIcon'
-import { useWizardNavigation } from './SectionController'
+import { useWizardNavigation } from './sectionControllerHooks'
 import type { SetupStepId, StaffOption } from '../types'
 
 export function Field({
@@ -206,6 +206,40 @@ export function PrerequisiteNotice({
           {actionLabel} <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
         </Button>
       )}
+    </div>
+  )
+}
+
+export function SectionErrorState({
+  title = 'Unable to load section',
+  error,
+  onRetry,
+  isRetrying,
+}: {
+  title?: string
+  error?: unknown
+  onRetry: () => void
+  isRetrying?: boolean
+}) {
+  const message =
+    error instanceof Error && error.message
+      ? error.message
+      : 'Something went wrong while loading data from the server.'
+  return (
+    <div
+      role="alert"
+      className="rounded-2xl border border-[var(--color-danger)]/30 bg-[var(--color-card)] p-8 text-center shadow-[var(--shadow-sm)] space-y-3"
+    >
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-danger)]/10 text-[var(--color-danger)]">
+        <AlertCircle className="h-5 w-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-base font-semibold text-[var(--color-foreground)]">{title}</p>
+        <p className="mx-auto max-w-md text-sm text-[var(--color-muted)]">{message}</p>
+      </div>
+      <Button type="button" variant="outline" size="sm" isLoading={isRetrying} onClick={onRetry}>
+        <RotateCcw className="mr-1.5 h-4 w-4" /> Retry
+      </Button>
     </div>
   )
 }

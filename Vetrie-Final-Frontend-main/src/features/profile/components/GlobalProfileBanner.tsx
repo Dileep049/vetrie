@@ -80,7 +80,7 @@ export function GlobalProfileBanner({
               e.currentTarget.src = authCampusPhoto
             }
           }}
-          className="h-full w-full object-cover object-[center_45%] opacity-100"
+          className="vetriea-banner-motion h-full w-full object-cover object-[center_45%] opacity-100"
         />
         {/* Left-edge feather scrim ONLY so text stays readable on left while right school building stays 100% natural, bright & sharp */}
         <div

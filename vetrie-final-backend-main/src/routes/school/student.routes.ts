@@ -5,7 +5,12 @@ import { studentService } from '../../services/student.service.js'
 import { studentHealthService } from '../../services/studentHealth.service.js'
 import { studentStatusService } from '../../services/studentStatus.service.js'
 import { studentFinanceService } from '../../services/studentFinance.service.js'
-import { sendSuccess } from '../../utils/response.js'
+import {
+  getEnrollmentConfiguration,
+  getSubjectRoster,
+  reconcileStudentSynchronization,
+} from '../../services/studentSynchronization.service.js'
+import { AppError, sendSuccess } from '../../utils/response.js'
 
 const router = Router()
 
@@ -16,6 +21,98 @@ function paramId(value: string | string[]): string {
 router.get('/filter-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await studentService.getFilterOptions(req))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/roster', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await getSubjectRoster(req, req.query as Record<string, unknown>))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/sync/reconcile', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    if (!req.user || !['admin', 'super_admin', 'principal'].includes(req.user.role)) {
+      throw new AppError(403, 'Only administrators or principals can run synchronization reconciliation')
+    }
+    const scope = {
+      tenantId: req.user.tenantId,
+      schoolId: req.user.schoolId,
+    }
+    sendSuccess(res, await reconcileStudentSynchronization(scope), 'Synchronization reconciliation complete')
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/registration-sources/enquiries', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await studentService.listRegistrationEnquiries(req, req.query as Record<string, unknown>))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/registration-sources/admissions', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await studentService.listRegistrationAdmissions(req, req.query as Record<string, unknown>))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/check-matches', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await studentService.checkRegistrationMatches(req, req.body ?? {}))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/:id/parents', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const profile = await studentService.linkParent(req, paramId(req.params.id), req.body ?? {})
+    sendSuccess(res, profile, 'Parent linked to student', 201)
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch('/:id/parents/:linkId', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const profile = await studentService.updateParentLink(
+      req,
+      paramId(req.params.id),
+      paramId(req.params.linkId),
+      req.body ?? {},
+    )
+    sendSuccess(res, profile, 'Parent link updated')
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.delete('/:id/parents/:linkId', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const profile = await studentService.unlinkParent(
+      req,
+      paramId(req.params.id),
+      paramId(req.params.linkId),
+    )
+    sendSuccess(res, profile, 'Parent unlinked from student')
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/:id/link-enquiry', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const profile = await studentService.linkEnquiry(req, paramId(req.params.id), req.body ?? {})
+    sendSuccess(res, profile, 'Enquiry linked to student')
   } catch (err) {
     next(err)
   }
@@ -32,6 +129,75 @@ router.get('/me/profile', async (req: AuthRequest, res: Response, next: NextFunc
 router.get('/:id/profile', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await studentService.getProfile(req, paramId(req.params.id)))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/:id/enrollment-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(
+      res,
+      await getEnrollmentConfiguration(req, paramId(req.params.id), req.query as Record<string, unknown>),
+    )
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/:id/enrollments/history', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await studentService.getEnrollmentHistory(req, paramId(req.params.id)))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/:id/documents/:docKey/download', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const file = await studentService.getProtectedDocumentFile(
+      req,
+      paramId(req.params.id),
+      paramId(req.params.docKey),
+    )
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+    res.sendFile(file.filePath)
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.post('/:id/discipline', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const created = await studentService.addDisciplineIncident(req, paramId(req.params.id), req.body ?? {})
+    sendSuccess(res, created, 'Discipline incident recorded', 201)
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch('/:id/discipline/:eventId', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const updated = await studentService.updateDisciplineIncident(
+      req,
+      paramId(req.params.id),
+      paramId(req.params.eventId),
+      req.body ?? {},
+    )
+    sendSuccess(res, updated, 'Discipline incident updated')
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.delete('/:id/discipline/:eventId', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    await studentService.deleteDisciplineIncident(
+      req,
+      paramId(req.params.id),
+      paramId(req.params.eventId),
+    )
+    sendSuccess(res, null, 'Discipline incident deleted')
   } catch (err) {
     next(err)
   }
@@ -76,6 +242,20 @@ router.post('/:id/communication', async (req: AuthRequest, res: Response, next: 
 router.get('/:id/health', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await studentHealthService.getHealth(req, paramId(req.params.id)))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/:id/health/attachments/download', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const file = await studentHealthService.getProtectedHealthAttachment(
+      req,
+      paramId(req.params.id),
+      String(req.query.url || ''),
+    )
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+    res.sendFile(file.filePath)
   } catch (err) {
     next(err)
   }

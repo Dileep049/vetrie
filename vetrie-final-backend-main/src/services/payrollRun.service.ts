@@ -8,7 +8,13 @@ import { LeaveModel } from '../models/Leave.js'
 import { StaffAttendanceModel } from '../models/StaffAttendance.js'
 import { User } from '../models/User.js'
 import { withTimestamps } from '../models/base.js'
-import { AppError } from '../utils/response.js'
+import { AppError, paginate, parseListQuery, sortItems } from '../utils/response.js'
+import {
+  matchesDateExact,
+  matchesSelectExact,
+  matchesTextPartial,
+  resolveAllowlistedSearchBy,
+} from '../utils/fieldSearch.js'
 import { createEntityService } from './base/entity.service.js'
 import { notificationService } from './notification.service.js'
 
@@ -27,8 +33,49 @@ function monthRange(month: string) {
   return { start, end }
 }
 
+const PAYROLL_RUN_SEARCH_FIELDS = new Set(['all', 'label', 'month', 'processedAt', 'status'])
+
 export const payrollRunService = {
   ...base,
+
+  async list(req: AuthRequest, query: Record<string, unknown> = {}) {
+    const { page, limit, search, searchBy: rawSearchBy, sortBy, sortOrder, status } = parseListQuery(query)
+    const tenantFilter = buildTenantFilter(req)
+    if (req.user?.role !== 'super_admin' && !tenantFilter.tenantId) {
+      throw new AppError(403, 'Tenant scope required')
+    }
+
+    const filter: Record<string, unknown> = { ...tenantFilter }
+    if (status) filter.status = status
+
+    let items = (await PayrollRunModel.find(filter).lean()) as unknown as Record<string, unknown>[]
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = resolveAllowlistedSearchBy(rawSearchBy ?? query.searchBy, PAYROLL_RUN_SEARCH_FIELDS)
+      items = items.filter((run) => {
+        switch (searchBy) {
+          case 'label':
+            return matchesTextPartial(run.label, q) || matchesTextPartial(run.title, q)
+          case 'month':
+            return matchesTextPartial(run.month, q)
+          case 'processedAt':
+            return matchesDateExact(run.processedAt, q)
+          case 'status':
+            return matchesSelectExact(run.status, q)
+          default:
+            return (
+              matchesTextPartial(run.label, q) ||
+              matchesTextPartial(run.title, q) ||
+              matchesTextPartial(run.month, q) ||
+              matchesTextPartial(run.status, q)
+            )
+        }
+      })
+    }
+
+    const sorted = sortItems(items, sortBy, sortOrder)
+    return paginate(sorted, page, limit)
+  },
 
   async process(req: AuthRequest, id: string) {
     const tenantFilter = buildTenantFilter(req)

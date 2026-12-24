@@ -297,7 +297,6 @@ const schema = defineSchoolScopedSchema(
     notes: String,
   },
   'hr_requisitions',
-  [{ status: 1 }, { department: 1 }, { requisitionNumber: 1 }],
 )
 
 export const HrRequisitionModel = model<IHrRequisition>('HrRequisition', schema)

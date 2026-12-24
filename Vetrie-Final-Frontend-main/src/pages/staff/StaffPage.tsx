@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { ArrowRight, UserPlus, Pencil, Trash2, Mail, Phone, FolderOpen } from 'lucide-react'
+import { useState, useCallback, useMemo } from 'react'
+import { ArrowRight, UserPlus, Pencil, Trash2, Mail, Phone, FolderOpen, GraduationCap } from 'lucide-react'
 import type { StaffLifecycleAction, StaffMember } from '@/features/school/types/staff'
 import {
   getStaffLifecycleActionsForRole,
@@ -10,15 +10,19 @@ import type { TableColumn } from '@/types/common'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
-import { useStaff, useStaffMutations } from '@/features/school/hooks/useSchool'
+import { useStaff, useStaffFilterOptions, useStaffMutations } from '@/features/school/hooks/useSchool'
+import { schoolService } from '@/features/school/services/schoolService'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import { buildHrSearchFields, HR_EMPLOYMENT_STATUS_OPTIONS } from '@/constants/searchFieldConfigs'
 import { StaffFormDialog } from '@/features/school/components/StaffFormDialog'
 import { StaffLifecycleActionDialog } from '@/features/school/components/StaffLifecycleActionDialog'
 import { StaffDocumentsDialog } from '@/features/school/components/StaffDocumentsDialog'
+import { StaffAcademicAssignmentsDialog } from '@/features/school/components/StaffAcademicAssignmentsDialog'
 import { StaffLifecycleBadge, StaffStatusBadge } from '@/features/school/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  AdvancedSearch,
+  Button, Card, CardContent, DataTable, exportToCsv, RowActionsMenu, DropdownMenuItem,
   ConfirmDialog, Avatar, AvatarFallback,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
@@ -31,7 +35,9 @@ export default function StaffPage() {
   const role = user?.role ?? ''
 
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [searchBy, setSearchBy] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
@@ -41,12 +47,39 @@ export default function StaffPage() {
   const [lifecycleTarget, setLifecycleTarget] = useState<StaffMember | null>(null)
   const [lifecycleAction, setLifecycleAction] = useState<StaffLifecycleAction | null>(null)
   const [docsTarget, setDocsTarget] = useState<StaffMember | null>(null)
+  const [assignmentsTarget, setAssignmentsTarget] = useState<StaffMember | null>(null)
 
-  const { data, isLoading, isError, refetch } = useStaff({
-    ...scope, page, limit: 10, search, sortBy, sortOrder,
+  const { data: hrFilterOptions } = useStaffFilterOptions(scope)
+  const queryParams = {
+    ...scope,
+    page,
+    limit: 10,
+    search: appliedSearch || undefined,
+    searchBy: appliedSearch ? searchBy : undefined,
+    sortBy,
+    sortOrder,
     status: statusFilter !== 'all' ? statusFilter : undefined,
-  })
+  }
+  const { data, isLoading, isFetching, isError, refetch } = useStaff(queryParams)
   const { create, update, remove, lifecycle } = useStaffMutations()
+
+  const searchFields = useMemo(() => buildHrSearchFields(hrFilterOptions), [hrFilterOptions])
+  const activeFilterCount = (appliedSearch ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)
+
+  const handleSearchByChange = (nextBy: string) => {
+    setSearchBy(nextBy)
+    setSearchInput('')
+    setAppliedSearch('')
+    setPage(1)
+  }
+
+  const handleReset = () => {
+    setSearchBy('all')
+    setSearchInput('')
+    setAppliedSearch('')
+    setStatusFilter('all')
+    setPage(1)
+  }
 
   const handleSort = useCallback((col: string) => {
     if (sortBy === col) setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'))
@@ -58,6 +91,7 @@ export default function StaffPage() {
   const columns: TableColumn<StaffMember>[] = [
     {
       id: 'name', header: 'Employee', sortable: true,
+      exportValue: (row) => `${row.firstName} ${row.lastName ?? ''} (${row.employeeId})`.trim(),
       cell: (row) => (
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
@@ -74,6 +108,7 @@ export default function StaffPage() {
     {
       id: 'designation',
       header: 'Designation & Academic Roles',
+      exportValue: (row) => row.designation,
       cell: (row) => (
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -107,21 +142,23 @@ export default function StaffPage() {
         </div>
       ),
     },
-    { id: 'email', header: 'Contact', cell: (row) => (
+    { id: 'email', header: 'Contact', exportValue: (row) => `${row.email} / ${row.phone}`, cell: (row) => (
       <div className="text-sm">
         <p>{row.email}</p>
         <p className="text-xs text-[var(--color-muted)]">{row.phone}</p>
       </div>
     )},
-    { id: 'status', header: 'Status', cell: (row) => <StaffStatusBadge status={row.status} /> },
+    { id: 'status', header: 'Status', exportValue: (row) => row.status, cell: (row) => <StaffStatusBadge status={row.status} /> },
     {
       id: 'lifecycle',
       header: 'Lifecycle',
+      exportValue: (row) => getStaffLifecyclePhase(row),
       cell: (row) => <StaffLifecycleBadge phase={getStaffLifecyclePhase(row)} />,
     },
     {
       id: 'appraisal',
       header: 'Latest rating',
+      exportValue: (row) => (row.appraisalRating ? `${row.appraisalRating}${row.appraisalBand ? ` · ${row.appraisalBand}` : ''}` : '—'),
       cell: (row) => (
         <span className="text-sm">
           {row.appraisalRating
@@ -130,7 +167,7 @@ export default function StaffPage() {
         </span>
       ),
     },
-    { id: 'joiningDate', header: 'Joined', sortable: true, cell: (row) => formatDate(row.joiningDate) },
+    { id: 'joiningDate', header: 'Joined', sortable: true, exportValue: (row) => formatDate(row.joiningDate), cell: (row) => formatDate(row.joiningDate) },
   ]
 
   return (
@@ -153,9 +190,6 @@ export default function StaffPage() {
             isLoading={isLoading}
             isError={isError}
             onRetry={refetch}
-            searchPlaceholder="Search staff..."
-            searchValue={search}
-            onSearch={setSearch}
             page={page}
             totalPages={data?.meta.totalPages ?? 1}
             onPageChange={setPage}
@@ -163,20 +197,46 @@ export default function StaffPage() {
             sortOrder={sortOrder}
             onSort={handleSort}
             exportFilename="staff"
+            onExport={async () => {
+              const res = await schoolService.getStaff({ ...queryParams, page: 1, limit: 5000, export: true })
+              exportToCsv(res.data, columns, 'staff')
+            }}
+            activeFilterCount={activeFilterCount}
+            advancedSearch={
+              <AdvancedSearch
+                fields={searchFields}
+                searchBy={searchBy}
+                searchValue={searchInput}
+                onSearchByChange={handleSearchByChange}
+                onSearchValueChange={(val) => {
+                  setSearchInput(val)
+                  const activeType = searchFields.find((f) => f.value === searchBy)?.inputType
+                  if (activeType === 'select' || activeType === 'date' || val === '') {
+                    setAppliedSearch(val)
+                    setPage(1)
+                  }
+                }}
+                onSearch={() => {
+                  setAppliedSearch(searchInput.trim())
+                  setPage(1)
+                }}
+                onReset={handleReset}
+                isFetching={isFetching}
+              />
+            }
             toolbar={
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+                <SelectTrigger className="w-[140px] h-10 rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="on_leave">On Leave</SelectItem>
-                  <SelectItem value="resigned">Resigned</SelectItem>
-                  <SelectItem value="terminated">Terminated</SelectItem>
+                  {HR_EMPLOYMENT_STATUS_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             }
-            emptyTitle="No staff members"
-            emptyDescription="Add employees to your school directory."
+            emptyTitle={activeFilterCount > 0 ? 'No matching records found' : 'No staff members'}
+            emptyDescription={activeFilterCount > 0 ? 'Try changing your search field or resetting filters.' : 'Add employees to your school directory.'}
             renderMobileCard={(row) => {
               const actions = lifecycleActionsFor(row)
               return (
@@ -207,6 +267,11 @@ export default function StaffPage() {
                     {can('staff.update') && (
                       <Button size="sm" variant="outline" className="flex-1" onClick={() => setDocsTarget(row)}>
                         <FolderOpen className="h-3.5 w-3.5 mr-1" /> Docs
+                      </Button>
+                    )}
+                    {can('staff.update') && (
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => setAssignmentsTarget(row)}>
+                        <GraduationCap className="h-3.5 w-3.5 mr-1" /> Assignments
                       </Button>
                     )}
                     {actions[0] && (
@@ -241,6 +306,11 @@ export default function StaffPage() {
                       <FolderOpen className="mr-2 h-4 w-4" /> HR documents
                     </DropdownMenuItem>
                   )}
+                  {can('staff.update') && (
+                    <DropdownMenuItem onClick={() => setAssignmentsTarget(row)}>
+                      <GraduationCap className="mr-2 h-4 w-4" /> Academic Assignments
+                    </DropdownMenuItem>
+                  )}
                   {can('staff.delete') && (
                     <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
                       <Trash2 className="mr-2 h-4 w-4" /> Delete
@@ -257,6 +327,7 @@ export default function StaffPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         staff={editing}
+        onOpenAcademicAssignments={(member) => setAssignmentsTarget(member)}
         isLoading={create.isPending || update.isPending}
         onSubmit={(formData) => {
           const payload = {
@@ -297,6 +368,13 @@ export default function StaffPage() {
         staff={docsTarget}
         onClose={() => setDocsTarget(null)}
         onSaved={() => { setDocsTarget(null); refetch() }}
+      />
+
+      <StaffAcademicAssignmentsDialog
+        open={!!assignmentsTarget}
+        staff={assignmentsTarget}
+        onClose={() => setAssignmentsTarget(null)}
+        onSaved={() => { setAssignmentsTarget(null); refetch() }}
       />
 
       <ConfirmDialog

@@ -8,6 +8,7 @@ import { canViewStudentSensitive } from '@/features/school/types/student'
 import type { Student } from '@/features/school/types/student'
 import { StudentHubShell } from '@/features/school/components/student-hub/StudentHubShell'
 import { StudentFormDialog } from '@/features/school/components/StudentFormDialog'
+import { toStudentParentInputs } from '@/features/school/utils/studentParentUtils'
 
 export default function StudentHubLayout() {
   const { studentId = '' } = useParams<{ studentId: string }>()
@@ -48,11 +49,12 @@ export default function StudentHubLayout() {
         onOpenChange={setFormOpen}
         student={editing}
         parents={parents}
+        initialLinkedParents={data?.parents}
         tenantId={scope.tenantId}
         schoolId={scope.schoolId}
         canEditSensitive={canSensitive}
         isLoading={update.isPending}
-        onSubmit={(formData) => {
+        onSubmit={(formData, linkedParents) => {
           if (!editing) return
           const {
             subjects: _subjects,
@@ -66,17 +68,25 @@ export default function StudentHubLayout() {
             specialNeeds: _specialNeeds,
             ...formRest
           } = formData
-          const selectedParent = parents.find((p) => p.id === formRest.parentId)
-          const payload: Partial<Student> = {
+          const primaryDraft = linkedParents.find((p) => p.isPrimary) ?? linkedParents[0]
+          const primaryName = primaryDraft?.existingParent
+            ? `${primaryDraft.existingParent.firstName ?? ''} ${primaryDraft.existingParent.lastName ?? ''}`.trim()
+            : primaryDraft?.newParent?.fullName
+          const payload: Partial<Student> & { parents?: ReturnType<typeof toStudentParentInputs> } = {
             ...formRest,
             ...scope,
             studentCode: formData.studentCode || formData.admissionNumber,
             email: formData.email,
             phone: formData.phone || undefined,
-            parentId: formData.parentId || undefined,
-            parentName: selectedParent
-              ? `${selectedParent.firstName} ${selectedParent.lastName}`
-              : editing.parentName,
+            parentId: primaryDraft?.parentId || formRest.parentId || undefined,
+            parentName: primaryName || editing.parentName,
+            guardianName: primaryName || formRest.guardianName,
+            guardianPhone:
+              primaryDraft?.existingParent?.phone ||
+              primaryDraft?.newParent?.phone ||
+              formRest.guardianPhone,
+            guardianRelation: primaryDraft?.relationship || formRest.guardianRelation,
+            parents: toStudentParentInputs(linkedParents),
             enrollmentDate: new Date(formData.enrollmentDate).toISOString(),
             dateOfBirth: formData.dateOfBirth,
             emergencyContacts: formData.emergencyContacts

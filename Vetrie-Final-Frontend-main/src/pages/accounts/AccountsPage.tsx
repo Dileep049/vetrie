@@ -19,7 +19,7 @@ import {
 export default function AccountsPage() {
   const scope = useTenantScope()
   const { user } = useAuth()
-  const { can } = usePermissions()
+  const { canEditFees } = usePermissions()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -76,12 +76,22 @@ export default function AccountsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Accounts"
-        description="Income, expenses, and financial ledger."
-        actions={can('accounts.create') && (
-          <Button onClick={() => { setEditing(null); setFormOpen(true) }}>
-            <Plus className="h-4 w-4 mr-2" /> New Transaction
-          </Button>
-        )}
+        description={
+          canEditFees
+            ? 'Income, expenses, and financial ledger.'
+            : 'Income, expenses, and financial ledger (View-only access · Managed by Accounts Team).'
+        }
+        actions={
+          canEditFees ? (
+            <Button onClick={() => { setEditing(null); setFormOpen(true) }}>
+              <Plus className="h-4 w-4 mr-2" /> New Transaction
+            </Button>
+          ) : (
+            <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-semibold text-[var(--color-muted)]">
+              View-Only Access
+            </span>
+          )
+        }
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -176,8 +186,8 @@ export default function AccountsPage() {
               <TableRowActions
                 editLabel="Edit transaction"
                 deleteLabel="Delete transaction"
-                onEdit={can('accounts.update') ? () => { setEditing(row); setFormOpen(true) } : undefined}
-                onDelete={can('accounts.delete') ? () => setDeleting(row) : undefined}
+                onEdit={canEditFees ? () => { setEditing(row); setFormOpen(true) } : undefined}
+                onDelete={canEditFees ? () => setDeleting(row) : undefined}
               />
             )}
           />

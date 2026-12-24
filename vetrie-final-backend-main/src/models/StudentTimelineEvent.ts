@@ -26,6 +26,13 @@ export interface IStudentTimelineEvent {
   description?: string
   occurredAt: string
   recordedBy?: string
+  recordedByUserId?: string
+  category?: string
+  confidentiality?: 'standard' | 'restricted' | 'highly_confidential'
+  publishedToParent?: boolean
+  publishedToStudent?: boolean
+  allowedRoleSlugs?: string[]
+  allowedUserIds?: string[]
   metadata?: Record<string, unknown>
   createdAt: string
   updatedAt: string
@@ -39,6 +46,18 @@ const schema = defineSchoolScopedSchema(
     description: String,
     occurredAt: { type: String, required: true, index: true },
     recordedBy: String,
+    recordedByUserId: String,
+    category: { type: String, index: true },
+    confidentiality: {
+      type: String,
+      enum: ['standard', 'restricted', 'highly_confidential'],
+      default: 'standard',
+      index: true,
+    },
+    publishedToParent: { type: Boolean, default: false },
+    publishedToStudent: { type: Boolean, default: false },
+    allowedRoleSlugs: { type: [String], default: undefined },
+    allowedUserIds: { type: [String], default: undefined },
     metadata: { type: Object },
   },
   'student_timeline_events',

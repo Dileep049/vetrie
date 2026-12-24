@@ -7,6 +7,7 @@ import { DepartmentModel } from '../models/Department.js'
 import { DivisionModel } from '../models/Division.js'
 import { RoomModel } from '../models/Room.js'
 import { SchoolModel } from '../models/School.js'
+import { BRAND_NAME } from '../constants/brand.js'
 import { SchoolClassModel } from '../models/SchoolClass.js'
 import { SchoolSetupModel } from '../models/SchoolSetup.js'
 import { StaffModel } from '../models/Staff.js'
@@ -66,7 +67,7 @@ export async function loadSampleSchoolData(
     { id: scope.schoolId },
     {
       $set: {
-        name: school?.name || 'VETRIE International Academy',
+        name: school?.name || `${BRAND_NAME} International Academy`,
         principalId: school?.principalId || pickStaff(0),
         vicePrincipalId: school?.vicePrincipalId || pickStaff(1),
         isSetupCompleted: false,

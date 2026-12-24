@@ -1,25 +1,14 @@
-import { useState, useCallback, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  BadgeCheck,
-  Calendar,
-  Eye,
-  FileText,
-  GraduationCap,
-  Hash,
-  Layers,
-  Mail,
-  Pencil,
-  Phone,
-  Search,
-  ShieldCheck,
-  User,
-  UserCheck,
-  UserPlus,
-  Users,
-} from 'lucide-react'
-import type { Student } from '@/features/school/types/student'
-import { canViewStudentSensitive, STUDENT_STATUS_LABELS } from '@/features/school/types/student'
+import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Eye, Pencil, UserPlus } from 'lucide-react'
+import type {
+  RegistrationSourcePayload,
+  Student,
+  StudentRegistrationPayload,
+} from '@/features/school/types/student'
+import type { Admission } from '@/features/school/types/admission'
+import type { Parent } from '@/features/school/types/parent'
+import { canViewStudentSensitive } from '@/features/school/types/student'
 import type { TableColumn } from '@/types/common'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
@@ -30,21 +19,37 @@ import {
   useStudentMutations,
   useAllParents,
 } from '@/features/school/hooks/useSchool'
+import {
+  schoolService,
+  type StudentMatchCheckResult,
+} from '@/features/school/services/schoolService'
+import { ApiError } from '@/lib/http'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import {
-  AdvancedSearchFilters,
-  type SearchFieldConfig,
-} from '@/features/school/components/AdvancedSearchFilters'
-import { StudentFormDialog } from '@/features/school/components/StudentFormDialog'
+  buildStudentSearchFields,
+  buildStudentStatusOptions,
+} from '@/constants/searchFieldConfigs'
+import { StudentFormDialog, type StudentFormData } from '@/features/school/components/StudentFormDialog'
+import {
+  toStudentParentInputs,
+  type StudentParentDraft,
+} from '@/features/school/utils/studentParentUtils'
+import { StudentRegistrationChooserDialog } from '@/features/school/components/StudentRegistrationChooserDialog'
+import { EnquiryPickerDialog } from '@/features/school/components/EnquiryPickerDialog'
+import { AdmissionPickerDialog } from '@/features/school/components/AdmissionPickerDialog'
+import { ExistingEnquiryMatchDialog } from '@/features/school/components/ExistingEnquiryMatchDialog'
 import { StudentStatusBadge } from '@/features/school/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, TableRowActions,
+  AdvancedSearch,
+  Button, Card, CardContent, DataTable, exportToCsv, TableRowActions,
   ConfirmDialog, UserAvatar,
+  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
 export default function StudentsPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const scope = useTenantScope()
   const { user } = useAuth()
   const { can } = usePermissions()
@@ -52,100 +57,103 @@ export default function StudentsPage() {
   const [searchBy, setSearchBy] = useState('all')
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
-  const [classFilter, setClassFilter] = useState('all')
-  const [sectionFilter, setSectionFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
   const [formOpen, setFormOpen] = useState(false)
+  const [chooserOpen, setChooserOpen] = useState(false)
+  const [enquiryPickerOpen, setEnquiryPickerOpen] = useState(false)
+  const [admissionPickerOpen, setAdmissionPickerOpen] = useState(false)
+  const [draftKey, setDraftKey] = useState(0)
+  const [initialValues, setInitialValues] = useState<Partial<StudentFormData> | undefined>()
+  const [initialParents, setInitialParents] = useState<StudentParentDraft[] | undefined>()
+  const [registrationSource, setRegistrationSource] = useState<RegistrationSourcePayload | undefined>()
+  const [importedAdmission, setImportedAdmission] = useState<Admission | null>(null)
+  const [prefillBanner, setPrefillBanner] = useState<string | null>(null)
+  const [checkingMatches, setCheckingMatches] = useState(false)
+  const [matchResult, setMatchResult] = useState<StudentMatchCheckResult | null>(null)
+  const [pendingDirectPayload, setPendingDirectPayload] = useState<StudentRegistrationPayload | null>(null)
   const [editing, setEditing] = useState<Student | null>(null)
   const [deleting, setDeleting] = useState<Student | null>(null)
+  const [forceDeletePrompt, setForceDeletePrompt] = useState<Student | null>(null)
 
   const openStudent = useCallback((id: string) => {
     navigate(`/students/${id}/profile`)
   }, [navigate])
 
   const { data: filterOptions } = useStudentFilterOptions(scope)
-  const { data, isLoading, isFetching, isError, refetch } = useStudents({
+  const queryParams = {
     ...scope,
     page,
     limit: 10,
     search: appliedSearch || undefined,
     searchBy: appliedSearch ? searchBy : undefined,
-    class: classFilter !== 'all' ? classFilter : undefined,
-    section: sectionFilter !== 'all' ? sectionFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
     sortBy,
     sortOrder,
-  })
+  }
+  const { data, isLoading, isFetching, isError, refetch } = useStudents(queryParams)
   const { data: parents = [] } = useAllParents(scope)
   const { create, update, remove } = useStudentMutations()
 
-  const statusSelectOptions = useMemo(() => {
-    const keys = new Set<string>([
-      ...Object.keys(STUDENT_STATUS_LABELS),
-      ...(filterOptions?.statuses ?? []),
-    ])
-    return [...keys].map((s) => ({
-      value: s,
-      label: STUDENT_STATUS_LABELS[s as keyof typeof STUDENT_STATUS_LABELS] ?? s,
-    }))
-  }, [filterOptions?.statuses])
+  useEffect(() => {
+    const action = searchParams.get('action')
+    const linkedParentId = searchParams.get('parentId')
+    if (action !== 'new' && !linkedParentId) return
+    const matchedParent = linkedParentId ? parents.find((p) => p.id === linkedParentId) : undefined
+    if (linkedParentId && !matchedParent && parents.length === 0) return
 
-  const genderSelectOptions = useMemo(() => {
-    const list = filterOptions?.genders?.length ? filterOptions.genders : ['male', 'female', 'other']
-    return list.map((g) => ({ value: g, label: g.charAt(0).toUpperCase() + g.slice(1) }))
-  }, [filterOptions?.genders])
+    setEditing(null)
+    setImportedAdmission(null)
+    setRegistrationSource({ mode: 'direct' })
+    setInitialValues(undefined)
+    if (matchedParent) {
+      setInitialParents([
+        {
+          key: `param-${matchedParent.id}`,
+          parentId: matchedParent.id,
+          existingParent: matchedParent,
+          relationship: matchedParent.relation || 'guardian',
+          isPrimary: true,
+        },
+      ])
+      setPrefillBanner(`Pre-linked Parent: ${matchedParent.firstName} ${matchedParent.lastName} (${matchedParent.phone})`)
+    } else {
+      setInitialParents([])
+      setPrefillBanner(null)
+    }
+    setDraftKey((k) => k + 1)
+    setFormOpen(true)
 
-  const studentSearchFields = useMemo<SearchFieldConfig[]>(
-    () => [
-      { value: 'all', label: 'All Fields', placeholder: 'Search by name, code, roll no., email, parent...', icon: Search, inputType: 'text' },
-      { value: 'studentName', label: 'Student Name', placeholder: 'Enter Student Name', icon: User, inputType: 'text' },
-      { value: 'studentCode', label: 'Student ID / Code', placeholder: 'Enter Student ID / Code', icon: BadgeCheck, inputType: 'text' },
-      { value: 'admissionNumber', label: 'Admission Number', placeholder: 'Enter Admission Number', icon: FileText, inputType: 'text' },
-      { value: 'rollNumber', label: 'Roll Number', placeholder: 'Enter Roll Number', icon: Hash, inputType: 'text' },
-      { value: 'class', label: 'Class', placeholder: 'Enter Class (e.g. 10)', icon: GraduationCap, inputType: 'text' },
-      { value: 'section', label: 'Section', placeholder: 'Enter Section (e.g. A)', icon: Layers, inputType: 'text' },
-      { value: 'parentName', label: 'Parent Name', placeholder: 'Enter Parent Name', icon: Users, inputType: 'text' },
-      { value: 'phone', label: 'Mobile Number', placeholder: 'Enter Mobile Number', icon: Phone, inputType: 'tel' },
-      { value: 'email', label: 'Email Address', placeholder: 'Enter Email Address', icon: Mail, inputType: 'email' },
-      { value: 'gender', label: 'Gender', placeholder: 'Select Gender', icon: UserCheck, inputType: 'select', selectOptions: genderSelectOptions },
-      { value: 'enrollmentDate', label: 'Enrollment Date', placeholder: 'Select Enrollment Date', icon: Calendar, inputType: 'date' },
-      { value: 'status', label: 'Status', placeholder: 'Select Status', icon: ShieldCheck, inputType: 'select', selectOptions: statusSelectOptions },
-    ],
-    [genderSelectOptions, statusSelectOptions],
+    const next = new URLSearchParams(searchParams)
+    next.delete('action')
+    next.delete('parentId')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, parents, setSearchParams])
+
+  const statusSelectOptions = useMemo(
+    () => buildStudentStatusOptions(filterOptions),
+    [filterOptions],
   )
 
-  const availableSections = useMemo(() => {
-    if (classFilter !== 'all' && filterOptions?.classSections?.[classFilter]) {
-      return filterOptions.classSections[classFilter]
-    }
-    return filterOptions?.sections ?? []
-  }, [classFilter, filterOptions])
+  const studentSearchFields = useMemo(
+    () => buildStudentSearchFields(filterOptions),
+    [filterOptions],
+  )
 
-  const activeFilterCount =
-    (appliedSearch ? 1 : 0) +
-    (classFilter !== 'all' ? 1 : 0) +
-    (sectionFilter !== 'all' ? 1 : 0) +
-    (statusFilter !== 'all' ? 1 : 0)
+  const activeFilterCount = (appliedSearch ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)
 
   const handleSearchByChange = (nextBy: string) => {
-    const prevType = studentSearchFields.find((f) => f.value === searchBy)?.inputType
-    const nextType = studentSearchFields.find((f) => f.value === nextBy)?.inputType
     setSearchBy(nextBy)
-    if (prevType !== nextType || nextType === 'select') {
-      setSearchInput('')
-      setAppliedSearch('')
-      setPage(1)
-    }
+    setSearchInput('')
+    setAppliedSearch('')
+    setPage(1)
   }
 
-  const handleClearFilters = () => {
+  const handleReset = () => {
     setSearchBy('all')
     setSearchInput('')
     setAppliedSearch('')
-    setClassFilter('all')
-    setSectionFilter('all')
     setStatusFilter('all')
     setPage(1)
   }
@@ -160,6 +168,7 @@ export default function StudentsPage() {
   const columns: TableColumn<Student>[] = [
     {
       id: 'name', header: 'Student', sortable: true,
+      exportValue: (row) => `${row.firstName} ${row.lastName} (${row.studentCode || row.admissionNumber})`,
       cell: (row) => (
         <button type="button" className="flex items-center gap-3 text-left" onClick={() => openStudent(row.id)}>
           <UserAvatar
@@ -176,11 +185,128 @@ export default function StudentsPage() {
       ),
     },
     { id: 'rollNumber', header: 'Roll No.', accessorKey: 'rollNumber', sortable: true },
-    { id: 'class', header: 'Class', sortable: true, cell: (row) => `${row.class}-${row.section}` },
+    { id: 'class', header: 'Class', sortable: true, exportValue: (row) => `${row.class}-${row.section}`, cell: (row) => `${row.class}-${row.section}` },
     { id: 'parentName', header: 'Parent', accessorKey: 'parentName', sortable: true },
-    { id: 'status', header: 'Status', cell: (row) => <StudentStatusBadge status={row.status} /> },
-    { id: 'enrollmentDate', header: 'Enrolled', sortable: true, cell: (row) => formatDate(row.enrollmentDate) },
+    { id: 'status', header: 'Status', exportValue: (row) => row.status, cell: (row) => <StudentStatusBadge status={row.status} /> },
+    { id: 'enrollmentDate', header: 'Enrolled', sortable: true, exportValue: (row) => formatDate(row.enrollmentDate), cell: (row) => formatDate(row.enrollmentDate) },
   ]
+
+  const handleExport = async () => {
+    const res = await schoolService.getStudents({ ...queryParams, page: 1, limit: 5000, export: true })
+    exportToCsv(res.data, columns, 'students')
+  }
+
+  const openFromSource = (adm: Admission, mode: 'enquiry' | 'admission') => {
+    const klass = String(adm.allocatedClass || adm.applyingForClass || '1')
+    const section = String(adm.allocatedSection || 'A')
+    const matchedParent = parents.find(
+      (p) =>
+        (adm.parentPhone && p.phone.replace(/\D/g, '') === adm.parentPhone.replace(/\D/g, '')) ||
+        (adm.parentEmail && p.email.toLowerCase() === adm.parentEmail.toLowerCase()),
+    )
+
+    const parentParts = String(adm.parentName || '').trim().split(/\s+/).filter(Boolean)
+    const pFirst = parentParts[0] || ''
+    const pLast = parentParts.slice(1).join(' ')
+    const rawRel = String(adm.parents?.guardianRelationship || '').toLowerCase()
+    const relationVal = (['father', 'mother', 'guardian', 'other'].includes(rawRel)
+      ? rawRel
+      : 'guardian') as Parent['relation']
+
+    const derivedParents: StudentParentDraft[] = matchedParent
+      ? [
+          {
+            key: `existing-${matchedParent.id}`,
+            parentId: matchedParent.id,
+            existingParent: matchedParent,
+            relationship: relationVal,
+            isPrimary: true,
+          },
+        ]
+      : adm.parentName && adm.parentPhone
+        ? [
+            {
+              key: `prefill-${adm.id}`,
+              relationship: relationVal,
+              isPrimary: true,
+              newParent: {
+                firstName: pFirst || adm.parentName,
+                lastName: pLast,
+                fullName: adm.parentName,
+                phone: adm.parentPhone,
+                email: adm.parentEmail || '',
+                occupation: adm.parents?.parent1Occupation || '',
+                address: adm.currentAddress || adm.address || '',
+                city: adm.currentCity || adm.city || '',
+                state: adm.state || '',
+                pincode: adm.pincode || '',
+                emergencyContact: adm.parents?.guardianMobile || adm.parentPhone,
+              },
+            },
+          ]
+        : []
+
+    setEditing(null)
+    setImportedAdmission(adm)
+    setRegistrationSource({
+      mode,
+      admissionId: adm.id,
+      linkedEnquiryId: adm.enquiryId || adm.id,
+    })
+    setInitialParents(derivedParents)
+    setInitialValues({
+      firstName: adm.applicantFirstName || '',
+      lastName: adm.applicantLastName || '',
+      admissionNumber:
+        mode === 'admission' && adm.enrollmentNumber
+          ? adm.enrollmentNumber
+          : `ADM-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`,
+      studentCode:
+        mode === 'admission' && adm.enrollmentNumber ? adm.enrollmentNumber : '',
+      rollNumber: `${klass}-${section}-${String(Date.now()).slice(-2)}`,
+      email:
+        typeof adm.applicationFormData?.studentEmail === 'string'
+          ? adm.applicationFormData.studentEmail
+          : '',
+      phone: adm.parentPhone || '',
+      dateOfBirth: adm.dateOfBirth ? String(adm.dateOfBirth).split('T')[0] : '',
+      gender: (adm.gender as StudentFormData['gender']) || 'male',
+      nationality: adm.nationality || '',
+      class: klass,
+      section,
+      academicYear: adm.preferredAcademicYear || '2026-2027',
+      address: adm.currentAddress || adm.address || '',
+      city: adm.currentCity || adm.city || 'Bangalore',
+      state: adm.state || 'Karnataka',
+      pincode: adm.pincode || '',
+      photographUrl:
+        typeof adm.applicationFormData?.photographUrl === 'string'
+          ? adm.applicationFormData.photographUrl
+          : '',
+      aadhaarNumber: adm.aadhaarNumber || '',
+      hostelRequired: Boolean(adm.hostelRequired),
+      transportRequired: Boolean(adm.transportRequired),
+      enrollmentDate: new Date().toISOString().split('T')[0],
+    })
+    setPrefillBanner(
+      mode === 'enquiry'
+        ? `Prefilled from Enquiry ${adm.enquiryId || adm.id} — enquiry converts once registration is saved.`
+        : `Imported from Admission ${adm.applicationNumber || adm.enrollmentNumber || adm.id} — documents & enquiry history preserved.`,
+    )
+    setDraftKey((k) => k + 1)
+    setFormOpen(true)
+  }
+
+  const startDirectRegistration = () => {
+    setEditing(null)
+    setImportedAdmission(null)
+    setRegistrationSource({ mode: 'direct' })
+    setInitialValues(undefined)
+    setInitialParents([])
+    setPrefillBanner('Direct Registration Mode — existing enquiry matches will be checked before saving.')
+    setDraftKey((k) => k + 1)
+    setFormOpen(true)
+  }
 
   return (
     <div className="space-y-6">
@@ -188,75 +314,10 @@ export default function StudentsPage() {
         title="Student Manager"
         description="Centralized student profiles, academics, and timeline."
         actions={can('student.create') && (
-          <Button onClick={() => { setEditing(null); setFormOpen(true) }}>
+          <Button onClick={() => setChooserOpen(true)}>
             <UserPlus className="h-4 w-4 mr-2" /> Add Student
           </Button>
         )}
-      />
-
-      <AdvancedSearchFilters
-        searchFields={studentSearchFields}
-        searchBy={searchBy}
-        searchValue={searchInput}
-        onSearchByChange={handleSearchByChange}
-        onSearchValueChange={(val) => {
-          setSearchInput(val)
-          const activeType = studentSearchFields.find((f) => f.value === searchBy)?.inputType
-          if (activeType === 'select' || activeType === 'date' || val === '') {
-            setAppliedSearch(val)
-            setPage(1)
-          }
-        }}
-        filters={[
-          {
-            key: 'class',
-            label: 'Class',
-            allLabel: 'All Classes',
-            value: classFilter,
-            options: (filterOptions?.classes ?? []).map((c) => ({ value: c, label: `Class ${c}` })),
-            onChange: (nextClass) => {
-              setClassFilter(nextClass)
-              if (
-                nextClass !== 'all' &&
-                sectionFilter !== 'all' &&
-                !(filterOptions?.classSections?.[nextClass] ?? []).includes(sectionFilter)
-              ) {
-                setSectionFilter('all')
-              }
-              setPage(1)
-            },
-          },
-          {
-            key: 'section',
-            label: 'Section',
-            allLabel: 'All Sections',
-            value: sectionFilter,
-            options: availableSections.map((s) => ({ value: s, label: `Section ${s}` })),
-            onChange: (nextSec) => {
-              setSectionFilter(nextSec)
-              setPage(1)
-            },
-          },
-          {
-            key: 'status',
-            label: 'Status',
-            allLabel: 'All Status',
-            value: statusFilter,
-            options: statusSelectOptions,
-            onChange: (nextStatus) => {
-              setStatusFilter(nextStatus)
-              setPage(1)
-            },
-          },
-        ]}
-        onSubmit={() => {
-          setAppliedSearch(searchInput.trim())
-          setPage(1)
-        }}
-        onClear={handleClearFilters}
-        isFetching={isFetching}
-        totalRecords={data?.meta.total}
-        activeFilterCount={activeFilterCount}
       />
 
       <Card>
@@ -274,10 +335,45 @@ export default function StudentsPage() {
             sortOrder={sortOrder}
             onSort={handleSort}
             exportFilename="students"
-            emptyTitle={activeFilterCount > 0 ? 'No matching students found' : 'No students found'}
+            onExport={handleExport}
+            activeFilterCount={activeFilterCount}
+            advancedSearch={
+              <AdvancedSearch
+                fields={studentSearchFields}
+                searchBy={searchBy}
+                searchValue={searchInput}
+                onSearchByChange={handleSearchByChange}
+                onSearchValueChange={(val) => {
+                  setSearchInput(val)
+                  const activeType = studentSearchFields.find((f) => f.value === searchBy)?.inputType
+                  if (activeType === 'select' || activeType === 'date' || val === '') {
+                    setAppliedSearch(val)
+                    setPage(1)
+                  }
+                }}
+                onSearch={() => {
+                  setAppliedSearch(searchInput.trim())
+                  setPage(1)
+                }}
+                onReset={handleReset}
+                isFetching={isFetching}
+              />
+            }
+            toolbar={
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+                <SelectTrigger className="w-[140px] h-10 rounded-xl"><SelectValue placeholder="All Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  {statusSelectOptions.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+            emptyTitle={activeFilterCount > 0 ? 'No matching records found' : 'No students found'}
             emptyDescription={
               activeFilterCount > 0
-                ? 'Try changing your search field, clearing filters, or adjusting class/section criteria.'
+                ? 'Try changing your search field, resetting filters, or adjusting status criteria.'
                 : 'Add students or enroll from admissions.'
             }
             renderMobileCard={(row) => (
@@ -324,6 +420,32 @@ export default function StudentsPage() {
         </CardContent>
       </Card>
 
+      <StudentRegistrationChooserDialog
+        open={chooserOpen}
+        onOpenChange={setChooserOpen}
+        onSelectMode={(mode) => {
+          if (mode === 'enquiry') setEnquiryPickerOpen(true)
+          else if (mode === 'admission') setAdmissionPickerOpen(true)
+          else startDirectRegistration()
+        }}
+      />
+
+      <EnquiryPickerDialog
+        open={enquiryPickerOpen}
+        onOpenChange={setEnquiryPickerOpen}
+        tenantId={scope.tenantId}
+        schoolId={scope.schoolId}
+        onSelect={(adm) => openFromSource(adm, 'enquiry')}
+      />
+
+      <AdmissionPickerDialog
+        open={admissionPickerOpen}
+        onOpenChange={setAdmissionPickerOpen}
+        tenantId={scope.tenantId}
+        schoolId={scope.schoolId}
+        onSelect={(adm) => openFromSource(adm, 'admission')}
+      />
+
       <StudentFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
@@ -332,8 +454,13 @@ export default function StudentsPage() {
         tenantId={scope.tenantId}
         schoolId={scope.schoolId}
         canEditSensitive={canSensitive}
-        isLoading={create.isPending || update.isPending}
-        onSubmit={(formData) => {
+        initialValues={initialValues}
+        initialParents={initialParents}
+        registrationSource={registrationSource}
+        prefillBanner={prefillBanner}
+        draftKey={draftKey}
+        isLoading={create.isPending || update.isPending || checkingMatches}
+        onSubmit={async (formData, linkedParents) => {
           const {
             subjects: _subjects,
             batch: _batch,
@@ -346,19 +473,50 @@ export default function StudentsPage() {
             specialNeeds: _specialNeeds,
             ...formRest
           } = formData
-          const selectedParent = parents.find((p) => p.id === formRest.parentId)
-          const payload: Partial<Student> = {
+          const primaryDraft = linkedParents.find((p) => p.isPrimary) ?? linkedParents[0]
+          const primaryName = primaryDraft?.existingParent
+            ? `${primaryDraft.existingParent.firstName ?? ''} ${primaryDraft.existingParent.lastName ?? ''}`.trim()
+            : primaryDraft?.newParent?.fullName
+          const primaryPhone =
+            primaryDraft?.existingParent?.phone || primaryDraft?.newParent?.phone || ''
+          const primaryEmail =
+            primaryDraft?.existingParent?.email || primaryDraft?.newParent?.email || ''
+
+          const payload: StudentRegistrationPayload = {
             ...formRest,
             ...scope,
             studentCode: formData.studentCode || formData.admissionNumber,
             email: formData.email,
             phone: formData.phone || undefined,
-            parentId: formData.parentId || undefined,
-            parentName: selectedParent
-              ? `${selectedParent.firstName} ${selectedParent.lastName}`
-              : editing?.parentName,
+            parentId: primaryDraft?.parentId || formRest.parentId || undefined,
+            guardianName: primaryName || formRest.guardianName,
+            guardianPhone: primaryPhone || formRest.guardianPhone,
+            guardianRelation: primaryDraft?.relationship || formRest.guardianRelation,
             enrollmentDate: new Date(formData.enrollmentDate).toISOString(),
             dateOfBirth: formData.dateOfBirth,
+            parents: toStudentParentInputs(linkedParents),
+            registrationSource: editing
+              ? undefined
+              : registrationSource ?? { mode: 'direct' },
+            admissionId:
+              !editing && importedAdmission ? importedAdmission.id : undefined,
+            enquiryId:
+              !editing && importedAdmission
+                ? importedAdmission.enquiryId || importedAdmission.id
+                : undefined,
+            applicationNumber:
+              !editing && importedAdmission
+                ? importedAdmission.applicationNumber
+                : undefined,
+            ...( !editing && importedAdmission
+              ? {
+                  country: importedAdmission.country,
+                  countryCode: importedAdmission.countryCode,
+                  stateCode: importedAdmission.stateCode,
+                  cityId: importedAdmission.cityId,
+                  academicHistory: importedAdmission.academicHistory,
+                }
+              : {} ),
             emergencyContacts: formData.emergencyContacts
               ?.filter((contact) => contact.name?.trim() && contact.phone?.trim())
               .map((contact) => ({
@@ -374,11 +532,84 @@ export default function StudentsPage() {
           }
           if (editing) {
             update.mutate({ id: editing.id, data: payload }, { onSuccess: () => setFormOpen(false) })
-          } else {
-            create.mutate(payload as Omit<Student, 'id' | 'createdAt' | 'updatedAt' | 'parentName'>, {
-              onSuccess: () => setFormOpen(false),
-            })
+            return
           }
+
+          if ((registrationSource?.mode ?? 'direct') === 'direct') {
+            try {
+              setCheckingMatches(true)
+              const matches = await schoolService.checkStudentRegistrationMatches({
+                ...scope,
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                dateOfBirth: formData.dateOfBirth,
+                admissionNumber: formData.admissionNumber,
+                email: formData.email,
+                phone: formData.phone,
+                parentPhone: primaryPhone,
+                parentEmail: primaryEmail,
+                parentName: primaryName,
+              })
+              if (matches.studentMatches.length > 0 || matches.enquiryMatches.length > 0) {
+                setPendingDirectPayload(payload)
+                setMatchResult(matches)
+                return
+              }
+            } catch {
+              // Proceed to backend creation, which also enforces duplicate protection
+            } finally {
+              setCheckingMatches(false)
+            }
+          }
+
+          create.mutate(payload, {
+            onSuccess: () => setFormOpen(false),
+          })
+        }}
+      />
+
+      <ExistingEnquiryMatchDialog
+        open={Boolean(matchResult)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMatchResult(null)
+            setPendingDirectPayload(null)
+          }
+        }}
+        studentMatches={matchResult?.studentMatches ?? []}
+        enquiryMatches={matchResult?.enquiryMatches ?? []}
+        isSubmitting={create.isPending}
+        onLinkEnquiry={(adm) => {
+          if (!pendingDirectPayload) return
+          create.mutate(
+            {
+              ...pendingDirectPayload,
+              registrationSource: {
+                mode: 'enquiry',
+                admissionId: adm.id,
+                linkedEnquiryId: adm.enquiryId || adm.id,
+              },
+              admissionId: adm.id,
+              enquiryId: adm.enquiryId || adm.id,
+            },
+            {
+              onSuccess: () => {
+                setMatchResult(null)
+                setPendingDirectPayload(null)
+                setFormOpen(false)
+              },
+            },
+          )
+        }}
+        onContinueAsNew={() => {
+          if (!pendingDirectPayload) return
+          create.mutate(pendingDirectPayload, {
+            onSuccess: () => {
+              setMatchResult(null)
+              setPendingDirectPayload(null)
+              setFormOpen(false)
+            },
+          })
         }}
       />
 
@@ -386,11 +617,40 @@ export default function StudentsPage() {
         open={!!deleting}
         onOpenChange={() => setDeleting(null)}
         title="Remove student?"
-        description={`Remove "${deleting?.firstName} ${deleting?.lastName}" from records?`}
+        description={`Remove "${deleting?.firstName} ${deleting?.lastName}" from records? Linked parent records prevent accidental deletion unless confirmed.`}
         confirmLabel="Remove"
         variant="destructive"
         isLoading={remove.isPending}
-        onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+        onConfirm={() =>
+          deleting &&
+          remove.mutate(deleting.id, {
+            onSuccess: () => setDeleting(null),
+            onError: (err) => {
+              if (err instanceof ApiError && (err.code === 'LINKED_RECORD_EXISTS' || err.statusCode === 409)) {
+                const target = deleting
+                setDeleting(null)
+                setForceDeletePrompt(target)
+              }
+            },
+          })
+        }
+      />
+
+      <ConfirmDialog
+        open={!!forceDeletePrompt}
+        onOpenChange={() => setForceDeletePrompt(null)}
+        title="Student has linked parent record(s)"
+        description={`"${forceDeletePrompt?.firstName} ${forceDeletePrompt?.lastName}" is currently linked to parent/guardian records. Unlink those relationships and remove the student anyway?`}
+        confirmLabel="Unlink & Remove Student"
+        variant="destructive"
+        isLoading={remove.isPending}
+        onConfirm={() =>
+          forceDeletePrompt &&
+          remove.mutate(
+            { id: forceDeletePrompt.id, force: true },
+            { onSuccess: () => setForceDeletePrompt(null) },
+          )
+        }
       />
     </div>
   )

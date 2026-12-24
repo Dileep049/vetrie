@@ -10,9 +10,11 @@
     "start:cluster": "CLUSTER_MODE=true node dist/server.js",
     "seed": "tsx --tsconfig ../Vetrie-Final-Frontend-main/tsconfig.app.json src/seed/index.ts",
     "seed:auth": "tsx --tsconfig ../Vetrie-Final-Frontend-main/tsconfig.app.json src/seed/auth-users.ts",
-    "backfill:setup": "tsx scripts/backfill-academic-year.ts"
+    "backfill:setup": "tsx scripts/backfill-academic-year.ts",
+    "reconcile": "tsx scripts/reconcile-all.ts"
   },
   "dependencies": {
+    "@countrystatecity/countries": "^3.0.2",
     "bcryptjs": "^3.0.2",
     "compression": "^1.8.0",
     "cookie-parser": "^1.4.7",

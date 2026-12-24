@@ -44,7 +44,11 @@ function createAcademicService(config: AcademicServiceConfig) {
     searchKeys: config.searchKeys,
     cachePatterns,
     beforeCreate: (data) => {
-      if (!data.id || String(data.id).startsWith(config.resource.slice(0, 3) + '-')) {
+      if (
+        !data.id
+        || String(data.id).startsWith('tmp-')
+        || String(data.id).startsWith(config.resource.slice(0, 3) + '-')
+      ) {
         data.id = uid(config.idPrefix)
       }
       return config.normalize ? config.normalize(data) : data

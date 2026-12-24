@@ -4,10 +4,11 @@ import { Button, PageLoader } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { useCatalogList, useDivisions, useProfile, useStaffOptions } from '../hooks/useSetupData'
 import { setupService } from '../services/setupService'
-import { ChipToggleGroup, Field, NativeSelect, Panel, StaffSelect, StepIntro, TextInput } from '../components/fields'
+import { ChipToggleGroup, Field, NativeSelect, Panel, SectionErrorState, StaffSelect, StepIntro, TextInput } from '../components/fields'
 import { CustomFieldsRenderer } from '../components/CustomFieldsRenderer'
 import { QuickCreateStaffDialog } from '../components/QuickCreateStaffDialog'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
+import { gradesForKind } from '../utils/divisionUtils'
 import { isTemp, syncCollection, tempId } from '../utils/setupUtils'
 import type { CatalogItem, Division, SchoolProfile } from '../types'
 
@@ -17,12 +18,6 @@ interface ProfileDraft {
 }
 
 const REQUIRED_SYLLABUSES = ['CBSE', 'ICSE', 'State', 'IGCSE', 'IBDP']
-
-export function gradesForKind(kind: CatalogItem | undefined, span?: 'to-10' | 'to-12'): string[] {
-  const meta = (kind?.meta ?? {}) as { grades?: string[]; gradesTo12?: string[] }
-  if (span === 'to-12' && meta.gradesTo12?.length) return meta.gradesTo12
-  return meta.grades ?? []
-}
 
 export function ProfileSection() {
   const profileQ = useProfile()
@@ -44,7 +39,7 @@ export function ProfileSection() {
         : undefined,
     [profileQ.data, divisionsQ.data],
   )
-  const { draft, setDraft, dirty, reload } = useDraft(source, 'profile')
+  const { draft, setDraft, dirty, reload, discard } = useDraft(source, 'profile')
   const run = useSaveRunner(reload)
 
   const [draggedId, setDraggedId] = useState<string | null>(null)
@@ -65,12 +60,15 @@ export function ProfileSection() {
     () =>
       run(async () => {
         if (!draft || !source) return
+        if (!draft.profile.name.trim()) {
+          throw new Error('School name is required.')
+        }
         if (duplicateDivisionNames.size > 0) {
           throw new Error('Division names must be unique. Please resolve duplicate division names.')
         }
         const p = draft.profile
         await setupService.updateProfile({
-          name: p.name,
+          name: p.name.trim(),
           principalId: p.principalId,
           vicePrincipalId: p.vicePrincipalId,
         })
@@ -90,7 +88,22 @@ export function ProfileSection() {
       }, 'School profile saved'),
     dirty,
     draft,
+    discard,
   )
+
+  if (profileQ.isError || divisionsQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load school profile"
+        error={profileQ.error ?? divisionsQ.error}
+        isRetrying={profileQ.isFetching || divisionsQ.isFetching}
+        onRetry={() => {
+          void profileQ.refetch()
+          void divisionsQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
 
@@ -191,7 +204,7 @@ export function ProfileSection() {
           <TextInput
             value={draft.profile.name}
             onChange={(e) => setProfile({ name: e.target.value })}
-            placeholder="e.g. VETRIE International School"
+            placeholder="e.g. Vetriea Eduverse International School"
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -83,10 +83,32 @@ export function ResultFormDialog({
     }
   }, [result, open, reset, exams, students])
 
+  const filteredStudents = exams.length
+    ? students.filter((s) => {
+        const exam = exams.find((e) => e.id === examId)
+        if (!exam) return true
+        return (
+          s.class.trim().toLowerCase() === exam.class.trim().toLowerCase() &&
+          (!exam.section || s.section.trim().toLowerCase() === exam.section.trim().toLowerCase())
+        )
+      })
+    : students
+  const displayedStudents = filteredStudents.length > 0 ? filteredStudents : students
+
   useEffect(() => {
     const exam = exams.find((e) => e.id === examId)
-    if (exam) setValue('maxMarks', exam.maxMarks)
-  }, [examId, exams, setValue])
+    if (exam) {
+      setValue('maxMarks', exam.maxMarks)
+      if (!result) {
+        const match = students.find(
+          (s) =>
+            s.class.trim().toLowerCase() === exam.class.trim().toLowerCase() &&
+            (!exam.section || s.section.trim().toLowerCase() === exam.section.trim().toLowerCase()),
+        )
+        if (match) setValue('studentId', match.id)
+      }
+    }
+  }, [examId, exams, students, result, setValue])
 
   useEffect(() => {
     const pct = maxMarks > 0 ? Math.round((marksObtained / maxMarks) * 100) : 0
@@ -124,8 +146,8 @@ export function ResultFormDialog({
           <Select value={studentId} onValueChange={(v) => setValue('studentId', v)}>
             <SelectTrigger label="Student"><SelectValue placeholder="Select student" /></SelectTrigger>
             <SelectContent>
-              {students.map((s) => (
-                <SelectItem key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.rollNumber})</SelectItem>
+              {displayedStudents.map((s) => (
+                <SelectItem key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.class}-{s.section} · {s.rollNumber})</SelectItem>
               ))}
             </SelectContent>
           </Select>

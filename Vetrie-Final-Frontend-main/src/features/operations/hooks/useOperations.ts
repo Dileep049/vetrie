@@ -24,7 +24,7 @@ function invalidateAll(qc: ReturnType<typeof useQueryClient>) {
 }
 
 // ─── Leave ─────────────────────────────────────────────
-export function useLeaveRequests(params: ListParams & Scope & { status?: string } = {}) {
+export function useLeaveRequests(params: ListParams & Scope & { status?: string; searchBy?: string } = {}) {
   return useQuery({
     queryKey: operationsKeys.leave(params),
     queryFn: () => operationsService.getLeaveRequests(params),
@@ -75,7 +75,7 @@ export function useLeaveMutations() {
 }
 
 // ─── Jobs ──────────────────────────────────────────────
-export function useJobPostings(params: ListParams & Scope & { status?: string } = {}) {
+export function useJobPostings(params: ListParams & Scope & { status?: string; searchBy?: string } = {}) {
   return useQuery({
     queryKey: operationsKeys.jobs(params),
     queryFn: () => operationsService.getJobPostings(params),
@@ -105,14 +105,14 @@ export function useJobMutations() {
 }
 
 // ─── Payroll ───────────────────────────────────────────
-export function usePayrollRuns(params: ListParams & Scope & { status?: string } = {}) {
+export function usePayrollRuns(params: ListParams & Scope & { status?: string; searchBy?: string } = {}) {
   return useQuery({
     queryKey: operationsKeys.payrollRuns(params),
     queryFn: () => operationsService.getPayrollRuns(params),
   })
 }
 
-export function usePayslips(params: ListParams & Scope & { payrollRunId?: string; status?: string } = {}) {
+export function usePayslips(params: ListParams & Scope & { payrollRunId?: string; status?: string; searchBy?: string } = {}) {
   return useQuery({
     queryKey: operationsKeys.payslips(params),
     queryFn: () => operationsService.getPayslips(params),

@@ -16,6 +16,13 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:5174'),
   /** Public frontend origin used in emailed application links */
   FRONTEND_URL: z.string().default('http://localhost:5173'),
+  /** Optional persistent disk path for uploaded files (defaults to ./uploads) */
+  UPLOADS_DIR: z.string().optional(),
+  /** Optional external object storage webhook & public CDN base URL */
+  OBJECT_STORAGE_UPLOAD_WEBHOOK: z.string().optional(),
+  OBJECT_STORAGE_PUBLIC_URL: z.string().optional(),
+  /** Controls heavy startup reconciliations in serverless cold starts */
+  RUN_STARTUP_RECONCILIATIONS: z.enum(['true', 'false']).default('false'),
   BCRYPT_ROUNDS: z.coerce.number().min(10).max(15).default(12),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().default(1000),

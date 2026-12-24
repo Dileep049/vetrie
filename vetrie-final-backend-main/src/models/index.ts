@@ -10,13 +10,35 @@ export { SubscriptionModel, type ISubscription } from './Subscription.js'
 export { AuditLogModel, type IAuditLog } from './AuditLog.js'
 
 export { StudentModel, type IStudent } from './Student.js'
+export { StudentParentLinkModel, type IStudentParentLink, type ParentRelationshipType } from './StudentParentLink.js'
 export { StudentTimelineEventModel, type IStudentTimelineEvent } from './StudentTimelineEvent.js'
 export { StaffModel, type IStaff } from './Staff.js'
 export { StaffAppraisalModel, type IStaffAppraisal } from './StaffAppraisal.js'
 export { ParentModel, type IParent } from './Parent.js'
+export { FamilyModel, type IFamily } from './Family.js'
+export { ParentVisitModel, type IParentVisit } from './ParentVisit.js'
 export { AdmissionModel, type IAdmission } from './Admission.js'
 export { CampusTourModel, type ICampusTour } from './CampusTour.js'
 export { ApplicationFormConfigModel, type IApplicationFormConfig } from './ApplicationFormConfig.js'
+export { CustomLocationModel, type ICustomLocation } from './CustomLocation.js'
+export { PreviousSchoolModel, type IPreviousSchool } from './PreviousSchool.js'
+export {
+  StudentSubjectEnrollmentModel,
+  type IStudentSubjectEnrollment,
+} from './StudentSubjectEnrollment.js'
+export { GradebookMembershipModel, type IGradebookMembership } from './GradebookMembership.js'
+export {
+  StudentEnrollmentHistoryModel,
+  type IStudentEnrollmentHistory,
+} from './StudentEnrollmentHistory.js'
+export {
+  StudentDataAccessPolicyModel,
+  type IStudentDataAccessPolicy,
+} from './StudentDataAccessPolicy.js'
+export {
+  StudentAccessAuditLogModel,
+  type IStudentAccessAuditLog,
+} from './StudentAccessAuditLog.js'
 
 export { TimetableModel, type ITimetableSlot } from './Timetable.js'
 export {

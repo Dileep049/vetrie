@@ -11,6 +11,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import { APP_NAME } from '@/constants/app'
 import {
   MODAL_REGISTRY,
   MODEL_REGISTRY,
@@ -131,7 +132,7 @@ export default function SystemRegistryPage() {
     <div className="space-y-6">
       <PageHeader
         title="System Registry"
-        description="Browse all modals, database models, TypeScript schemas, and API interlinks across Vetrie."
+        description={`Browse all modals, database models, TypeScript schemas, and API interlinks across ${APP_NAME}.`}
       />
 
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">

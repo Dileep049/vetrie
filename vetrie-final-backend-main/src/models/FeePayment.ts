@@ -41,7 +41,6 @@ const feePaymentSchema = defineSchoolScopedSchema(
     receiptNumber: String,
   },
   'fee_payments',
-  [{ status: 1 }],
 )
 
 export const FeePaymentModel = model<IFeePayment>('FeePayment', feePaymentSchema)

@@ -9,6 +9,14 @@ function paramId(value: string | string[]): string {
   return Array.isArray(value) ? value[0] : value
 }
 
+router.get('/filter-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await hrRequisitionService.getFilterOptions(req))
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     sendSuccess(res, await hrRequisitionService.list(req))

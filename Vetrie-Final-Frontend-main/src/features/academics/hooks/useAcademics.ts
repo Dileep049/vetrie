@@ -8,8 +8,13 @@ import type {
   TimetableSlot,
   TimetableVersion,
 } from '../types/timetable'
-import type { CalendarEvent } from '../types/calendar'
-import type { MarkAttendancePayload } from '../types/attendance'
+import type { CalendarCategory, CalendarEvent, CalendarMutationPayload } from '../types/calendar'
+import type {
+  AttendanceHistoryReportParams,
+  AttendanceSettings,
+  MarkAttendancePayload,
+  UpdateAttendanceRecordPayload,
+} from '../types/attendance'
 import type { LMSCourse } from '../types/lms'
 import type { Exam } from '../types/exams'
 import type { ExamResult } from '../types/results'
@@ -56,18 +61,25 @@ export const academicsKeys = {
     [...academicsKeys.all, 'substitution-candidates', id] as const,
   myCovers: (params: { date?: string } = {}) =>
     [...academicsKeys.all, 'my-covers', params] as const,
-  calendar: (params: ListParams & Scope & { type?: string; month?: string }) =>
+  calendar: (params: ListParams & Scope & { type?: string; category?: CalendarCategory | 'all'; month?: string }) =>
     [...academicsKeys.all, 'calendar', params] as const,
-  calendarDate: (scope: Scope & { date: string }) =>
+  calendarDate: (scope: Scope & { date: string; category?: CalendarCategory | 'all' }) =>
     [...academicsKeys.all, 'calendar-date', scope] as const,
+  calendarOptions: () => [...academicsKeys.all, 'calendar-options'] as const,
   attendance: (params: ListParams & Scope & { date?: string; class?: string; section?: string }) =>
     [...academicsKeys.all, 'attendance', params] as const,
   attendanceSession: (scope: Scope & { date: string; class: string; section: string }) =>
     [...academicsKeys.all, 'attendance-session', scope] as const,
   attendanceSummary: (scope: Scope & { date: string; class: string; section: string }) =>
     [...academicsKeys.all, 'attendance-summary', scope] as const,
+  attendanceHistoryReport: (params: AttendanceHistoryReportParams) =>
+    [...academicsKeys.all, 'attendance-history-report', params] as const,
+  attendanceSettings: (scope: Scope) =>
+    [...academicsKeys.all, 'attendance-settings', scope] as const,
   courses: (params: ListParams & Scope & { status?: string }) =>
     [...academicsKeys.all, 'courses', params] as const,
+  courseStudents: (id: string) =>
+    [...academicsKeys.all, 'course-students', id] as const,
   exams: (params: ListParams & Scope & { status?: string; examType?: string }) =>
     [...academicsKeys.all, 'exams', params] as const,
   results: (params: ListParams & Scope & { status?: string; examId?: string }) =>
@@ -357,7 +369,7 @@ export function useTimetableMutations() {
 
 // ─── Calendar ──────────────────────────────────────────
 export function useCalendarEvents(
-  params: ListParams & Scope & { type?: string; month?: string } = {},
+  params: ListParams & Scope & { type?: string; category?: CalendarCategory | 'all'; month?: string } = {},
 ) {
   return useQuery({
     queryKey: academicsKeys.calendar(params),
@@ -365,35 +377,64 @@ export function useCalendarEvents(
   })
 }
 
-export function useEventsForDate(scope: Scope & { date: string }) {
+export function useEventsForDate(scope: Scope & { date: string; category?: CalendarCategory | 'all' }) {
   return useQuery({
     queryKey: academicsKeys.calendarDate(scope),
     queryFn: () =>
-      academicsService.getEventsForDate(scope.tenantId!, scope.schoolId!, scope.date),
+      academicsService.getEventsForDate(scope.tenantId!, scope.schoolId!, scope.date, scope.category),
     enabled: !!scope.tenantId && !!scope.schoolId && !!scope.date,
+  })
+}
+
+export function useCalendarOptions(enabled = true) {
+  return useQuery({
+    queryKey: academicsKeys.calendarOptions(),
+    queryFn: () => academicsService.getCalendarOptions(),
+    enabled,
   })
 }
 
 export function useCalendarMutations() {
   const qc = useQueryClient()
   const create = useMutation({
-    mutationFn: (data: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) =>
+    mutationFn: (data: CalendarMutationPayload) =>
       academicsService.createCalendarEvent(data),
-    onSuccess: () => { invalidateAll(qc); toast.success('Event created') },
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      const label = vars.category === 'holiday' ? 'Holiday' : vars.category === 'meeting' ? 'Meeting' : 'Event'
+      toast.success(`${label} created`)
+    },
     onError: (e: Error) => toast.error(e.message),
   })
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<CalendarEvent> }) =>
       academicsService.updateCalendarEvent(id, data),
-    onSuccess: () => { invalidateAll(qc); toast.success('Event updated') },
+    onSuccess: () => { invalidateAll(qc); toast.success('Calendar item updated') },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const respond = useMutation({
+    mutationFn: ({ id, responseStatus }: { id: string; responseStatus: 'accepted' | 'declined' | 'tentative' }) =>
+      academicsService.respondToCalendarMeeting(id, responseStatus),
+    onSuccess: (_d, vars) => {
+      invalidateAll(qc)
+      toast.success(`Response saved (${vars.responseStatus})`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const cancelMeeting = useMutation({
+    mutationFn: (id: string) => academicsService.cancelCalendarMeeting(id),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Meeting cancelled & participant slots released')
+    },
     onError: (e: Error) => toast.error(e.message),
   })
   const remove = useMutation({
     mutationFn: (id: string) => academicsService.deleteCalendarEvent(id),
-    onSuccess: () => { invalidateAll(qc); toast.success('Event deleted') },
+    onSuccess: () => { invalidateAll(qc); toast.success('Calendar item deleted') },
     onError: (e: Error) => toast.error(e.message),
   })
-  return { create, update, remove }
+  return { create, update, respond, cancelMeeting, remove }
 }
 
 // ─── Attendance ────────────────────────────────────────
@@ -440,6 +481,22 @@ export function useAttendanceSummary(
   })
 }
 
+export function useAttendanceHistoryReport(params: AttendanceHistoryReportParams, enabled = true) {
+  return useQuery({
+    queryKey: academicsKeys.attendanceHistoryReport(params),
+    queryFn: () => academicsService.getAttendanceHistoryReport(params),
+    enabled,
+  })
+}
+
+export function useAttendanceSettings(scope: Scope, enabled = true) {
+  return useQuery({
+    queryKey: academicsKeys.attendanceSettings(scope),
+    queryFn: () => academicsService.getAttendanceSettings(),
+    enabled: Boolean(scope.tenantId && scope.schoolId && enabled),
+  })
+}
+
 export function useAttendanceMutations() {
   const qc = useQueryClient()
   const mark = useMutation({
@@ -447,7 +504,19 @@ export function useAttendanceMutations() {
     onSuccess: () => { invalidateAll(qc); toast.success('Attendance saved successfully') },
     onError: (e: Error) => toast.error(e.message),
   })
-  return { mark }
+  const updateRecord = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateAttendanceRecordPayload }) =>
+      academicsService.updateAttendanceRecord(id, payload),
+    onSuccess: () => { invalidateAll(qc); toast.success('Attendance record updated') },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const saveSettings = useMutation({
+    mutationFn: (payload: Partial<AttendanceSettings>) =>
+      academicsService.updateAttendanceSettings(payload),
+    onSuccess: () => { invalidateAll(qc); toast.success('Attendance reporting rules saved') },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { mark, updateRecord, saveSettings }
 }
 
 // ─── LMS ───────────────────────────────────────────────
@@ -455,6 +524,14 @@ export function useCourses(params: ListParams & Scope & { status?: string; class
   return useQuery({
     queryKey: academicsKeys.courses(params),
     queryFn: () => academicsService.getCourses(params),
+  })
+}
+
+export function useCourseStudents(id?: string) {
+  return useQuery({
+    queryKey: academicsKeys.courseStudents(id || ''),
+    queryFn: () => academicsService.getCourseStudents(id!),
+    enabled: Boolean(id),
   })
 }
 

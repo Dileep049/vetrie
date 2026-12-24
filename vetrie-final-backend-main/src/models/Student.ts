@@ -81,6 +81,15 @@ export interface IStudentHealthData {
   vaccinations?: IStudentVaccination[]
   checkups?: IStudentHealthCheckup[]
   medicalRecords?: IStudentMedicalRecord[]
+  medicalConditions?: string
+  disabilityInfo?: string
+  doctorName?: string
+  hospitalName?: string
+  doctorContact?: string
+  confidentialMedicalNotes?: string
+  emergencyAlert?: string
+  publishedToParent?: boolean
+  publishedToStudent?: boolean
 }
 
 export type StudentScholarshipType = 'merit' | 'need_based' | 'sports' | 'other'
@@ -151,6 +160,7 @@ export interface IStudent {
   documents?: Record<string, { status?: string; url?: string; receivedAt?: string }>
   parentId?: string
   parentName?: string
+  familyId?: string
   guardianName?: string
   guardianPhone?: string
   guardianRelation?: string
@@ -159,7 +169,12 @@ export interface IStudent {
   address: string
   city: string
   state: string
+  country?: string
+  countryCode?: string
+  stateCode?: string
+  cityId?: string
   pincode: string
+  academicHistory?: Record<string, unknown>
   bloodGroup?: string
   medicalNotes?: string
   allergies?: string
@@ -179,6 +194,10 @@ export interface IStudent {
   transportRoute?: string
   transportStop?: string
   admissionId?: string
+  enquiryId?: string
+  applicationNumber?: string
+  registrationMode?: 'enquiry' | 'admission' | 'direct'
+  createdBy?: string
   status: StudentStatus
   enrollmentDate: string
   withdrawalDate?: string
@@ -238,6 +257,7 @@ const studentSchema = defineSchoolScopedSchema(
     documents: { type: Object, default: undefined },
     parentId: String,
     parentName: String,
+    familyId: { type: String, index: true },
     guardianName: String,
     guardianPhone: String,
     guardianRelation: String,
@@ -246,7 +266,12 @@ const studentSchema = defineSchoolScopedSchema(
     address: { type: String, required: true },
     city: { type: String, required: true },
     state: { type: String, required: true },
+    country: String,
+    countryCode: String,
+    stateCode: String,
+    cityId: String,
     pincode: { type: String, required: true },
+    academicHistory: { type: Object, default: undefined },
     bloodGroup: String,
     medicalNotes: String,
     allergies: String,
@@ -266,6 +291,10 @@ const studentSchema = defineSchoolScopedSchema(
     transportRoute: String,
     transportStop: String,
     admissionId: { type: String, index: true },
+    enquiryId: { type: String, index: true },
+    applicationNumber: { type: String, index: true },
+    registrationMode: String,
+    createdBy: String,
     status: { type: String, default: 'active', index: true },
     enrollmentDate: { type: String, required: true },
     withdrawalDate: String,
@@ -275,7 +304,6 @@ const studentSchema = defineSchoolScopedSchema(
     statusHistory: { type: [Object], default: undefined },
   },
   'students',
-  [{ status: 1 }, { class: 1 }, { studentCode: 1 }],
 )
 
 export const StudentModel = model<IStudent>('Student', studentSchema)

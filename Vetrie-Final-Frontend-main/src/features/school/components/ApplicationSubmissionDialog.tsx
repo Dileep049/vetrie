@@ -44,7 +44,7 @@ const ASSIGNABLE_KEYS = [
   'notes',
 ] as const
 
-export function getApplicationFieldValue(admission: Admission, key: string): string {
+function getApplicationFieldValue(admission: Admission, key: string): string {
   const fromForm = admission.applicationFormData?.[key]
   if (fromForm != null && String(fromForm).trim() !== '') return String(fromForm)
 

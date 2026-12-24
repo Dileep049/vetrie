@@ -31,7 +31,7 @@ const schema = defineSchoolScopedSchema(
     markedBy: String,
   },
   'staff_attendance',
-  [{ date: 1 }, { staffId: 1, date: 1 }],
+  [{ staffId: 1, date: 1 }],
 )
 
 export const StaffAttendanceModel = model<IStaffAttendance>('StaffAttendance', schema)

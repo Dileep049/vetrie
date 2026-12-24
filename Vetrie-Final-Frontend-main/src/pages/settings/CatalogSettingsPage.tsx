@@ -12,6 +12,7 @@ import { DESIGNATION_CATEGORIES, DESIGNATION_RBAC_ROLES } from '@/features/setup
 
 const LIST_INFO: Record<CatalogListKey, { label: string; description: string; hasCode?: boolean }> = {
   syllabuses: { label: 'Syllabuses', description: 'Boards offered by a division.' },
+  previousBoards: { label: 'Previous school boards', description: 'Boards / affiliations selectable for previous school.' },
   divisionKinds: { label: 'Division types', description: 'Divisions a school can run and the grades each one seeds.', hasCode: true },
   departmentPresets: { label: 'Departments', description: 'Suggested academic departments.' },
   designations: { label: 'Staff designations', description: 'Standard & international school designations with category and default RBAC permission role.', hasCode: true },
@@ -139,7 +140,7 @@ function MetaEditor({
 
 function ListEditor({ listKey, catalog }: { listKey: CatalogListKey; catalog: SchoolCatalog }) {
   const { updateList } = useCatalogMutations()
-  const source = [...catalog[listKey]].sort((a, b) => a.order - b.order)
+  const source = [...(catalog[listKey] ?? [])].sort((a, b) => a.order - b.order)
   const [items, setItems] = useState<CatalogItem[]>(source)
   const info = LIST_INFO[listKey]
   const hasMeta = ['divisionKinds', 'designations', 'specialRoomPresets', 'subjectTemplates', 'paperTemplates'].includes(listKey)

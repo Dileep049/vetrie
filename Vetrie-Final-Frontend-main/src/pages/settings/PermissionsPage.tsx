@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Key, Save } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Key, Lock, Save } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAllRoles, useRoleMutations } from '@/features/access-control/hooks/useAccessControl'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
@@ -75,20 +76,28 @@ export default function PermissionsPage() {
         title="Permission Management"
         description="Dynamically configure module-level permissions for each role. No hardcoded access rules."
         actions={
-          dirty && (
-            <Button
-              isLoading={update.isPending}
-              onClick={() => {
-                update.mutate(
-                  { id: role.id, data: { permissions } },
-                  { onSuccess: () => setDirty(false) },
-                )
-              }}
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save Permissions
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/settings/student-data-access">
+                <Lock className="h-4 w-4 mr-1.5" />
+                Student Data Access Security
+              </Link>
             </Button>
-          )
+            {dirty && (
+              <Button
+                isLoading={update.isPending}
+                onClick={() => {
+                  update.mutate(
+                    { id: role.id, data: { permissions } },
+                    { onSuccess: () => setDirty(false) },
+                  )
+                }}
+              >
+                <Save className="h-4 w-4 mr-2" />
+                Save Permissions
+              </Button>
+            )}
+          </div>
         }
       />
 

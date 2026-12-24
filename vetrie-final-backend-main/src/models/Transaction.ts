@@ -31,7 +31,6 @@ const transactionSchema = defineSchoolScopedSchema(
     createdBy: String,
   },
   'transactions',
-  [{ type: 1 }],
 )
 
 export const TransactionModel = model<ITransaction>('Transaction', transactionSchema)

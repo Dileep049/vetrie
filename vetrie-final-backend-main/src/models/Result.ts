@@ -43,7 +43,6 @@ const resultSchema = defineSchoolScopedSchema(
     publishedAt: String,
   },
   'results',
-  [{ status: 1 }],
 )
 
 export const ResultModel = model<IResult>('Result', resultSchema)

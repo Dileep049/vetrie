@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { Download, Lock } from 'lucide-react'
 import type { StudentDocumentEntry, StudentDocumentKey } from '../../types/student'
 import { schoolService } from '../../services/schoolService'
-import { useStudentHub } from './StudentHubContext'
-import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { useStudentHub } from './hubContext'
+import { formatDate } from '@/features/super-admin/utils/formatters'
 import { IMAGE_INPUT_ACCEPT, readDocumentOrImageAsDataUrl } from '@/utils/fileToDataUrl'
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui'
+import { Button, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui'
 import { cn } from '@/utils/cn'
-import { formatDate } from './shared'
 
 const DOCUMENT_ITEMS: { key: StudentDocumentKey; label: string }[] = [
   { key: 'photograph', label: 'Photograph' },
@@ -21,11 +21,15 @@ const DOCUMENT_ITEMS: { key: StudentDocumentKey; label: string }[] = [
 const STATUS_OPTIONS = ['pending', 'received', 'verified'] as const
 
 export function StudentDocumentsTab() {
-  const { studentId, data, canUpdate, readOnly, refetch } = useStudentHub()
+  const { studentId, data, canUpdate, canSection, readOnly, refetch } = useStudentHub()
   const [uploading, setUploading] = useState<string | null>(null)
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadError, setUploadError] = useState<{ key: string; message: string } | null>(null)
   const documents = data?.student.documents ?? {}
+
+  const canDownload = canSection('documents', 'download')
+  const canEditDocs = (canSection('documents', 'edit') || canSection('documents', 'create')) && canUpdate && !readOnly
 
   const updateStatus = async (key: StudentDocumentKey, status: StudentDocumentEntry['status']) => {
     try {
@@ -67,30 +71,53 @@ export function StudentDocumentsTab() {
     }
   }
 
+  const handleProtectedDownload = async (key: StudentDocumentKey) => {
+    if (!canDownload) {
+      toast.error('You do not have permission to download student documents')
+      return
+    }
+    setDownloadingKey(key)
+    try {
+      const blob = await schoolService.downloadStudentDocumentBlob(studentId, key)
+      const blobUrl = URL.createObjectURL(blob)
+      window.open(blobUrl, '_blank', 'noopener,noreferrer')
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Document download denied')
+    } finally {
+      setDownloadingKey(null)
+    }
+  }
+
   return (
     <div className="space-y-4 max-w-3xl">
       <p className="text-sm text-[var(--color-muted)]">
-        Track required documents from admission through enrollment. Upload files and mark verification status.
+        Track required documents from admission through enrollment. Downloads are authenticated and audited.
       </p>
       <div className="space-y-3">
         {DOCUMENT_ITEMS.map(({ key, label }) => {
           const entry = documents[key]
           const status = entry?.status ?? 'pending'
           return (
-            <div key={key} className="rounded-xl border border-[var(--color-border)] p-4 space-y-3">
+            <div key={key} className="rounded-xl border border-[var(--color-border)] bg-white p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium text-sm">{label}</p>
-                  <p className={cn(
-                    'text-xs capitalize mt-0.5',
-                    status === 'verified' ? 'text-green-600' : status === 'received' ? 'text-blue-600' : 'text-[var(--color-muted)]',
-                  )}
+                  <p
+                    className={cn(
+                      'text-xs capitalize mt-0.5',
+                      status === 'verified'
+                        ? 'text-green-600'
+                        : status === 'received'
+                          ? 'text-blue-600'
+                          : 'text-[var(--color-muted)]',
+                    )}
                   >
                     {status}
                     {entry?.receivedAt ? ` · ${formatDate(entry.receivedAt)}` : ''}
                   </p>
                 </div>
-                {canUpdate && !readOnly && (
+                {canEditDocs && (
                   <Select value={status} onValueChange={(v) => updateStatus(key, v as StudentDocumentEntry['status'])}>
                     <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -99,21 +126,29 @@ export function StudentDocumentsTab() {
                   </Select>
                 )}
               </div>
+
               {entry?.url && (
                 <div className="flex items-center gap-3">
-                  {!/\.pdf$/i.test(entry.url) && (
-                    <img
-                      src={resolveUploadUrl(entry.url)}
-                      alt={label}
-                      className="h-12 w-12 rounded-lg object-cover border border-[var(--color-border)]"
-                    />
+                  {canDownload ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      isLoading={downloadingKey === key}
+                      onClick={() => handleProtectedDownload(key)}
+                    >
+                      <Download className="h-3.5 w-3.5 mr-1.5" />
+                      Download / View File
+                    </Button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
+                      <Lock className="h-3.5 w-3.5" />
+                      Download restricted by role policy
+                    </span>
                   )}
-                  <a href={resolveUploadUrl(entry.url)} target="_blank" rel="noreferrer" className="text-sm text-[var(--color-primary)] underline">
-                    View uploaded file
-                  </a>
                 </div>
               )}
-              {canUpdate && !readOnly && (
+
+              {canEditDocs && (
                 <div className="space-y-1.5">
                   <input
                     type="file"

@@ -10,6 +10,7 @@ import { EditProfileModal } from '@/features/profile/components/EditProfileModal
 import { ProfilePhotoCropModal } from '@/features/profile/components/ProfilePhotoCropModal'
 import { Button } from '@/components/ui'
 import { ROLE_LABELS } from '@/constants/roles'
+import { APP_NAME } from '@/constants/app'
 import { authService } from '@/services/authService'
 import type { RichProfileResponse, UserRole } from '@/types/auth'
 
@@ -48,7 +49,7 @@ export default function MyStudentProfilePage() {
         role,
         roleLabel: ROLE_LABELS[role] || 'Student',
         roleDescription: '',
-        schoolName: user.schoolName || 'Vetriea Eduverse Campus',
+        schoolName: user.schoolName || `${APP_NAME} Campus`,
         department: student ? `Class ${student.class}-${student.section}` : 'Student',
         designation: 'Student',
         gender: student?.gender || user.gender || '',

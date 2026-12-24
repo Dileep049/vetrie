@@ -24,7 +24,7 @@ export function AppLayout() {
         <MobileHeader />
         <Navbar />
 
-        <main className="flex-1 overflow-y-auto overflow-x-clip">
+        <main className="flex-1 min-w-0 overflow-x-clip">
           <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 pb-24 lg:pb-10">
             {breadcrumbs.length > 0 && (
               <div className="mb-5">

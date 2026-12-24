@@ -2,6 +2,8 @@ import { connectDatabase, disconnectDatabase } from '../config/database.js'
 import { env } from '../config/env.js'
 import { logger } from '../config/logger.js'
 import { Role } from '../models/Role.js'
+import { SchoolModel } from '../models/School.js'
+import { TenantModel } from '../models/Tenant.js'
 import { User } from '../models/User.js'
 import { authService } from '../services/auth.service.js'
 import { ACCOUNTS, SEEDED_MANAGED_USER_PASSWORD } from './accounts.js'
@@ -14,9 +16,27 @@ async function seedAuthUsers(): Promise<void> {
   await connectDatabase()
   try {
     const now = new Date().toISOString()
-    const { INITIAL_ROLES, INITIAL_USERS } = await import(
-      '../../../Vetrie-Final-Frontend-main/src/features/access-control/data/mockData.js'
-    )
+    const [{ INITIAL_ROLES, INITIAL_USERS }, { INITIAL_TENANTS, INITIAL_SCHOOLS }] = await Promise.all([
+      import('../../../Vetrie-Final-Frontend-main/src/features/access-control/data/mockData.js'),
+      import('../../../Vetrie-Final-Frontend-main/src/features/super-admin/data/mockData.js'),
+    ])
+
+    for (const tenant of INITIAL_TENANTS) {
+      await TenantModel.updateOne(
+        { id: tenant.id },
+        { $setOnInsert: { ...tenant, createdAt: tenant.createdAt || now, updatedAt: tenant.updatedAt || now } },
+        { upsert: true },
+      )
+    }
+
+    for (const school of INITIAL_SCHOOLS) {
+      await SchoolModel.updateOne(
+        { id: school.id },
+        { $setOnInsert: { ...school, createdAt: school.createdAt || now, updatedAt: school.updatedAt || now } },
+        { upsert: true },
+      )
+    }
+
     const superAdminRole = {
       id: 'role-super-admin',
       name: 'Super Admin',

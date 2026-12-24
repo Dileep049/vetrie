@@ -6,6 +6,16 @@ import { StaffModel } from '../models/Staff.js'
 import { User } from '../models/User.js'
 import { withTimestamps } from '../models/base.js'
 import { AppError, parseListQuery, paginate, searchFilter, sortItems } from '../utils/response.js'
+import {
+  matchesDateExact,
+  matchesEmployeeType,
+  matchesIdExact,
+  matchesPhone,
+  matchesSelectExact,
+  matchesTextPartial,
+  resolveAllowlistedSearchBy,
+} from '../utils/fieldSearch.js'
+import { matchStaffSearchFields } from './hrFilterOptions.service.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { createEntityService } from './base/entity.service.js'
 import { notificationService } from './notification.service.js'
@@ -37,8 +47,106 @@ async function resolveStaffForUser(req: AuthRequest) {
   return StaffModel.findOne({ email: req.user.email, ...tenantFilter }).lean()
 }
 
+const LEAVE_SEARCH_FIELDS = new Set([
+  'all',
+  'employeeId',
+  'staffName',
+  'department',
+  'designation',
+  'phone',
+  'email',
+  'employeeType',
+  'joiningDate',
+  'employmentStatus',
+  'leaveType',
+  'startDate',
+  'status',
+])
+
+const FIELD_HELPERS = {
+  matchesTextPartial,
+  matchesIdExact,
+  matchesSelectExact,
+  matchesPhone,
+  matchesDateExact,
+  matchesEmployeeType,
+}
+
 export const leaveService = {
   ...base,
+
+  async list(req: AuthRequest, query: Record<string, unknown> = {}) {
+    const { page, limit, search, searchBy: rawSearchBy, sortBy, sortOrder, status, extra } = parseListQuery(query)
+    const tenantFilter = buildTenantFilter(req)
+    if (req.user?.role !== 'super_admin' && !tenantFilter.tenantId) {
+      throw new AppError(403, 'Tenant scope required')
+    }
+
+    const filter: Record<string, unknown> = { ...tenantFilter }
+    if (status) filter.status = status
+    if (extra.leaveType) filter.leaveType = extra.leaveType
+
+    const [rawItems, staffRows] = await Promise.all([
+      LeaveModel.find(filter).lean(),
+      StaffModel.find(tenantFilter)
+        .select('id employeeId firstName lastName department designation phone email staffCategory designationCategory joiningDate status')
+        .lean(),
+    ])
+    const staffMap = new Map(staffRows.map((s) => [s.id, s as unknown as Record<string, unknown>]))
+
+    let items: Record<string, unknown>[] = rawItems.map((leave) => {
+      const s = staffMap.get(leave.staffId)
+      return {
+        ...(leave as unknown as Record<string, unknown>),
+        employeeId: s?.employeeId,
+        department: s?.department,
+        designation: s?.designation,
+      }
+    })
+
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = resolveAllowlistedSearchBy(rawSearchBy ?? query.searchBy, LEAVE_SEARCH_FIELDS)
+      items = items.filter((item) => {
+        const staffRec = staffMap.get(String(item.staffId ?? ''))
+        switch (searchBy) {
+          case 'employeeId':
+            return staffRec ? matchStaffSearchFields(staffRec, 'employeeId', q, FIELD_HELPERS) : false
+          case 'staffName':
+            return (
+              matchesTextPartial(item.staffName, q) ||
+              (staffRec ? matchStaffSearchFields(staffRec, 'staffName', q, FIELD_HELPERS) : false)
+            )
+          case 'department':
+          case 'designation':
+          case 'phone':
+          case 'email':
+          case 'employeeType':
+          case 'joiningDate':
+            return staffRec ? matchStaffSearchFields(staffRec, searchBy, q, FIELD_HELPERS) : false
+          case 'employmentStatus':
+            return staffRec ? matchStaffSearchFields(staffRec, 'status', q, FIELD_HELPERS) : false
+          case 'leaveType':
+            return matchesSelectExact(item.leaveType, q)
+          case 'startDate':
+            return matchesDateExact(item.startDate, q)
+          case 'status':
+            return matchesSelectExact(item.status, q) || (staffRec ? matchStaffSearchFields(staffRec, 'status', q, FIELD_HELPERS) : false)
+          default:
+            return (
+              matchesTextPartial(item.staffName, q) ||
+              matchesTextPartial(item.leaveType, q) ||
+              matchesTextPartial(item.reason, q) ||
+              matchesTextPartial(item.status, q) ||
+              (staffRec ? matchStaffSearchFields(staffRec, 'all', q, FIELD_HELPERS) : false)
+            )
+        }
+      })
+    }
+
+    const sorted = sortItems(items, sortBy === 'staff' ? 'staffName' : sortBy, sortOrder)
+    return paginate(sorted, page, limit)
+  },
 
   async apply(req: AuthRequest, body: Record<string, unknown>) {
     const tenantFilter = buildTenantFilter(req)

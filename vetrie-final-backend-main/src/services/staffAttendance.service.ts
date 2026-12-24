@@ -7,6 +7,16 @@ import { LeaveModel } from '../models/Leave.js'
 import { User } from '../models/User.js'
 import { withTimestamps } from '../models/base.js'
 import { AppError } from '../utils/response.js'
+import {
+  matchesDateExact,
+  matchesEmployeeType,
+  matchesIdExact,
+  matchesPhone,
+  matchesSelectExact,
+  matchesTextPartial,
+  resolveAllowlistedSearchBy,
+} from '../utils/fieldSearch.js'
+import { matchStaffSearchFields } from './hrFilterOptions.service.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { notificationService } from './notification.service.js'
 import { syncAbsencesToSubstitutions } from './substitution.service.js'
@@ -14,20 +24,59 @@ import { logger } from '../config/logger.js'
 
 const STATUSES = new Set<StaffAttendanceStatus>(['present', 'absent', 'late', 'half_day', 'on_leave'])
 
+const ATTENDANCE_SEARCH_FIELDS = new Set([
+  'all',
+  'employeeId',
+  'staffName',
+  'department',
+  'designation',
+  'phone',
+  'email',
+  'employeeType',
+  'joiningDate',
+  'status',
+])
+
+const FIELD_HELPERS = {
+  matchesTextPartial,
+  matchesIdExact,
+  matchesSelectExact,
+  matchesPhone,
+  matchesDateExact,
+  matchesEmployeeType,
+}
+
 export const staffAttendanceService = {
   async getSession(req: AuthRequest, query: Record<string, unknown>) {
     const tenantFilter = buildTenantFilter(req)
     const date = String(query.date || '').trim()
     if (!date) throw new AppError(400, 'Date is required')
-    const department = query.department ? String(query.department) : undefined
+    const department = query.department && query.department !== 'all' ? String(query.department) : undefined
+    const search = typeof query.search === 'string' ? query.search.trim() : ''
+    const statusFilter = typeof query.status === 'string' && query.status !== 'all' ? query.status.trim() : ''
+
     const staffFilter: Record<string, unknown> = { ...tenantFilter, status: 'active' }
     if (department) staffFilter.department = department
-    const staff = await StaffModel.find(staffFilter).lean()
+    let staff = await StaffModel.find(staffFilter).lean()
     const records = await StaffAttendanceModel.find({
       ...tenantFilter,
       date,
       ...(department ? { department } : {}),
     }).lean()
+
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = resolveAllowlistedSearchBy(query.searchBy, ATTENDANCE_SEARCH_FIELDS)
+      staff = staff.filter((member) =>
+        matchStaffSearchFields(member as unknown as Record<string, unknown>, searchBy, q, FIELD_HELPERS),
+      )
+    }
+
+    if (statusFilter) {
+      const recMap = new Map(records.map((r) => [r.staffId, r.status]))
+      staff = staff.filter((member) => (recMap.get(member.id) ?? 'present') === statusFilter)
+    }
+
     return { staff, records }
   },
 

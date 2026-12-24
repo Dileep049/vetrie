@@ -1,32 +1,71 @@
 import { useState, useMemo } from 'react'
-import { Plus, Pencil, Trash2, CheckCircle, XCircle, Briefcase } from 'lucide-react'
+import {
+  Briefcase,
+  Building2,
+  Calendar,
+  CalendarDays,
+  CheckCircle,
+  Pencil,
+  Plus,
+  Search,
+  ShieldCheck,
+  Trash2,
+  XCircle,
+} from 'lucide-react'
 import type { LeaveRequest, JobPosting } from '@/features/operations/types/hrms'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
-import { useStaff } from '@/features/school/hooks/useSchool'
+import { useStaff, useStaffFilterOptions } from '@/features/school/hooks/useSchool'
 import {
   useLeaveRequests, useLeaveMutations,
   useJobPostings, useJobMutations,
 } from '@/features/operations/hooks/useOperations'
+import { operationsService } from '@/features/operations/services/operationsService'
+import { buildHrSearchFields } from '@/constants/searchFieldConfigs'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { LeaveFormDialog } from '@/features/operations/components/LeaveFormDialog'
 import { JobFormDialog } from '@/features/operations/components/JobFormDialog'
 import { LeaveStatusBadge, LeaveTypeBadge, JobStatusBadge } from '@/features/operations/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
+  AdvancedSearch,
+  type AdvancedSearchField,
+  Button, Card, CardContent, DataTable, exportToCsv, RowActionsMenu, DropdownMenuItem,
   ConfirmDialog, Tabs, TabsList, TabsTrigger, TabsContent,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-  MobileFilters,
 } from '@/components/ui'
+
+const LEAVE_STATUS_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'pending_manager', label: 'Pending manager' },
+  { value: 'pending_hr', label: 'Pending HR' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+]
+
+const JOB_STATUS_OPTIONS = [
+  { value: 'open', label: 'Open' },
+  { value: 'on_hold', label: 'On Hold' },
+  { value: 'closed', label: 'Closed' },
+]
 
 export default function HRMSPage() {
   const scope = useTenantScope()
   const { can } = usePermissions()
   const [tab, setTab] = useState('leave')
+  const [leavePage, setLeavePage] = useState(1)
+  const [leaveSearchBy, setLeaveSearchBy] = useState('all')
+  const [leaveSearchInput, setLeaveSearchInput] = useState('')
+  const [leaveAppliedSearch, setLeaveAppliedSearch] = useState('')
   const [leaveFilter, setLeaveFilter] = useState('all')
+
+  const [jobPage, setJobPage] = useState(1)
+  const [jobSearchBy, setJobSearchBy] = useState('all')
+  const [jobSearchInput, setJobSearchInput] = useState('')
+  const [jobAppliedSearch, setJobAppliedSearch] = useState('')
   const [jobFilter, setJobFilter] = useState('all')
+
   const [leaveFormOpen, setLeaveFormOpen] = useState(false)
   const [jobFormOpen, setJobFormOpen] = useState(false)
   const [editingLeave, setEditingLeave] = useState<LeaveRequest | null>(null)
@@ -34,15 +73,53 @@ export default function HRMSPage() {
   const [deletingLeave, setDeletingLeave] = useState<LeaveRequest | null>(null)
   const [deletingJob, setDeletingJob] = useState<JobPosting | null>(null)
 
-  const { data: leaveData, isLoading: leaveLoading, isError: leaveError, refetch: refetchLeave } = useLeaveRequests({
-    ...scope, limit: 20, status: leaveFilter !== 'all' ? leaveFilter : undefined,
-  })
-  const { data: jobData, isLoading: jobLoading, isError: jobError, refetch: refetchJobs } = useJobPostings({
-    ...scope, limit: 20, status: jobFilter !== 'all' ? jobFilter : undefined,
-  })
-  const { data: staffData } = useStaff({ ...scope, limit: 50, status: 'active' })
+  const { data: hrFilterOptions } = useStaffFilterOptions(scope)
+  const leaveQueryParams = {
+    ...scope,
+    page: leavePage,
+    limit: 10,
+    search: leaveAppliedSearch || undefined,
+    searchBy: leaveAppliedSearch ? leaveSearchBy : undefined,
+    status: leaveFilter !== 'all' ? leaveFilter : undefined,
+  }
+  const jobQueryParams = {
+    ...scope,
+    page: jobPage,
+    limit: 10,
+    search: jobAppliedSearch || undefined,
+    searchBy: jobAppliedSearch ? jobSearchBy : undefined,
+    status: jobFilter !== 'all' ? jobFilter : undefined,
+  }
+
+  const { data: leaveData, isLoading: leaveLoading, isFetching: leaveFetching, isError: leaveError, refetch: refetchLeave } = useLeaveRequests(leaveQueryParams)
+  const { data: jobData, isLoading: jobLoading, isFetching: jobFetching, isError: jobError, refetch: refetchJobs } = useJobPostings(jobQueryParams)
+  const { data: staffData } = useStaff({ ...scope, limit: 100, status: 'active' })
   const { create: createLeave, update: updateLeave, remove: removeLeave, action: leaveAction } = useLeaveMutations()
   const { create: createJob, update: updateJob, remove: removeJob } = useJobMutations()
+
+  const leaveSearchFields = useMemo(
+    () => buildHrSearchFields(hrFilterOptions),
+    [hrFilterOptions],
+  )
+
+  const jobSearchFields = useMemo<AdvancedSearchField[]>(
+    () => [
+      { value: 'all', label: 'All Fields', placeholder: 'Search job postings...', icon: Search, inputType: 'text' },
+      { value: 'title', label: 'Position Title', placeholder: 'Enter Position Title', icon: Briefcase, inputType: 'text' },
+      {
+        value: 'department',
+        label: 'Department',
+        placeholder: 'Select Department',
+        icon: Building2,
+        inputType: 'select',
+        selectOptions: (hrFilterOptions?.departments ?? []).map((d) => ({ value: d, label: d })),
+      },
+      { value: 'postedAt', label: 'Posted Date', placeholder: 'Select Posted Date', icon: Calendar, inputType: 'date' },
+      { value: 'closingDate', label: 'Closing Date', placeholder: 'Select Closing Date', icon: CalendarDays, inputType: 'date' },
+      { value: 'status', label: 'Job Status', placeholder: 'Select Job Status', icon: ShieldCheck, inputType: 'select', selectOptions: JOB_STATUS_OPTIONS },
+    ],
+    [hrFilterOptions?.departments],
+  )
 
   const staff = useMemo(
     () => (staffData?.data ?? []).map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName}` })),
@@ -59,18 +136,18 @@ export default function HRMSPage() {
 
   const leaveColumns: TableColumn<LeaveRequest>[] = [
     { id: 'staff', header: 'Employee', accessorKey: 'staffName', sortable: true },
-    { id: 'type', header: 'Type', cell: (row) => <LeaveTypeBadge type={row.leaveType} /> },
-    { id: 'dates', header: 'Dates', cell: (row) => `${formatDate(row.startDate)} – ${formatDate(row.endDate)}` },
+    { id: 'type', header: 'Type', exportValue: (row) => row.leaveType, cell: (row) => <LeaveTypeBadge type={row.leaveType} /> },
+    { id: 'dates', header: 'Dates', exportValue: (row) => `${formatDate(row.startDate)} – ${formatDate(row.endDate)}`, cell: (row) => `${formatDate(row.startDate)} – ${formatDate(row.endDate)}` },
     { id: 'days', header: 'Days', accessorKey: 'days' },
-    { id: 'status', header: 'Status', cell: (row) => <LeaveStatusBadge status={row.status} /> },
+    { id: 'status', header: 'Status', exportValue: (row) => row.status, cell: (row) => <LeaveStatusBadge status={row.status} /> },
   ]
 
   const jobColumns: TableColumn<JobPosting>[] = [
     { id: 'title', header: 'Position', accessorKey: 'title', sortable: true },
     { id: 'department', header: 'Department', accessorKey: 'department' },
     { id: 'positions', header: 'Openings', accessorKey: 'positions' },
-    { id: 'status', header: 'Status', cell: (row) => <JobStatusBadge status={row.status} /> },
-    { id: 'posted', header: 'Posted', cell: (row) => formatDate(row.postedAt) },
+    { id: 'status', header: 'Status', exportValue: (row) => row.status, cell: (row) => <JobStatusBadge status={row.status} /> },
+    { id: 'posted', header: 'Posted', exportValue: (row) => formatDate(row.postedAt), cell: (row) => formatDate(row.postedAt) },
   ]
 
   return (
@@ -84,29 +161,13 @@ export default function HRMSPage() {
         </TabsList>
 
         <TabsContent value="leave" className="mt-6 space-y-4">
-          <div className="flex flex-wrap justify-between gap-3 items-center">
-            <MobileFilters
-              title="Leave Filters"
-              activeCount={leaveFilter !== 'all' ? 1 : 0}
-            >
-              <Select value={leaveFilter} onValueChange={setLeaveFilter}>
-                <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="pending_manager">Pending manager</SelectItem>
-                  <SelectItem value="pending_hr">Pending HR</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
-            </MobileFilters>
-            {can('leave.create') && (
+          {can('leave.create') && (
+            <div className="flex justify-end">
               <Button onClick={() => { setEditingLeave(null); setLeaveFormOpen(true) }}>
                 <Plus className="h-4 w-4 mr-2" /> Request Leave
               </Button>
-            )}
-          </div>
+            </div>
+          )}
           <Card>
             <CardContent className="p-6">
               <DataTable
@@ -115,9 +176,61 @@ export default function HRMSPage() {
                 isLoading={leaveLoading}
                 isError={leaveError}
                 onRetry={refetchLeave}
+                page={leavePage}
+                totalPages={leaveData?.meta.totalPages ?? 1}
+                onPageChange={setLeavePage}
                 exportFilename="leave-requests"
-                emptyTitle="No leave requests"
-                emptyDescription="Submit a leave request to get started."
+                onExport={async () => {
+                  const res = await operationsService.getLeaveRequests({ ...leaveQueryParams, page: 1, limit: 5000, export: true })
+                  exportToCsv(res.data, leaveColumns, 'leave-requests')
+                }}
+                activeFilterCount={(leaveAppliedSearch ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0)}
+                advancedSearch={
+                  <AdvancedSearch
+                    fields={leaveSearchFields}
+                    searchBy={leaveSearchBy}
+                    searchValue={leaveSearchInput}
+                    onSearchByChange={(next) => {
+                      setLeaveSearchBy(next)
+                      setLeaveSearchInput('')
+                      setLeaveAppliedSearch('')
+                      setLeavePage(1)
+                    }}
+                    onSearchValueChange={(val) => {
+                      setLeaveSearchInput(val)
+                      const activeType = leaveSearchFields.find((f) => f.value === leaveSearchBy)?.inputType
+                      if (activeType === 'select' || activeType === 'date' || val === '') {
+                        setLeaveAppliedSearch(val)
+                        setLeavePage(1)
+                      }
+                    }}
+                    onSearch={() => {
+                      setLeaveAppliedSearch(leaveSearchInput.trim())
+                      setLeavePage(1)
+                    }}
+                    onReset={() => {
+                      setLeaveSearchBy('all')
+                      setLeaveSearchInput('')
+                      setLeaveAppliedSearch('')
+                      setLeaveFilter('all')
+                      setLeavePage(1)
+                    }}
+                    isFetching={leaveFetching}
+                  />
+                }
+                toolbar={
+                  <Select value={leaveFilter} onValueChange={(v) => { setLeaveFilter(v); setLeavePage(1) }}>
+                    <SelectTrigger className="w-[155px] h-10 rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      {LEAVE_STATUS_OPTIONS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                }
+                emptyTitle={leaveAppliedSearch || leaveFilter !== 'all' ? 'No matching records found' : 'No leave requests'}
+                emptyDescription={leaveAppliedSearch || leaveFilter !== 'all' ? 'Try changing your search field or resetting filters.' : 'Submit a leave request to get started.'}
                 renderMobileCard={(row) => (
                   <div className="space-y-2">
                     <div className="flex justify-between">
@@ -169,27 +282,13 @@ export default function HRMSPage() {
         </TabsContent>
 
         <TabsContent value="recruitment" className="mt-6 space-y-4">
-          <div className="flex flex-wrap justify-between gap-3 items-center">
-            <MobileFilters
-              title="Job Filters"
-              activeCount={jobFilter !== 'all' ? 1 : 0}
-            >
-              <Select value={jobFilter} onValueChange={setJobFilter}>
-                <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="open">Open</SelectItem>
-                  <SelectItem value="on_hold">On Hold</SelectItem>
-                  <SelectItem value="closed">Closed</SelectItem>
-                </SelectContent>
-              </Select>
-            </MobileFilters>
-            {can('recruitment.create') && (
+          {can('recruitment.create') && (
+            <div className="flex justify-end">
               <Button onClick={() => { setEditingJob(null); setJobFormOpen(true) }}>
                 <Plus className="h-4 w-4 mr-2" /> Post Job
               </Button>
-            )}
-          </div>
+            </div>
+          )}
           <Card>
             <CardContent className="p-6">
               <DataTable
@@ -198,9 +297,61 @@ export default function HRMSPage() {
                 isLoading={jobLoading}
                 isError={jobError}
                 onRetry={refetchJobs}
+                page={jobPage}
+                totalPages={jobData?.meta.totalPages ?? 1}
+                onPageChange={setJobPage}
                 exportFilename="job-postings"
-                emptyTitle="No job postings"
-                emptyDescription="Create job postings to attract candidates."
+                onExport={async () => {
+                  const res = await operationsService.getJobPostings({ ...jobQueryParams, page: 1, limit: 5000, export: true })
+                  exportToCsv(res.data, jobColumns, 'job-postings')
+                }}
+                activeFilterCount={(jobAppliedSearch ? 1 : 0) + (jobFilter !== 'all' ? 1 : 0)}
+                advancedSearch={
+                  <AdvancedSearch
+                    fields={jobSearchFields}
+                    searchBy={jobSearchBy}
+                    searchValue={jobSearchInput}
+                    onSearchByChange={(next) => {
+                      setJobSearchBy(next)
+                      setJobSearchInput('')
+                      setJobAppliedSearch('')
+                      setJobPage(1)
+                    }}
+                    onSearchValueChange={(val) => {
+                      setJobSearchInput(val)
+                      const activeType = jobSearchFields.find((f) => f.value === jobSearchBy)?.inputType
+                      if (activeType === 'select' || activeType === 'date' || val === '') {
+                        setJobAppliedSearch(val)
+                        setJobPage(1)
+                      }
+                    }}
+                    onSearch={() => {
+                      setJobAppliedSearch(jobSearchInput.trim())
+                      setJobPage(1)
+                    }}
+                    onReset={() => {
+                      setJobSearchBy('all')
+                      setJobSearchInput('')
+                      setJobAppliedSearch('')
+                      setJobFilter('all')
+                      setJobPage(1)
+                    }}
+                    isFetching={jobFetching}
+                  />
+                }
+                toolbar={
+                  <Select value={jobFilter} onValueChange={(v) => { setJobFilter(v); setJobPage(1) }}>
+                    <SelectTrigger className="w-[140px] h-10 rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      {JOB_STATUS_OPTIONS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                }
+                emptyTitle={jobAppliedSearch || jobFilter !== 'all' ? 'No matching records found' : 'No job postings'}
+                emptyDescription={jobAppliedSearch || jobFilter !== 'all' ? 'Try changing your search field or resetting filters.' : 'Create job postings to attract candidates.'}
                 renderMobileCard={(row) => (
                   <div className="space-y-2">
                     <div className="flex items-start justify-between">

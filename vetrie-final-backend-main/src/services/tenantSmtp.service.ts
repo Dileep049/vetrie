@@ -1,5 +1,6 @@
 import type { AuthRequest } from '../middleware/auth.js'
 import { TenantModel, type ITenantSmtp } from '../models/Tenant.js'
+import { BRAND_NAME } from '../constants/brand.js'
 import { AppError } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
 import {
@@ -118,9 +119,9 @@ export const tenantSmtpService = {
     await sendTenantEmail({
       tenantId,
       to: toEmail,
-      subject: 'VETRIE SMTP test',
-      html: '<p>This is a test email from your VETRIE tenant SMTP settings.</p>',
-      text: 'This is a test email from your VETRIE tenant SMTP settings.',
+      subject: `${BRAND_NAME} SMTP test`,
+      html: `<p>This is a test email from your ${BRAND_NAME} tenant SMTP settings.</p>`,
+      text: `This is a test email from your ${BRAND_NAME} tenant SMTP settings.`,
     })
     return { sent: true }
   },

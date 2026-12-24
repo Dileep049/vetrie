@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { ThemeContext, type PaletteInput, type ThemeContextValue } from './ThemeContext'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import {
   resetThemeToDefault,
@@ -7,7 +8,7 @@ import {
   setPaletteColors,
   setThemeMode,
 } from '@/features/theme/store/themeSlice'
-import type { SchoolTheme, ThemeMode } from '@/types/theme'
+import type { ThemeMode } from '@/types/theme'
 import { DEFAULT_THEME } from '@/constants/themes'
 import {
   applyThemeToDocument,
@@ -17,24 +18,6 @@ import {
   readUserThemePref,
   writeUserThemePref,
 } from '@/utils/theme'
-
-interface PaletteInput {
-  primary: string
-  secondary: string
-  tertiary: string
-}
-
-interface ThemeContextValue {
-  theme: SchoolTheme
-  mode: ThemeMode
-  isDark: boolean
-  applyPalette: (palette: PaletteInput, persistPersonal?: boolean) => void
-  setMode: (mode: ThemeMode) => void
-  toggleMode: () => void
-  resetToDefault: () => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch()
@@ -132,12 +115,4 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
-}
-
-export function useTheme(): ThemeContextValue {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) {
-    throw new Error('useTheme must be used within a ThemeProvider')
-  }
-  return ctx
 }

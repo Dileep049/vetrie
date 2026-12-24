@@ -83,6 +83,7 @@ export type StudentDocumentKey =
 export interface StudentDocumentEntry {
   status?: StudentDocumentStatus
   url?: string
+  protectedDownloadUrl?: string
   receivedAt?: string
 }
 
@@ -103,6 +104,15 @@ export interface StudentHealthSummary {
   medications?: string
   specialNeeds?: string
   medicalNotes?: string
+  medicalConditions?: string
+  disabilityInfo?: string
+  doctorName?: string
+  hospitalName?: string
+  doctorContact?: string
+  confidentialMedicalNotes?: string
+  emergencyAlert?: string
+  publishedToParent?: boolean
+  publishedToStudent?: boolean
 }
 
 export interface StudentVaccination {
@@ -145,6 +155,7 @@ export interface StudentHealthProfile {
   vaccinations: StudentVaccination[]
   checkups: StudentHealthCheckup[]
   medicalRecords: StudentMedicalRecord[]
+  fieldPermissions?: HealthFieldPermissionRule
   canViewEmergencyHealth: boolean
   canViewFullHealth: boolean
   canManageHealth: boolean
@@ -278,7 +289,12 @@ export interface Student {
   address: string
   city: string
   state: string
+  country?: string
+  countryCode?: string
+  stateCode?: string
+  cityId?: string
   pincode: string
+  academicHistory?: import('./admission').AdmissionAcademicHistory
   bloodGroup?: string
   medicalNotes?: string
   allergies?: string
@@ -294,6 +310,10 @@ export interface Student {
   transportRoute?: string
   transportStop?: string
   admissionId?: string
+  enquiryId?: string
+  applicationNumber?: string
+  registrationMode?: 'enquiry' | 'admission' | 'direct'
+  createdBy?: string
   status: StudentStatus
   enrollmentDate: string
   withdrawalDate?: string
@@ -303,6 +323,228 @@ export interface Student {
   campus?: string
   createdAt: string
   updatedAt: string
+}
+
+export type StudentProfileSectionKey =
+  | 'personal'
+  | 'parent_guardian'
+  | 'academic_enrollment'
+  | 'documents'
+  | 'confidential_documents'
+  | 'academic_tracking'
+  | 'communication'
+  | 'discipline'
+  | 'health'
+  | 'counselling'
+  | 'finance'
+  | 'attendance'
+  | 'exam_results'
+  | 'emergency_contacts'
+
+export type StudentAccessScope =
+  | 'all_authorized'
+  | 'assigned_classes'
+  | 'assigned_sections'
+  | 'assigned_subjects'
+  | 'selected_classes'
+  | 'selected_sections'
+  | 'selected_students'
+  | 'own_children'
+  | 'own_profile'
+  | 'no_access'
+
+export interface StudentAccessActions {
+  view: boolean
+  create: boolean
+  edit: boolean
+  delete: boolean
+  approve: boolean
+  download: boolean
+  export: boolean
+  print: boolean
+  managePermissions: boolean
+}
+
+export interface SectionAccessRule {
+  scope: StudentAccessScope
+  selectedClasses?: string[]
+  selectedSections?: string[]
+  selectedSubjectIds?: string[]
+  selectedStudentIds?: string[]
+  academicYears?: string[]
+  explicitDeny?: boolean
+  actions: StudentAccessActions
+}
+
+export interface RoleStudentAccessPolicy {
+  roleSlug: string
+  roleName: string
+  sections: Partial<Record<StudentProfileSectionKey, SectionAccessRule>>
+}
+
+export interface UserStudentAccessException {
+  id: string
+  userId: string
+  userName?: string
+  userEmail?: string
+  roleSlug?: string
+  section: StudentProfileSectionKey
+  scope: StudentAccessScope
+  selectedClasses?: string[]
+  selectedSections?: string[]
+  selectedSubjectIds?: string[]
+  selectedStudentIds?: string[]
+  academicYears?: string[]
+  explicitDeny: boolean
+  actions: Partial<StudentAccessActions>
+  reason?: string
+  updatedBy?: string
+  updatedAt?: string
+}
+
+export interface DisciplineCategoryRule {
+  category: string
+  sensitive: boolean
+  defaultConfidentiality: 'standard' | 'restricted' | 'highly_confidential'
+  roleActions: Record<
+    string,
+    {
+      view: boolean
+      create: boolean
+      edit: boolean
+      delete: boolean
+      approve: boolean
+      explicitDeny?: boolean
+      confidentialityLevels?: Array<'standard' | 'restricted' | 'highly_confidential'>
+    }
+  >
+}
+
+export interface HealthFieldPermissionRule {
+  roleSlug: string
+  explicitDeny?: boolean
+  emergencyMedical: boolean
+  medicalHistory: boolean
+  allergies: boolean
+  bloodGroup: boolean
+  medications: boolean
+  vaccinations: boolean
+  checkups: boolean
+  medicalCertificates: boolean
+  disabilityInfo: boolean
+  doctorHospitalDetails: boolean
+  confidentialMedicalNotes: boolean
+  canEdit: boolean
+  canDownload: boolean
+  canExport: boolean
+  publishedOnly?: boolean
+}
+
+export interface StudentDataAccessPolicy {
+  id: string
+  tenantId: string
+  schoolId: string
+  version: number
+  sensitiveSections: Record<StudentProfileSectionKey, boolean>
+  rolePolicies: RoleStudentAccessPolicy[]
+  userExceptions: UserStudentAccessException[]
+  disciplineCategoryRules: DisciplineCategoryRule[]
+  healthPermissionRules: HealthFieldPermissionRule[]
+  updatedBy?: string
+  updatedAt: string
+}
+
+export interface StudentAccessAuditLogItem {
+  id: string
+  tenantId: string
+  schoolId: string
+  userId: string
+  userName: string
+  userRole: string
+  studentId?: string
+  module: string
+  profileSection: string
+  recordCategory?: string
+  action: string
+  granted: boolean
+  reason?: string
+  metadata?: Record<string, unknown>
+  createdAt: string
+}
+
+export type EffectiveStudentPermissionsMap = Record<
+  string,
+  {
+    isSensitive: boolean
+    scope?: StudentAccessScope
+    actions: StudentAccessActions
+  }
+>
+
+export interface EnrollmentSubjectOption {
+  id?: string
+  name: string
+  code?: string
+  teacherId?: string
+  teacherName?: string
+}
+
+export interface EnrollmentConfiguration {
+  studentId: string
+  academicYears: Array<{ id?: string; label: string; status?: string }>
+  programs: string[]
+  semesters: string[]
+  classes: Array<{ id?: string; name: string; divisionId?: string; academicYear?: string; sections: string[] }>
+  sections: Array<{ id?: string; name: string; classTeacherId?: string; classTeacherName?: string; coordinatorName?: string }>
+  selected: {
+    academicYear?: string
+    program?: string
+    semester?: string
+    className: string
+    sectionName: string
+    batch?: string
+  }
+  classTeacher: {
+    configured: boolean
+    classId?: string
+    className?: string
+    academicYear?: string
+    divisionId?: string
+    sectionId?: string
+    sectionName?: string
+    teacherId?: string
+    teacherName?: string
+    employeeId?: string
+    avatarUrl?: string
+    designation?: string
+  }
+  coreSubjects: EnrollmentSubjectOption[]
+  electiveSubjects: EnrollmentSubjectOption[]
+  electiveRules: { min: number; max: number }
+  activeEnrollments: Array<{ id: string; subjectName: string; category: 'core' | 'elective'; status: string }>
+  impactedSubjects: Record<string, { marksCount: number; attendanceCount: number }>
+}
+
+export interface StudentEnrollmentHistoryItem {
+  id: string
+  studentId: string
+  academicYear: string
+  program?: string
+  semester?: string
+  className: string
+  sectionName: string
+  batch?: string
+  classTeacherId?: string
+  classTeacherName?: string
+  coreSubjects: string[]
+  electiveSubjects: string[]
+  subjects: string[]
+  changeType: 'initial' | 'update' | 'transfer' | 'promotion'
+  reason?: string
+  effectiveFrom: string
+  effectiveTo?: string
+  changedBy?: string
+  createdAt: string
 }
 
 export interface StudentTimelineEvent {
@@ -315,6 +557,12 @@ export interface StudentTimelineEvent {
   description?: string
   occurredAt: string
   recordedBy?: string
+  category?: string
+  confidentiality?: 'standard' | 'restricted' | 'highly_confidential'
+  publishedToParent?: boolean
+  publishedToStudent?: boolean
+  allowedRoleSlugs?: string[]
+  allowedUserIds?: string[]
   metadata?: Record<string, unknown>
   createdAt: string
   updatedAt: string
@@ -322,6 +570,9 @@ export interface StudentTimelineEvent {
 
 export interface StudentProfile {
   student: Student
+  sectionPermissions?: EffectiveStudentPermissionsMap
+  healthFieldPermissions?: HealthFieldPermissionRule
+  disciplineCategories?: DisciplineCategoryRule[]
   canViewSensitive: boolean
   canViewEmergencyHealth?: boolean
   canViewFullHealth?: boolean
@@ -336,15 +587,39 @@ export interface StudentProfile {
     relation?: string
     occupation?: string
   } | null
+  parents?: StudentParentLinkItem[]
   admission: {
     id: string
     enquiryNumber?: string
+    applicationNumber?: string
+    enquiryId?: string
+    source?: string
     applyingForClass?: string
     preferredAcademicYear?: string
     allocatedBatch?: string
     enrollmentNumber?: string
     status?: string
   } | null
+  family?: {
+    familyId: string
+    familyCode: string
+    familyName: string
+    siblingsCount: number
+    siblings: Array<{
+      id: string
+      studentCode?: string
+      admissionNumber: string
+      firstName: string
+      lastName: string
+      class: string
+      section: string
+      academicYear?: string
+      status: string
+      avatarUrl?: string
+      photographUrl?: string
+    }>
+  } | null
+  registrationJourney?: RegistrationJourneyStage[]
   academics: {
     class: string
     section: string
@@ -357,6 +632,11 @@ export interface StudentProfile {
     electiveSubjects: string[]
     classTeacherId?: string
     classTeacherName?: string
+    classTeacherEmployeeId?: string
+    classTeacherAvatarUrl?: string
+    classTeacherConfigured?: boolean
+    subjectEnrollments?: Array<{ id: string; subjectName: string; category: 'core' | 'elective'; status: string }>
+    gradebookMemberships?: Array<{ id: string; subjectName: string; teacherId?: string; teacherName?: string; status: string }>
     faculty: Array<{ id: string; name: string; subjects: string[] }>
     timetable: Array<{
       id: string
@@ -375,7 +655,7 @@ export interface StudentProfile {
       teacherName?: string
       status?: string
     }>
-  }
+  } | null
   recentAttendance: Array<{
     id: string
     date: string
@@ -399,6 +679,73 @@ export interface StudentProfile {
     createdAt: string
   }>
   timeline: StudentTimelineEvent[]
+}
+
+export interface StudentParentLinkItem {
+  linkId: string
+  parentId: string
+  firstName: string
+  lastName: string
+  email?: string
+  phone?: string
+  alternatePhone?: string
+  emergencyContact?: string
+  relation?: string
+  relationship: 'father' | 'mother' | 'guardian' | 'other'
+  occupation?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  isPrimary: boolean
+  linkedAt?: string
+  linkedBy?: string
+  status?: string
+}
+
+export interface RegistrationJourneyStage {
+  key: 'enquiry' | 'application' | 'admission' | 'student' | 'parent'
+  title: string
+  status: 'completed' | 'skipped' | 'pending' | 'missing'
+  referenceId?: string
+  date?: string
+  responsibleUser?: string
+  detail?: string
+  linkTarget?: { kind: 'enquiry' | 'application' | 'admission' | 'student' | 'parent'; id: string; label?: string }
+}
+
+export interface StudentParentNewInput {
+  firstName: string
+  lastName?: string
+  relation?: 'father' | 'mother' | 'guardian' | 'other'
+  phone: string
+  alternatePhone?: string
+  email?: string
+  occupation?: string
+  address?: string
+  city?: string
+  state?: string
+  pincode?: string
+  emergencyContact?: string
+}
+
+export interface StudentParentInput {
+  parentId?: string
+  relationship: 'father' | 'mother' | 'guardian' | 'other'
+  isPrimary?: boolean
+  newParent?: StudentParentNewInput
+}
+
+export interface RegistrationSourcePayload {
+  mode: 'enquiry' | 'admission' | 'direct'
+  admissionId?: string
+  linkedEnquiryId?: string
+}
+
+export interface StudentRegistrationPayload
+  extends Omit<Student, 'id' | 'createdAt' | 'updatedAt' | 'parentName'> {
+  parents?: StudentParentInput[]
+  registrationSource?: RegistrationSourcePayload
 }
 
 export const STUDENT_TIMELINE_LABELS: Record<StudentTimelineEventType, string> = {

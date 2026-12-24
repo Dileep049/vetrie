@@ -1,6 +1,8 @@
 import { v4 as uuidv4 } from 'uuid'
 import { SchoolModel, type ISchool } from '../models/School.js'
 import { AdmissionModel } from '../models/Admission.js'
+import { AcademicYearModel } from '../models/AcademicYear.js'
+import { SchoolClassModel } from '../models/SchoolClass.js'
 import { withTimestamps } from '../models/base.js'
 import { AppError } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
@@ -73,10 +75,24 @@ function buildEnquiryId(): string {
 export const publicEnquiryService = {
   async getConfig(embedPublicKey: string) {
     const school = await findSchoolByEmbedKey(embedPublicKey)
+    const [academicYears, classes] = await Promise.all([
+      AcademicYearModel.find({ schoolId: school.id, status: { $ne: 'closed' } })
+        .select('id label isCurrent status')
+        .sort({ isCurrent: -1, start: 1, label: 1 })
+        .lean(),
+      SchoolClassModel.find({ schoolId: school.id, status: 'active' })
+        .select('id name gradeLabel academicYear order')
+        .sort({ order: 1, gradeLabel: 1 })
+        .lean(),
+    ])
+    const uniqueYearLabels = [...new Set(academicYears.map((y) => y.label).filter(Boolean))]
+    const uniqueClasses = [...new Set(classes.map((c) => c.gradeLabel || c.name).filter(Boolean))]
     return {
       schoolName: school.name,
       schoolLogo: school.logo ?? school.embedTheme?.logoUrl,
       enabled: true,
+      academicYears: uniqueYearLabels,
+      classes: uniqueClasses,
       theme: {
         primaryColor: school.embedTheme?.primaryColor ?? '#0D6B68',
         logoUrl: school.embedTheme?.logoUrl ?? school.logo,
@@ -169,6 +185,7 @@ export const publicEnquiryService = {
 
     school.updatedAt = new Date().toISOString()
     await school.save()
+    await cacheDelPattern('cache:*/school/embed-settings*')
 
     return {
       schoolId: school.id,
@@ -188,6 +205,7 @@ export const publicEnquiryService = {
     school.embedEnabled = true
     school.updatedAt = new Date().toISOString()
     await school.save()
+    await cacheDelPattern('cache:*/school/embed-settings*')
 
     return {
       schoolId: school.id,

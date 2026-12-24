@@ -15,16 +15,30 @@ import type {
   TimetableVersion,
   TodayScheduleResponse,
 } from '../types/timetable'
-import type { CalendarEvent } from '../types/calendar'
-import type { AttendanceRecord, AttendanceSummary, MarkAttendancePayload } from '../types/attendance'
-import type { Student } from '@/features/school/types/student'
+import type {
+  CalendarCategory,
+  CalendarConflictCheckResponse,
+  CalendarEvent,
+  CalendarMutationPayload,
+  CalendarOptionsResponse,
+} from '../types/calendar'
+import type {
+  AttendanceHistoryReportParams,
+  AttendanceHistoryReportResponse,
+  AttendanceRecord,
+  AttendanceSessionResponse,
+  AttendanceSettings,
+  AttendanceSummary,
+  MarkAttendancePayload,
+  UpdateAttendanceRecordPayload,
+} from '../types/attendance'
 import type { LMSCourse } from '../types/lms'
 import type { Exam } from '../types/exams'
 import type { ExamResult } from '../types/results'
 import type { Homework } from '../types/homework'
 import type { Assignment } from '../types/assignment'
 import type { ListParams } from '../types'
-import { apiGet, apiGetPaginated, apiPost, apiPut, apiDelete } from '@/lib/http'
+import { apiGet, apiGetPaginated, apiPost, apiPut, apiPatch, apiDelete } from '@/lib/http'
 
 export const academicsService = {
   // Timetable
@@ -184,21 +198,56 @@ export const academicsService = {
   },
 
   // Calendar
-  async getCalendarEvents(params: ListParams & { tenantId?: string; schoolId?: string; type?: string; month?: string } = {}) {
+  async getCalendarEvents(
+    params: ListParams & { tenantId?: string; schoolId?: string; type?: string; category?: CalendarCategory | 'all'; month?: string } = {},
+  ) {
     return apiGetPaginated<CalendarEvent>('/academics/calendar', params)
   },
 
-  async getEventsForDate(tenantId: string, schoolId: string, date: string) {
-    const res = await apiGetPaginated<CalendarEvent>('/academics/calendar', { tenantId, schoolId, limit: 100 })
+  async getEventsForDate(
+    tenantId: string,
+    schoolId: string,
+    date: string,
+    category?: CalendarCategory | 'all',
+  ) {
+    const res = await apiGetPaginated<CalendarEvent>('/academics/calendar', {
+      tenantId,
+      schoolId,
+      date,
+      category,
+      limit: 100,
+    })
     return res.data.filter((e) => e.startDate <= date && e.endDate >= date)
   },
 
-  async createCalendarEvent(data: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) {
+  async getCalendarOptions() {
+    return apiGet<CalendarOptionsResponse>('/academics/calendar/options')
+  },
+
+  async checkCalendarConflicts(data: {
+    date: string
+    startTime: string
+    endTime: string
+    participantKeys: string[]
+    excludeEventId?: string
+  }) {
+    return apiPost<CalendarConflictCheckResponse>('/academics/calendar/check-conflicts', data)
+  },
+
+  async createCalendarEvent(data: CalendarMutationPayload) {
     return apiPost<CalendarEvent>('/academics/calendar', data)
   },
 
   async updateCalendarEvent(id: string, data: Partial<CalendarEvent>) {
     return apiPut<CalendarEvent>(`/academics/calendar/${id}`, data)
+  },
+
+  async respondToCalendarMeeting(id: string, responseStatus: 'accepted' | 'declined' | 'tentative') {
+    return apiPost<CalendarEvent>(`/academics/calendar/${id}/respond`, { responseStatus })
+  },
+
+  async cancelCalendarMeeting(id: string) {
+    return apiPost<CalendarEvent>(`/academics/calendar/${id}/cancel`, {})
   },
 
   async deleteCalendarEvent(id: string) {
@@ -211,13 +260,29 @@ export const academicsService = {
   },
 
   async getAttendanceForSession(tenantId: string, schoolId: string, date: string, className: string, section: string) {
-    return apiGet<{ students: Student[]; records: AttendanceRecord[] }>('/attendance/session', {
+    return apiGet<AttendanceSessionResponse>('/attendance/session', {
       tenantId, schoolId, date, class: className, section,
     })
   },
 
   async markAttendance(payload: MarkAttendancePayload) {
     return apiPost<AttendanceRecord[]>('/attendance/mark', payload)
+  },
+
+  async updateAttendanceRecord(id: string, payload: UpdateAttendanceRecordPayload) {
+    return apiPatch<AttendanceRecord>(`/attendance/${id}`, payload)
+  },
+
+  async getAttendanceHistoryReport(params: AttendanceHistoryReportParams) {
+    return apiGet<AttendanceHistoryReportResponse>('/attendance/history-report', params)
+  },
+
+  async getAttendanceSettings() {
+    return apiGet<AttendanceSettings>('/attendance/settings')
+  },
+
+  async updateAttendanceSettings(payload: Partial<AttendanceSettings>) {
+    return apiPut<AttendanceSettings>('/attendance/settings', payload)
   },
 
   async getAttendanceSummary(tenantId: string, schoolId: string, date: string, className: string, section: string) {
@@ -229,6 +294,12 @@ export const academicsService = {
   // LMS
   async getCourses(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; class?: string } = {}) {
     return apiGetPaginated<LMSCourse>('/academics/courses', params)
+  },
+
+  async getCourseStudents(id: string) {
+    return apiGet<Array<{ id: string; name: string; studentCode: string; admissionNumber: string; rollNumber?: string; class: string; section: string }>>(
+      `/academics/courses/${id}/students`,
+    )
   },
 
   async createCourse(data: Omit<LMSCourse, 'id' | 'createdAt' | 'updatedAt'>) {

@@ -1,18 +1,19 @@
 import { useState, useCallback, useMemo } from 'react'
-import { BookOpen, Plus, Pencil, Trash2, Clock, Layers } from 'lucide-react'
+import { BookOpen, Plus, Pencil, Trash2, Clock, Layers, Eye } from 'lucide-react'
 import type { LMSCourse } from '@/features/academics/types/lms'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useStaff } from '@/features/school/hooks/useSchool'
-import { useCourses, useCourseMutations } from '@/features/academics/hooks/useAcademics'
+import { useCourses, useCourseMutations, useCourseStudents } from '@/features/academics/hooks/useAcademics'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { CourseFormDialog } from '@/features/academics/components/CourseFormDialog'
 import { CourseStatusBadge } from '@/features/academics/components/StatusBadges'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
+  Badge,
   Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
-  ConfirmDialog,
+  ConfirmDialog, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
@@ -26,7 +27,9 @@ export default function LMSPage() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<LMSCourse | null>(null)
+  const [viewing, setViewing] = useState<LMSCourse | null>(null)
   const [deleting, setDeleting] = useState<LMSCourse | null>(null)
+  const { data: viewingStudents = [] } = useCourseStudents(viewing?.id)
 
   const { data, isLoading, isError, refetch } = useCourses({
     ...scope, page, limit: 10, search, sortBy, sortOrder,
@@ -149,6 +152,9 @@ export default function LMSPage() {
             )}
             rowActions={(row) => (
               <RowActionsMenu>
+                <DropdownMenuItem onClick={() => setViewing(row)}>
+                  <Eye className="mr-2 h-4 w-4" /> View Content &amp; Roster
+                </DropdownMenuItem>
                 {can('lms.update') && (
                   <DropdownMenuItem onClick={() => { setEditing(row); setFormOpen(true) }}>
                     <Pencil className="mr-2 h-4 w-4" /> Edit
@@ -191,6 +197,70 @@ export default function LMSPage() {
         isLoading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
       />
+
+      <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
+        <DialogContent className="max-w-2xl max-h-[85dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{viewing?.title}</DialogTitle>
+            <DialogDescription>
+              {viewing?.subject} · Class {viewing?.class}-{viewing?.section} · Instructor: {viewing?.teacherName}
+            </DialogDescription>
+          </DialogHeader>
+          {viewing && (
+            <div className="space-y-4 text-sm">
+              <p className="text-[var(--color-muted)]">{viewing.description}</p>
+              <div>
+                <h4 className="font-semibold mb-1.5">Study Materials ({viewing.materials?.length ?? 0})</h4>
+                {(viewing.materials?.length ?? 0) === 0 ? (
+                  <p className="text-xs text-[var(--color-muted)]">No materials added yet.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {viewing.materials?.map((m) => (
+                      <li key={m.id} className="flex items-center justify-between rounded border border-[var(--color-border)] px-3 py-2 text-xs">
+                        <span>{m.title} <Badge variant="secondary" className="ml-1.5 text-[10px]">{m.type}</Badge></span>
+                        {m.url && (
+                          <a href={m.url} target="_blank" rel="noreferrer" className="text-[var(--color-primary)] underline">
+                            Open
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1.5">Assessments ({viewing.assessments?.length ?? 0})</h4>
+                {(viewing.assessments?.length ?? 0) === 0 ? (
+                  <p className="text-xs text-[var(--color-muted)]">No assessments attached yet.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {viewing.assessments?.map((a) => (
+                      <li key={a.id} className="flex items-center justify-between rounded border border-[var(--color-border)] px-3 py-2 text-xs">
+                        <span>{a.title} ({a.type})</span>
+                        <span className="text-[var(--color-muted)]">{a.maxMarks ?? 20} marks</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1.5">Enrolled Students ({viewingStudents.length})</h4>
+                {viewingStudents.length === 0 ? (
+                  <p className="text-xs text-[var(--color-muted)]">No enrolled students matched yet.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {viewingStudents.map((s) => (
+                      <Badge key={s.id} variant="outline" className="text-xs">
+                        {s.name} ({s.admissionNumber || s.studentCode})
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

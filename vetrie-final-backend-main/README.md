@@ -1,6 +1,6 @@
 # VETRIE Backend API
 
-Production-ready Node.js + Express + MongoDB + Redis backend for the VETRIE School ERP platform.
+Production-ready Node.js + Express + MongoDB + Redis backend for the Vetriea Eduverse platform.
 
 ## Stack
 

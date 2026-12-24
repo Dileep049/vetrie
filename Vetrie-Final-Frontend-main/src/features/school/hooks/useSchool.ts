@@ -3,9 +3,11 @@ import toast from 'react-hot-toast'
 import {
   schoolService,
   type AdmissionFilterParams,
+  type ParentFilterParams,
+  type StaffFilterParams,
   type StudentFilterParams,
 } from '../services/schoolService'
-import type { Student } from '../types/student'
+import type { Student, StudentParentInput, StudentRegistrationPayload } from '../types/student'
 import type { StaffMember } from '../types/staff'
 import type { Parent } from '../types/parent'
 import type { Admission } from '../types/admission'
@@ -19,18 +21,38 @@ export const schoolKeys = {
   students: (params: StudentFilterParams) => [...schoolKeys.all, 'students', params] as const,
   studentFilterOptions: (scope: Scope) => [...schoolKeys.all, 'student-filter-options', scope] as const,
   studentProfile: (id: string) => [...schoolKeys.all, 'student-profile', id] as const,
+  studentEnrollmentOptions: (id: string, params: Record<string, unknown>) =>
+    [...schoolKeys.all, 'student-enrollment-options', id, params] as const,
+  studentEnrollmentHistory: (id: string) => [...schoolKeys.all, 'student-enrollment-history', id] as const,
+  studentAccessPolicy: (schoolId?: string) => [...schoolKeys.all, 'student-access-policy', schoolId] as const,
+  myStudentAccessPermissions: (studentId?: string) => [...schoolKeys.all, 'my-student-access-permissions', studentId] as const,
+  studentAccessAuditLogs: (params: Record<string, unknown>) =>
+    [...schoolKeys.all, 'student-access-audit-logs', params] as const,
   studentHealth: (id: string) => [...schoolKeys.all, 'student-health', id] as const,
   studentStatus: (id: string) => [...schoolKeys.all, 'student-status', id] as const,
   studentFinance: (id: string) => [...schoolKeys.all, 'student-finance', id] as const,
   myStudentProfile: () => [...schoolKeys.all, 'my-student-profile'] as const,
-  staff: (params: ListParams & Scope) => [...schoolKeys.all, 'staff', params] as const,
-  parents: (params: ListParams & Scope) => [...schoolKeys.all, 'parents', params] as const,
+  staff: (params: StaffFilterParams) => [...schoolKeys.all, 'staff', params] as const,
+  staffFilterOptions: (scope: Scope) => [...schoolKeys.all, 'staff-filter-options', scope] as const,
+  parents: (params: ParentFilterParams) => [...schoolKeys.all, 'parents', params] as const,
+  parentProfile: (id: string) => [...schoolKeys.all, 'parent-profile', id] as const,
   allParents: (scope: Scope) => [...schoolKeys.all, 'all-parents', scope] as const,
   admissions: (params: AdmissionFilterParams) => [...schoolKeys.all, 'admissions', params] as const,
   admissionFilterOptions: (scope: Scope) => [...schoolKeys.all, 'admission-filter-options', scope] as const,
+  enquiryOptions: (params: Scope & { academicYear?: string; includeHistoricalYear?: string; includeHistoricalClass?: string }) =>
+    [...schoolKeys.all, 'enquiry-options', params] as const,
   classes: (params: ListParams & Scope) => [...schoolKeys.all, 'classes', params] as const,
   classCatalog: (scope: Scope) => [...schoolKeys.all, 'class-catalog', scope] as const,
   classSubjects: (params: Record<string, unknown>) => [...schoolKeys.all, 'class-subjects', params] as const,
+  academicMappingSubjects: (params: Record<string, unknown>) => [...schoolKeys.all, 'academic-mapping-subjects', params] as const,
+  academicMappingTeachers: (params: Record<string, unknown>) => [...schoolKeys.all, 'academic-mapping-teachers', params] as const,
+  academicMappingStudents: (params: Record<string, unknown>) => [...schoolKeys.all, 'academic-mapping-students', params] as const,
+  families: () => [...schoolKeys.all, 'family-dashboard'] as const,
+  familyDashboard: (params: Record<string, unknown>) => [...schoolKeys.all, 'family-dashboard', params] as const,
+  familyDetail: (id: string) => [...schoolKeys.all, 'family-detail', id] as const,
+  campusTours: (params: Record<string, unknown> = {}) => [...schoolKeys.all, 'campus-tours', params] as const,
+  campusTourDashboard: (params: Record<string, unknown>) => [...schoolKeys.all, 'campus-tour-dashboard', params] as const,
+  parentVisits: (params: Record<string, unknown>) => [...schoolKeys.all, 'parent-visits', params] as const,
 }
 
 function invalidateAll(qc: ReturnType<typeof useQueryClient>) {
@@ -290,13 +312,13 @@ export function useStudentFinanceMutations() {
 export function useStudentMutations() {
   const qc = useQueryClient()
   const create = useMutation({
-    mutationFn: (data: Omit<Student, 'id' | 'createdAt' | 'updatedAt' | 'parentName'>) =>
+    mutationFn: (data: StudentRegistrationPayload) =>
       schoolService.createStudent(data),
-    onSuccess: () => { invalidateAll(qc); toast.success('Student added successfully') },
+    onSuccess: () => { invalidateAll(qc); toast.success('Student registered successfully') },
     onError: (e: Error) => toast.error(e.message),
   })
   const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Student> }) =>
+    mutationFn: ({ id, data }: { id: string; data: Partial<Student> & { parents?: StudentParentInput[] } }) =>
       schoolService.updateStudent(id, data),
     onSuccess: (_data, vars) => {
       invalidateAll(qc)
@@ -311,8 +333,63 @@ export function useStudentMutations() {
     onError: (e: Error) => toast.error(e.message),
   })
   const remove = useMutation({
-    mutationFn: (id: string) => schoolService.deleteStudent(id),
+    mutationFn: (input: string | { id: string; force?: boolean }) =>
+      typeof input === 'string'
+        ? schoolService.deleteStudent(input, false)
+        : schoolService.deleteStudent(input.id, Boolean(input.force)),
     onSuccess: () => { invalidateAll(qc); toast.success('Student removed successfully') },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const linkParent = useMutation({
+    mutationFn: ({ studentId, data }: { studentId: string; data: StudentParentInput }) =>
+      schoolService.linkStudentParent(studentId, data),
+    onSuccess: (_d, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.studentId) })
+      toast.success('Parent linked to student')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const updateParentLink = useMutation({
+    mutationFn: ({
+      studentId,
+      linkId,
+      data,
+    }: {
+      studentId: string
+      linkId: string
+      data: { relationship?: string; isPrimary?: boolean; notes?: string }
+    }) => schoolService.updateStudentParentLink(studentId, linkId, data),
+    onSuccess: (_d, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.studentId) })
+      toast.success('Parent link updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const unlinkParent = useMutation({
+    mutationFn: ({ studentId, linkId }: { studentId: string; linkId: string }) =>
+      schoolService.unlinkStudentParent(studentId, linkId),
+    onSuccess: (_d, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.studentId) })
+      toast.success('Parent unlinked from student')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const linkEnquiry = useMutation({
+    mutationFn: ({
+      studentId,
+      data,
+    }: {
+      studentId: string
+      data: { admissionId?: string; enquiryId?: string }
+    }) => schoolService.linkStudentEnquiry(studentId, data),
+    onSuccess: (_d, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.studentId) })
+      toast.success('Enquiry linked to student')
+    },
     onError: (e: Error) => toast.error(e.message),
   })
   const addTimeline = useMutation({
@@ -362,24 +439,86 @@ export function useStudentMutations() {
         coreSubjects?: string[]
         electiveSubjects?: string[]
         subjects?: string[]
-        classTeacherId?: string
-        classTeacherName?: string
+        overrideCore?: boolean
+        changeType?: 'initial' | 'update' | 'transfer' | 'promotion'
+        reason?: string
       }
     }) => schoolService.enrollStudentAcademics(id, data),
     onSuccess: (_profile, vars) => {
       invalidateAll(qc)
       qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.id) })
-      toast.success('Academic enrollment saved')
+      qc.invalidateQueries({ queryKey: schoolKeys.studentEnrollmentHistory(vars.id) })
+      toast.success('Academic enrollment synchronized across all modules')
     },
     onError: (e: Error) => toast.error(e.message),
   })
-  return { create, update, remove, addTimeline, recordCommunication, enrollAcademics }
+  const addDiscipline = useMutation({
+    mutationFn: ({
+      id, data,
+    }: {
+      id: string
+      data: Parameters<typeof schoolService.addDisciplineIncident>[1]
+    }) => schoolService.addDisciplineIncident(id, data),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.id) })
+      toast.success('Discipline incident recorded')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const updateDiscipline = useMutation({
+    mutationFn: ({
+      id, eventId, data,
+    }: {
+      id: string
+      eventId: string
+      data: Record<string, unknown>
+    }) => schoolService.updateDisciplineIncident(id, eventId, data),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.id) })
+      toast.success('Discipline incident updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const deleteDiscipline = useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      schoolService.deleteDisciplineIncident(id, eventId),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.studentProfile(vars.id) })
+      toast.success('Discipline incident deleted')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return {
+    create,
+    update,
+    remove,
+    linkParent,
+    updateParentLink,
+    unlinkParent,
+    linkEnquiry,
+    addTimeline,
+    recordCommunication,
+    enrollAcademics,
+    addDiscipline,
+    updateDiscipline,
+    deleteDiscipline,
+  }
 }
 
-export function useStaff(params: ListParams & Scope = {}) {
+export function useStaff(params: StaffFilterParams = {}) {
   return useQuery({
     queryKey: schoolKeys.staff(params),
     queryFn: () => schoolService.getStaff(params),
+  })
+}
+
+export function useStaffFilterOptions(scope: Scope = {}) {
+  return useQuery({
+    queryKey: schoolKeys.staffFilterOptions(scope),
+    queryFn: () => schoolService.getStaffFilterOptions(scope),
   })
 }
 
@@ -417,6 +556,8 @@ export function useSchoolClassMutations() {
   const invalidate = () => {
     invalidateAll(qc)
     qc.invalidateQueries({ queryKey: schoolKeys.all })
+    qc.invalidateQueries({ queryKey: ['academics'] })
+    qc.invalidateQueries({ queryKey: ['setup'] })
   }
   const create = useMutation({
     mutationFn: (data: import('../types/schoolClass').CreateSchoolClassInput) =>
@@ -453,9 +594,12 @@ export function useSchoolClassMutations() {
     mutationFn: (data: {
       classId: string
       sectionId: string
+      academicYear?: string
+      subjectId?: string
       subject: string
       teacherId: string
       teacherName: string
+      coTeacherIds?: string[]
     }) => schoolService.upsertClassSubject(data),
     onSuccess: () => { invalidate(); toast.success('Subject assigned') },
     onError: (e: Error) => toast.error(e.message),
@@ -465,7 +609,24 @@ export function useSchoolClassMutations() {
     onSuccess: () => { invalidate(); toast.success('Subject removed') },
     onError: (e: Error) => toast.error(e.message),
   })
-  return { create, update, remove, addSection, updateStaff, upsertSubject, removeSubject }
+  const bulkPromote = useMutation({
+    mutationFn: (data: {
+      sourceClass: string
+      sourceSection?: string
+      sourceAcademicYear?: string
+      targetClass: string
+      targetSection: string
+      targetAcademicYear: string
+      reason?: string
+      studentIds?: string[]
+    }) => schoolService.bulkPromoteStudents(data),
+    onSuccess: (res) => {
+      invalidate()
+      toast.success(`Promoted ${res.promotedCount} of ${res.totalMatched} student(s)`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { create, update, remove, addSection, updateStaff, upsertSubject, removeSubject, bulkPromote }
 }
 
 export function useStaffMutations() {
@@ -502,10 +663,18 @@ export function useStaffMutations() {
   return { create, update, remove, lifecycle }
 }
 
-export function useParents(params: ListParams & Scope = {}) {
+export function useParents(params: ParentFilterParams = {}) {
   return useQuery({
     queryKey: schoolKeys.parents(params),
     queryFn: () => schoolService.getParents(params),
+  })
+}
+
+export function useParentProfile(id: string | null) {
+  return useQuery({
+    queryKey: schoolKeys.parentProfile(id || ''),
+    queryFn: () => schoolService.getParentProfile(id!),
+    enabled: Boolean(id),
   })
 }
 
@@ -531,7 +700,10 @@ export function useParentMutations() {
     onError: (e: Error) => toast.error(e.message),
   })
   const remove = useMutation({
-    mutationFn: (id: string) => schoolService.deleteParent(id),
+    mutationFn: (input: string | { id: string; force?: boolean }) =>
+      typeof input === 'string'
+        ? schoolService.deleteParent(input, false)
+        : schoolService.deleteParent(input.id, Boolean(input.force)),
     onSuccess: () => { invalidateAll(qc); toast.success('Parent removed successfully') },
     onError: (e: Error) => toast.error(e.message),
   })
@@ -545,6 +717,23 @@ export function useAdmissions(params: AdmissionFilterParams = {}) {
     staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
+  })
+}
+
+export function useEnquiryOptions(
+  params: Scope & {
+    academicYear?: string
+    includeHistoricalYear?: string
+    includeHistoricalClass?: string
+    enabled?: boolean
+  } = {},
+) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.enquiryOptions(query),
+    queryFn: () => schoolService.getEnquiryOptions(query),
+    enabled,
+    staleTime: 15_000,
   })
 }
 
@@ -592,4 +781,348 @@ export function useAdmissionMutations(scope: Scope) {
     onError: (e: Error) => toast.error(e.message),
   })
   return { create, update, remove, updateStatus, enroll }
+}
+
+export function useStudentEnrollmentOptions(
+  studentId?: string | null,
+  params: { academicYear?: string; program?: string; className?: string; sectionName?: string } = {},
+) {
+  return useQuery({
+    queryKey: schoolKeys.studentEnrollmentOptions(studentId || '', params),
+    queryFn: () => schoolService.getEnrollmentOptions(studentId!, params),
+    enabled: Boolean(studentId),
+  })
+}
+
+export function useStudentEnrollmentHistory(studentId?: string | null) {
+  return useQuery({
+    queryKey: schoolKeys.studentEnrollmentHistory(studentId || ''),
+    queryFn: () => schoolService.getStudentEnrollmentHistory(studentId!),
+    enabled: Boolean(studentId),
+  })
+}
+
+export function useStudentAccessPolicy(schoolId?: string) {
+  return useQuery({
+    queryKey: schoolKeys.studentAccessPolicy(schoolId),
+    queryFn: () => schoolService.getStudentAccessPolicy(schoolId),
+  })
+}
+
+export function useStudentAccessPolicyMutations() {
+  const qc = useQueryClient()
+  const update = useMutation({
+    mutationFn: (payload: Parameters<typeof schoolService.updateStudentAccessPolicy>[0]) =>
+      schoolService.updateStudentAccessPolicy(payload),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: schoolKeys.studentAccessPolicy(vars.schoolId) })
+      qc.invalidateQueries({ queryKey: schoolKeys.all })
+      toast.success('Student data access permissions saved')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const reset = useMutation({
+    mutationFn: (schoolId?: string) => schoolService.resetStudentAccessPolicy(schoolId),
+    onSuccess: (_data, schoolId) => {
+      qc.invalidateQueries({ queryKey: schoolKeys.studentAccessPolicy(schoolId) })
+      qc.invalidateQueries({ queryKey: schoolKeys.all })
+      toast.success('Student data access policy reset to defaults')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const reconcile = useMutation({
+    mutationFn: () => schoolService.reconcileStudentSynchronization(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: schoolKeys.all })
+      toast.success('Student synchronization reconciled across all modules')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { update, reset, reconcile }
+}
+
+export function useStudentAccessAuditLogs(params: {
+  schoolId?: string
+  studentId?: string
+  userId?: string
+  action?: string
+  granted?: string
+  page?: number
+  limit?: number
+} = {}) {
+  return useQuery({
+    queryKey: schoolKeys.studentAccessAuditLogs(params),
+    queryFn: () => schoolService.getStudentAccessAuditLogs(params),
+  })
+}
+
+export function useAcademicMappingSubjects(
+  params: {
+    academicYear?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+    enabled?: boolean
+  } = {},
+) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.academicMappingSubjects(query),
+    queryFn: () => schoolService.getAcademicMappingSubjects(query),
+    enabled,
+  })
+}
+
+export function useAcademicMappingTeachers(
+  params: {
+    subject?: string
+    subjectId?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+    academicYear?: string
+    campus?: string
+    roleFilter?: string
+    enabled?: boolean
+  } = {},
+) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.academicMappingTeachers(query),
+    queryFn: () => schoolService.getAcademicMappingTeachers(query),
+    enabled,
+  })
+}
+
+export function useAcademicMappingStudents(
+  params: {
+    academicYear?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+    subject?: string
+    enabled?: boolean
+  } = {},
+) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.academicMappingStudents(query),
+    queryFn: () => schoolService.getAcademicMappingStudents(query),
+    enabled: enabled && Boolean(query.className || query.classId) && Boolean(query.sectionName || query.sectionId),
+  })
+}
+
+export function useStaffAcademicAssignmentsMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof schoolService.updateStaffAcademicAssignments>[1] }) =>
+      schoolService.updateStaffAcademicAssignments(id, data),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Staff academic assignments updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
+
+export function useFamilyDashboard(params: {
+  page?: number
+  limit?: number
+  search?: string
+  status?: string
+  academicYear?: string
+  campus?: string
+  class?: string
+  section?: string
+  childrenCount?: string
+  enabled?: boolean
+} = {}) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.familyDashboard(query),
+    queryFn: () => schoolService.getFamilyDashboard(query),
+    enabled,
+  })
+}
+
+export function useFamilyDetail(id?: string | null) {
+  return useQuery({
+    queryKey: schoolKeys.familyDetail(id || ''),
+    queryFn: () => schoolService.getFamilyDetail(id!),
+    enabled: Boolean(id),
+  })
+}
+
+export function useParentLinkChildMutations() {
+  const qc = useQueryClient()
+  const linkStudent = useMutation({
+    mutationFn: ({
+      parentId,
+      payload,
+    }: {
+      parentId: string
+      payload: { studentId: string; relationship?: string; isPrimary?: boolean; notes?: string }
+    }) => schoolService.linkParentStudent(parentId, payload),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.parentProfile(vars.parentId) })
+      toast.success('Student linked to parent')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const updateRelationship = useMutation({
+    mutationFn: ({
+      parentId,
+      linkId,
+      payload,
+    }: {
+      parentId: string
+      linkId: string
+      payload: { relationship?: string; isPrimary?: boolean }
+    }) => schoolService.updateParentChildRelationship(parentId, linkId, payload),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.parentProfile(vars.parentId) })
+      toast.success('Relationship updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const unlinkStudent = useMutation({
+    mutationFn: ({ parentId, linkId }: { parentId: string; linkId: string }) =>
+      schoolService.unlinkParentStudent(parentId, linkId),
+    onSuccess: (_res, vars) => {
+      invalidateAll(qc)
+      qc.invalidateQueries({ queryKey: schoolKeys.parentProfile(vars.parentId) })
+      toast.success('Student unlinked from parent')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { linkStudent, updateRelationship, unlinkStudent }
+}
+
+export function useCampusTours(params: Parameters<typeof schoolService.getCampusTours>[0] = {}) {
+  return useQuery({
+    queryKey: schoolKeys.campusTours(params as Record<string, unknown>),
+    queryFn: () => schoolService.getCampusTours(params),
+  })
+}
+
+export function useCampusTourMutations() {
+  const qc = useQueryClient()
+  const create = useMutation({
+    mutationFn: (data: import('../types/campusTour').CampusTourInput) =>
+      schoolService.createCampusTour(data),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Campus tour created')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const update = useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string
+      data: Partial<import('../types/campusTour').CampusTourInput> & {
+        status?: import('../types/campusTour').CampusTour['status']
+      }
+    }) => schoolService.updateCampusTour(id, data),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Campus tour updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const remove = useMutation({
+    mutationFn: (id: string) => schoolService.deleteCampusTour(id),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Campus tour deleted')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { create, update, remove }
+}
+
+export function useCampusTourDashboard(
+  params: { dateFrom?: string; dateTo?: string; campus?: string; assignedCre?: string; enabled?: boolean } = {},
+) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.campusTourDashboard(query),
+    queryFn: () => schoolService.getCampusTourDashboard(query),
+    enabled,
+  })
+}
+
+export function useCampusTourEligibleParticipants(params: {
+  search?: string
+  interestedGrade?: string
+  admissionStage?: string
+  assignedCre?: string
+  enabled?: boolean
+} = {}) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: [...schoolKeys.all, 'campus-tour-eligible', query] as const,
+    queryFn: () => schoolService.getEligibleTourParticipants(query),
+    enabled,
+  })
+}
+
+export function useParentVisits(params: {
+  page?: number
+  limit?: number
+  search?: string
+  status?: string
+  purpose?: string
+  parentId?: string
+  familyId?: string
+  admissionId?: string
+  assignedCreId?: string
+  dateFrom?: string
+  dateTo?: string
+  enabled?: boolean
+} = {}) {
+  const { enabled = true, ...query } = params
+  return useQuery({
+    queryKey: schoolKeys.parentVisits(query),
+    queryFn: () => schoolService.getParentVisits(query),
+    enabled,
+  })
+}
+
+export function useParentVisitMutations() {
+  const qc = useQueryClient()
+  const create = useMutation({
+    mutationFn: (data: Parameters<typeof schoolService.createParentVisit>[0]) =>
+      schoolService.createParentVisit(data),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Visit recorded successfully')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const update = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<import('../types/parent').ParentVisitRecord> }) =>
+      schoolService.updateParentVisit(id, data),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Visit updated')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  const remove = useMutation({
+    mutationFn: (id: string) => schoolService.deleteParentVisit(id),
+    onSuccess: () => {
+      invalidateAll(qc)
+      toast.success('Visit deleted')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return { create, update, remove }
 }

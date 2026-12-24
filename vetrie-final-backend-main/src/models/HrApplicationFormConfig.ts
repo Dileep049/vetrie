@@ -80,7 +80,6 @@ const schema = defineTenantScopedSchema(
     requiredDocs: { type: [String], default: () => [...DEFAULT_HR_REQUIRED_DOCS] },
   },
   'hr_application_form_configs',
-  [{ schoolId: 1 }],
 )
 
 export const HrApplicationFormConfigModel = model<IHrApplicationFormConfig>(

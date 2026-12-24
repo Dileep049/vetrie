@@ -84,6 +84,15 @@ export interface StaffMember {
   systemRole?: string
   designationCategory?: string
   academicRoles?: string[]
+  teachingSubjects?: string[]
+  eligibleGrades?: string[]
+  eligibleSections?: string[]
+  classTeacherEligible?: boolean
+  coordinatorEligible?: boolean
+  lmsInstructorEligible?: boolean
+  substituteEligible?: boolean
+  academicYears?: string[]
+  campus?: string
   reportingManagerId?: string
   reportingManagerName?: string
   documents?: StaffDocuments

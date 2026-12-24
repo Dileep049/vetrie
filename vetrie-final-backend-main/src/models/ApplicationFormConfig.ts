@@ -18,6 +18,29 @@ export interface IMeritCriteria {
   extracurricularWeight: number
 }
 
+export interface IRequiredDocumentConfig {
+  key: string
+  label: string
+  description?: string
+  required: boolean
+  mandatoryForTest: boolean
+  mandatoryForEnrollment: boolean
+  acceptedFormats: string[]
+  maxSizeMb: number
+  applicableGrades?: string[]
+  enabled: boolean
+  order: number
+}
+
+export interface IAdmissionWorkflowConfig {
+  registrationFeeRequired: boolean
+  mandatoryDocumentsRequired: boolean
+  admissionTestRequired: boolean
+  gradesWithoutTest: string[]
+  interviewRequired: boolean
+  applicationLinkExpiryDays: number
+}
+
 export const DEFAULT_MERIT_CRITERIA: IMeritCriteria = {
   academicWeight: 40,
   testWeight: 30,
@@ -25,12 +48,98 @@ export const DEFAULT_MERIT_CRITERIA: IMeritCriteria = {
   extracurricularWeight: 10,
 }
 
+export const DEFAULT_WORKFLOW_CONFIG: IAdmissionWorkflowConfig = {
+  registrationFeeRequired: true,
+  mandatoryDocumentsRequired: true,
+  admissionTestRequired: true,
+  gradesWithoutTest: [],
+  interviewRequired: true,
+  applicationLinkExpiryDays: 14,
+}
+
+export const DEFAULT_REQUIRED_DOCUMENTS: IRequiredDocumentConfig[] = [
+  {
+    key: 'birth_certificate',
+    label: 'Birth Certificate',
+    description: 'Official municipal or hospital birth certificate of the applicant',
+    required: true,
+    mandatoryForTest: true,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 1,
+  },
+  {
+    key: 'previous_marksheet',
+    label: 'Previous Academic Marksheet / Report Card',
+    description: 'Most recent academic transcript or progress report',
+    required: true,
+    mandatoryForTest: true,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 2,
+  },
+  {
+    key: 'passport_photo',
+    label: 'Applicant Photograph',
+    description: 'Recent passport-size colour photograph',
+    required: true,
+    mandatoryForTest: true,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 3,
+  },
+  {
+    key: 'parent_id_proof',
+    label: 'Parent / Guardian ID Proof',
+    description: 'Government-issued photo ID of parent or legal guardian',
+    required: true,
+    mandatoryForTest: true,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 4,
+  },
+  {
+    key: 'transfer_certificate',
+    label: 'Transfer Certificate (TC)',
+    description: 'Transfer or leaving certificate from the previous school',
+    required: false,
+    mandatoryForTest: false,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 5,
+  },
+  {
+    key: 'address_proof',
+    label: 'Residence / Address Proof',
+    description: 'Utility bill, passport, or official address proof',
+    required: false,
+    mandatoryForTest: false,
+    mandatoryForEnrollment: true,
+    acceptedFormats: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    maxSizeMb: 5,
+    enabled: true,
+    order: 6,
+  },
+]
+
 export interface IApplicationFormConfig {
   id: string
   tenantId: string
   schoolId: string
   fields: IApplicationFormField[]
   meritCriteria?: IMeritCriteria
+  requiredDocuments?: IRequiredDocumentConfig[]
+  workflowConfig?: IAdmissionWorkflowConfig
   createdAt: string
   updatedAt: string
 }
@@ -71,14 +180,44 @@ const meritCriteriaSchema = {
   extracurricularWeight: { type: Number, default: 10 },
 }
 
+const requiredDocumentSchema = {
+  key: { type: String, required: true },
+  label: { type: String, required: true },
+  description: String,
+  required: { type: Boolean, default: true },
+  mandatoryForTest: { type: Boolean, default: true },
+  mandatoryForEnrollment: { type: Boolean, default: true },
+  acceptedFormats: { type: [String], default: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] },
+  maxSizeMb: { type: Number, default: 5 },
+  applicableGrades: [String],
+  enabled: { type: Boolean, default: true },
+  order: { type: Number, default: 0 },
+}
+
+const workflowConfigSchema = {
+  registrationFeeRequired: { type: Boolean, default: true },
+  mandatoryDocumentsRequired: { type: Boolean, default: true },
+  admissionTestRequired: { type: Boolean, default: true },
+  gradesWithoutTest: { type: [String], default: [] },
+  interviewRequired: { type: Boolean, default: true },
+  applicationLinkExpiryDays: { type: Number, default: 14 },
+}
+
 const schema = defineTenantScopedSchema(
   {
     schoolId: { type: String, required: true, index: true },
     fields: { type: [fieldSchema], default: [] },
     meritCriteria: { type: meritCriteriaSchema, default: () => ({ ...DEFAULT_MERIT_CRITERIA }) },
+    requiredDocuments: {
+      type: [requiredDocumentSchema],
+      default: () => DEFAULT_REQUIRED_DOCUMENTS.map((d) => ({ ...d })),
+    },
+    workflowConfig: {
+      type: workflowConfigSchema,
+      default: () => ({ ...DEFAULT_WORKFLOW_CONFIG }),
+    },
   },
   'application_form_configs',
-  [{ schoolId: 1 }],
 )
 
 export const ApplicationFormConfigModel = model<IApplicationFormConfig>(

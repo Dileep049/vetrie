@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { ApiError } from '@/lib/http'
+import { APP_NAME } from '@/constants/app'
 import {
   Button,
   Dialog,
@@ -223,7 +224,7 @@ export function ChangePasswordModal({ open, onOpenChange }: ChangePasswordModalP
                 Change Password
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-white/80">
-                Keep your Vetriea Eduverse account protected
+                Keep your {APP_NAME} account protected
               </DialogDescription>
             </div>
           </div>

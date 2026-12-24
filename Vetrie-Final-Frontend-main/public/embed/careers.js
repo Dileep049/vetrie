@@ -14,7 +14,7 @@
   if (!apiBase) {
     try {
       apiBase = new URL(script.src).origin.replace(/\/$/, '') + '/api'
-    } catch (e) {
+    } catch {
       apiBase = '/api'
     }
   }

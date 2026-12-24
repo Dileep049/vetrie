@@ -45,7 +45,6 @@ const schema = defineSchoolScopedSchema(
     body: { type: String, required: true },
   },
   'offer_letter_templates',
-  [{ schoolId: 1 }],
 )
 
 export const OfferLetterTemplateModel = model<IOfferLetterTemplate>(

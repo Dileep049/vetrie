@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, ChevronDown, CircleAlert, CircleDashed, Pencil, SkipForward } from 'lucide-react'
 import { Button, PageLoader } from '@/components/ui'
+import { APP_NAME } from '@/constants/app'
 import { cn } from '@/utils/cn'
 import {
   useBellSchedules,
@@ -17,8 +18,8 @@ import {
   useSubjects,
   useWorkload,
 } from '../hooks/useSetupData'
-import { Panel, Stat, StepIntro } from '../components/fields'
-import { useWizardNavigation } from '../components/SectionController'
+import { Panel, SectionErrorState, Stat, StepIntro } from '../components/fields'
+import { useWizardNavigation } from '../components/sectionControllerHooks'
 import { STEP_REGISTRY } from '../registry'
 import { staffName } from '../utils/setupUtils'
 import type { SetupStepId } from '../types'
@@ -31,8 +32,10 @@ interface SummarySectionDef {
 }
 
 export function ReviewSection() {
-  const { data: state } = useSetupState()
-  const { data: profile } = useProfile()
+  const stateQ = useSetupState()
+  const profileQ = useProfile()
+  const state = stateQ.data
+  const profile = profileQ.data
   const { year } = useCurrentYear()
   const { data: divisions = [] } = useDivisions()
   const { data: grades = [] } = useGrades()
@@ -55,6 +58,20 @@ export function ReviewSection() {
     workload: false,
     timetable: false,
   })
+
+  if (stateQ.isError || profileQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load setup summary"
+        error={stateQ.error ?? profileQ.error}
+        isRetrying={stateQ.isFetching || profileQ.isFetching}
+        onRetry={() => {
+          void stateQ.refetch()
+          void profileQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!state || !profile) return <PageLoader />
 
@@ -149,7 +166,7 @@ export function ReviewSection() {
       <StepIntro
         eyebrow="Step 8 · Review & Finish"
         title="Review configuration & complete setup"
-        description="Inspect every configured step below, jump back to edit any section, and click Complete Setup to activate the academic year, sync HR Teaching Staff roles, and open the VETRIE Dashboard."
+        description={`Inspect every configured step below, jump back to edit any section, and click Complete Setup to activate the academic year, sync HR Teaching Staff roles, and open the ${APP_NAME} Dashboard.`}
       />
 
       {/* High-level KPI strip */}

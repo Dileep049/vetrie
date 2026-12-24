@@ -58,7 +58,6 @@ const leaveSchema = defineSchoolScopedSchema(
     approvalHistory: { type: [Object], default: undefined },
   },
   'leave_requests',
-  [{ status: 1 }],
 )
 
 export const LeaveModel = model<ILeaveRequest>('LeaveRequest', leaveSchema)

@@ -5,6 +5,7 @@ import { StudentModel, type IStudent } from '../models/Student.js'
 import { User } from '../models/User.js'
 import { Role } from '../models/Role.js'
 import { SchoolModel } from '../models/School.js'
+import { BRAND_NAME } from '../constants/brand.js'
 import { withTimestamps } from '../models/base.js'
 import { AppError } from '../utils/response.js'
 import { hashPassword } from '../utils/password.js'
@@ -222,7 +223,7 @@ export const studentAuthService = {
 
     const html = `
       <p>Hello ${student.firstName},</p>
-      <p>Your VETRIE student login code is:</p>
+      <p>Your ${BRAND_NAME} student login code is:</p>
       <p style="font-size:24px;font-weight:bold;letter-spacing:4px">${code}</p>
       <p>This code expires in 10 minutes. Do not share it with anyone.</p>
     `
@@ -231,9 +232,9 @@ export const studentAuthService = {
       await sendTenantEmail({
         tenantId: student.tenantId,
         to: email,
-        subject: 'Your VETRIE student login code',
+        subject: `Your ${BRAND_NAME} student login code`,
         html,
-        text: `Your VETRIE login code is ${code}. It expires in 10 minutes.`,
+        text: `Your ${BRAND_NAME} login code is ${code}. It expires in 10 minutes.`,
       })
     } catch (err) {
       if (env.NODE_ENV === 'production') throw err

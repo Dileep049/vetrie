@@ -1,7 +1,9 @@
 import { v4 as uuidv4 } from 'uuid'
 import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
+import { GradebookMembershipModel } from '../models/GradebookMembership.js'
 import { SchoolClassModel, type IClassSection } from '../models/SchoolClass.js'
+import { StaffModel } from '../models/Staff.js'
 import { StudentModel } from '../models/Student.js'
 import { AppError } from '../utils/response.js'
 import { createEntityService } from './base/entity.service.js'
@@ -11,6 +13,8 @@ import { SubjectModel } from '../models/Subject.js'
 import { computeGradeCapacity, normalizeSection, pruneRoomLinks } from './academicSetup.service.js'
 import { validateCustomFields } from './customField.service.js'
 import { syncTeachingStaffRoles } from './hrRoleSync.service.js'
+import { invalidateStudentSyncCaches } from './studentSynchronization.service.js'
+import { validateTeacherEligibility } from './academicMapping.service.js'
 
 const MANAGE_ROLES = new Set(['admin', 'super_admin', 'principal', 'hod', 'teacher'])
 
@@ -70,20 +74,43 @@ async function syncStudentStaff(
   sectionName: string,
   section: IClassSection,
 ) {
-  const patch: Record<string, unknown> = { updatedAt: new Date().toISOString() }
+  let resolvedTeacherName = section.classTeacherName
+  if (section.classTeacherId) {
+    const staff = await StaffModel.findOne({ id: section.classTeacherId })
+      .select('firstName lastName')
+      .lean()
+    if (staff) {
+      resolvedTeacherName = `${staff.firstName} ${staff.lastName}`.trim()
+    }
+  }
+  const now = new Date().toISOString()
+  const patch: Record<string, unknown> = { updatedAt: now }
+  const unset: Record<string, string> = {}
+
   if (section.classTeacherId) {
     patch.classTeacherId = section.classTeacherId
-    patch.classTeacherName = section.classTeacherName
+    patch.classTeacherName = resolvedTeacherName || section.classTeacherName
+  } else {
+    unset.classTeacherId = ''
+    unset.classTeacherName = ''
   }
+
   if (section.coordinatorId) {
     patch.sectionCoordinatorId = section.coordinatorId
     patch.sectionCoordinatorName = section.coordinatorName
+  } else {
+    unset.sectionCoordinatorId = ''
+    unset.sectionCoordinatorName = ''
   }
+
   await StudentModel.updateMany(
-    { ...tenantFilter, class: className, section: sectionName },
-    { $set: patch },
+    { ...tenantFilter, class: className, section: sectionName, status: 'active' },
+    {
+      $set: patch,
+      ...(Object.keys(unset).length ? { $unset: unset } : {}),
+    },
   )
-  await cacheDelPattern('cache:*/school/students*')
+  await invalidateStudentSyncCaches()
 }
 
 async function validateGradeStructure(
@@ -187,6 +214,15 @@ export const schoolClassService = {
     await syncTeachingStaffRoles({ schoolId: existing.schoolId, tenantId: existing.tenantId })
     if (Array.isArray(body.sections)) {
       await pruneRoomLinks(req, id, (body.sections as Array<{ id: string }>).map((s) => s.id))
+      const clsLabel = String(
+        (updated as { gradeLabel?: string; name?: string }).gradeLabel ||
+          (updated as { name?: string }).name ||
+          existing.gradeLabel ||
+          existing.name,
+      )
+      for (const sec of (updated as { sections?: IClassSection[] }).sections || []) {
+        await syncStudentStaff(tenantFilter, clsLabel, sec.name, sec)
+      }
     }
     const oldLabel = existing.gradeLabel || existing.name
     const newLabel = String(
@@ -258,6 +294,30 @@ export const schoolClassService = {
     ) {
       throw new AppError(400, `Section ${nextName} already exists`)
     }
+    const className = doc.gradeLabel || doc.name
+    if (body.classTeacherId) {
+      const ct = await validateTeacherEligibility(tenantFilter, {
+        teacherId: String(body.classTeacherId),
+        classId,
+        className,
+        sectionName: nextName,
+        academicYear: doc.academicYear,
+        roleFilter: 'class_teacher',
+      })
+      body.classTeacherName = `${ct.firstName} ${ct.lastName}`.trim()
+    }
+    if (body.coordinatorId) {
+      const coord = await validateTeacherEligibility(tenantFilter, {
+        teacherId: String(body.coordinatorId),
+        classId,
+        className,
+        sectionName: nextName,
+        academicYear: doc.academicYear,
+        roleFilter: 'coordinator',
+      })
+      body.coordinatorName = `${coord.firstName} ${coord.lastName}`.trim()
+    }
+
     const next: IClassSection = {
       ...current,
       name: nextName,
@@ -283,14 +343,19 @@ export const schoolClassService = {
     doc.updatedAt = new Date().toISOString()
     await doc.save()
 
-    const className = doc.gradeLabel || doc.name
     if (current.name !== next.name) {
-      await StudentModel.updateMany(
-        { ...tenantFilter, class: className, section: current.name },
-        { $set: { section: next.name, updatedAt: new Date().toISOString() } },
-      )
-      await cacheDelPattern('cache:*/school/students*')
+      await Promise.all([
+        StudentModel.updateMany(
+          { ...tenantFilter, class: className, section: current.name },
+          { $set: { section: next.name, updatedAt: new Date().toISOString() } },
+        ),
+        GradebookMembershipModel.updateMany(
+          { ...tenantFilter, classId, sectionId },
+          { $set: { sectionName: next.name, updatedAt: new Date().toISOString() } },
+        ),
+      ])
     }
+    await syncTeachingStaffRoles({ schoolId: doc.schoolId, tenantId: doc.tenantId })
     await syncStudentStaff(tenantFilter, className, next.name, next)
     await cacheDelPattern('cache:*/school/classes*')
     return doc.toObject()
@@ -320,6 +385,8 @@ export const schoolClassService = {
     doc.capacity = computeGradeCapacity(doc.capacityMode, doc.sections, doc.capacity)
     doc.updatedAt = new Date().toISOString()
     await doc.save()
+    await syncTeachingStaffRoles({ schoolId: doc.schoolId, tenantId: doc.tenantId })
+    await syncStudentStaff(tenantFilter, doc.gradeLabel || doc.name, section.name, section)
     await cacheDelPattern('cache:*/school/classes*')
     return doc.toObject()
   },

@@ -5,7 +5,7 @@ import type {
 import { apiGet, apiGetPaginated, apiPost, apiPut, apiDelete } from '@/lib/http'
 
 export const operationsService = {
-  async getLeaveRequests(params: ListParams & { tenantId?: string; schoolId?: string; status?: string } = {}) {
+  async getLeaveRequests(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; searchBy?: string; export?: boolean } = {}) {
     return apiGetPaginated<LeaveRequest>('/operations/leaves', params)
   },
 
@@ -41,7 +41,7 @@ export const operationsService = {
     await apiDelete(`/operations/leaves/${id}`)
   },
 
-  async getJobPostings(params: ListParams & { tenantId?: string; schoolId?: string; status?: string } = {}) {
+  async getJobPostings(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; searchBy?: string; export?: boolean } = {}) {
     return apiGetPaginated<JobPosting>('/operations/jobs', params)
   },
 
@@ -57,7 +57,7 @@ export const operationsService = {
     await apiDelete(`/operations/jobs/${id}`)
   },
 
-  async getPayrollRuns(params: ListParams & { tenantId?: string; schoolId?: string; status?: string } = {}) {
+  async getPayrollRuns(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; searchBy?: string; export?: boolean } = {}) {
     return apiGetPaginated<PayrollRun>('/operations/payroll-runs', params)
   },
 
@@ -69,7 +69,7 @@ export const operationsService = {
     return apiPost<PayrollRun>(`/payroll-runs/${id}/mark-paid`, {})
   },
 
-  async getPayslips(params: ListParams & { tenantId?: string; schoolId?: string; payrollRunId?: string } = {}) {
+  async getPayslips(params: ListParams & { tenantId?: string; schoolId?: string; payrollRunId?: string; status?: string; searchBy?: string; export?: boolean } = {}) {
     return apiGetPaginated<Payslip>('/operations/payslips', params)
   },
 
@@ -108,11 +108,26 @@ export const operationsService = {
   async getStaffAttendanceSession(params: {
     date: string
     department?: string
+    search?: string
+    searchBy?: string
+    status?: string
     tenantId?: string
     schoolId?: string
   }) {
     return apiGet<{
-      staff: Array<{ id: string; firstName: string; lastName: string; employeeId: string; department: string }>
+      staff: Array<{
+        id: string
+        firstName: string
+        lastName: string
+        employeeId: string
+        department: string
+        designation?: string
+        phone?: string
+        email?: string
+        staffCategory?: string
+        joiningDate?: string
+        status?: string
+      }>
       records: Array<{ id: string; staffId: string; status: string; remarks?: string }>
     }>('/hrms/staff-attendance/session', params)
   },

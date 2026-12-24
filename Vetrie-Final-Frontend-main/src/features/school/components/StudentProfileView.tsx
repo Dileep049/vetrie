@@ -255,6 +255,7 @@ export function StudentProfileView({
           </div>
         </Section>
 
+        {data.academics && (
         <Section title="Academic information">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <Field label="Program / course" value={student.program || data.academics.program} />
@@ -354,6 +355,7 @@ export function StudentProfileView({
             )}
           </div>
         </Section>
+        )}
 
         <Section title="Parent / guardian">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

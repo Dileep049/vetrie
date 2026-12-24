@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import { selectActiveTheme, setPaletteColors } from '@/features/theme/store/themeSlice'
-import { APP_NAME } from '@/constants/app'
+import { APP_NAME, normalizeBrandName } from '@/constants/app'
 import { isValidHexColor, readUserThemePref } from '@/utils/theme'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import { setupService } from '../services/setupService'
@@ -19,7 +19,7 @@ export function useAppBranding() {
   const { data } = useBranding(!!user && user.role !== 'super_admin')
   return {
     branding: data,
-    appName: data?.appName?.trim() || APP_NAME,
+    appName: data?.appName?.trim() ? normalizeBrandName(data.appName) : APP_NAME,
     logoUrl: resolveUploadUrl(data?.logoUrl),
     faviconUrl: resolveUploadUrl(data?.faviconUrl),
   }
@@ -71,7 +71,7 @@ export function useApplySchoolBranding() {
   }, [dispatch, palette?.primary, palette?.secondary, palette?.tertiary, user?.id, user?.schoolId])
 
   useEffect(() => {
-    if (branding) document.title = appName
+    document.title = branding ? appName : APP_NAME
   }, [branding, appName])
 
   useEffect(() => {

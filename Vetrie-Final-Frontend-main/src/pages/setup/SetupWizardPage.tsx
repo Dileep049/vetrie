@@ -15,9 +15,11 @@ import {
 } from 'lucide-react'
 import { Button, Card, CardContent, ConfirmDialog, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, PageLoader } from '@/components/ui'
 import { cn } from '@/utils/cn'
+import { APP_NAME } from '@/constants/app'
 import { useAppDispatch } from '@/hooks/useAppStore'
 import { updateUser } from '@/features/auth/store/authSlice'
-import { SectionHost, WizardNavigationProvider, type SectionController } from '@/features/setup/components/SectionController'
+import { SectionHost, WizardNavigationProvider } from '@/features/setup/components/SectionController'
+import type { SectionController } from '@/features/setup/components/sectionControllerHooks'
 import { useSetupMutations, useSetupState, useSetupTemplates } from '@/features/setup/hooks/useSetupData'
 import { scopeQuery, useSchoolScope } from '@/features/setup/hooks/useSchoolScope'
 import { STEP_REGISTRY } from '@/features/setup/registry'
@@ -259,7 +261,7 @@ function WizardShell({ state, isSuperAdmin, query }: { state: SetupState; isSupe
                   )}
                 </div>
                 <p className="text-xs text-[var(--color-muted)]">
-                  Step {index + 1} of {steps.length}: {def.label} — {state.schoolName || 'Vetriea Eduverse'}
+                  Step {index + 1} of {steps.length}: {def.label} — {state.schoolName || APP_NAME}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -291,7 +293,7 @@ function WizardShell({ state, isSuperAdmin, query }: { state: SetupState; isSupe
                 <div className="space-y-4 overflow-y-auto pr-0.5">
                   <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
-                      VETRIE Setup
+                      {APP_NAME} Setup
                     </p>
                     <p className="mt-1 truncate font-semibold text-white">{state.schoolName || 'Your School'}</p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">

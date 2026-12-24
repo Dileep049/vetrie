@@ -70,7 +70,7 @@ export function createEntityService(config: EntityServiceConfig) {
       const tenantFilter = buildTenantFilter(req)
       const doc = await model.findOne({ id, ...tenantFilter }).lean()
       if (!doc) throw new AppError(404, `${resource} not found`)
-      return doc
+      return doc as unknown as Record<string, unknown>
     },
 
     async create(req: AuthRequest, body: Record<string, unknown>) {

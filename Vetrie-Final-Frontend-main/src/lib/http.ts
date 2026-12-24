@@ -75,10 +75,13 @@ function toApiError(error: unknown): ApiError {
         statusCode: res.status,
       })
     }
-    if (axiosErr.code === 'ECONNABORTED' || /timeout/i.test(axiosErr.message || '')) {
-      return new ApiError('Server request timed out. If the server is waking up, please retry in a moment.', {
+    if (axiosErr.code === 'ECONNABORTED' || axiosErr.code === 'ETIMEDOUT' || /timeout/i.test(axiosErr.message || '')) {
+      return new ApiError('Server request timed out. Please check the backend server and retry.', {
         code: 'TIMEOUT',
       })
+    }
+    if (axiosErr.code === 'ERR_CANCELED') {
+      return new ApiError('Request was cancelled.', { code: 'CANCELED' })
     }
     return new ApiError('Unable to reach the server. Check your internet connection and try again.', {
       code: 'NETWORK_ERROR',
@@ -88,22 +91,30 @@ function toApiError(error: unknown): ApiError {
   return new ApiError('An unexpected error occurred')
 }
 
-export async function apiGet<T>(url: string, params?: object): Promise<T> {
+export interface RequestOptions {
+  timeoutMs?: number
+  signal?: AbortSignal
+}
+
+export async function apiGet<T>(url: string, params?: object, options?: RequestOptions): Promise<T> {
   try {
-    const res = await api.get<ApiResponse<T>>(url, { params })
+    const res = await api.get<ApiResponse<T>>(url, {
+      params,
+      ...(options?.timeoutMs ? { timeout: options.timeoutMs } : {}),
+      ...(options?.signal ? { signal: options.signal } : {}),
+    })
     return unwrap(res.data)
   } catch (err) {
     throw toApiError(err)
   }
 }
 
-export async function apiGetPaginated<T>(url: string, params?: object): Promise<PaginatedResult<T>> {
-  return apiGet<PaginatedResult<T>>(url, params)
+export async function apiGetPaginated<T>(url: string, params?: object, options?: RequestOptions): Promise<PaginatedResult<T>> {
+  return apiGet<PaginatedResult<T>>(url, params, options)
 }
 
-export interface UploadRequestOptions {
+export interface UploadRequestOptions extends RequestOptions {
   onUploadProgress?: (percent: number) => void
-  timeoutMs?: number
 }
 
 export async function apiPost<T>(url: string, body?: unknown, options?: UploadRequestOptions): Promise<T> {

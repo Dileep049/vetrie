@@ -2,6 +2,7 @@ import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
 import {
   AdmissionModel,
+  FamilyModel,
   ParentModel,
   StaffModel,
   StudentModel,
@@ -10,7 +11,7 @@ import {
 export const schoolStatsService = {
   async getStats(req: AuthRequest) {
     const tenantFilter = buildTenantFilter(req)
-    const [students, staff, parents, admissions] = await Promise.all([
+    const [students, staff, parents, admissions, uniqueFamilies] = await Promise.all([
       StudentModel.countDocuments({ ...tenantFilter, status: 'active' }),
       StaffModel.countDocuments({ ...tenantFilter, status: 'active' }),
       ParentModel.countDocuments(tenantFilter),
@@ -18,7 +19,8 @@ export const schoolStatsService = {
         ...tenantFilter,
         status: { $in: ['pending', 'enquiry_new', 'enquiry_contacted', 'enquiry_interested'] },
       }),
+      FamilyModel.countDocuments(tenantFilter),
     ])
-    return { students, staff, parents, admissions }
+    return { students, staff, parents, admissions, uniqueFamilies }
   },
 }

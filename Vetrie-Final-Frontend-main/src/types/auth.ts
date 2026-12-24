@@ -67,6 +67,8 @@ export interface User {
   parentId?: string
   isSetupCompleted?: boolean
   permissions: string[]
+  isAccountsAuthorized?: boolean
+  canEditFees?: boolean
   isActive: boolean
   lastLogin?: string
   createdAt: string

@@ -65,6 +65,7 @@ export interface SetupTemplate {
 
 export const CATALOG_LIST_KEYS = [
   'syllabuses',
+  'previousBoards',
   'divisionKinds',
   'departmentPresets',
   'designations',

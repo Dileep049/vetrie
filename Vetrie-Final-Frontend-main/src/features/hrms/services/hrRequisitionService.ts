@@ -27,8 +27,12 @@ export interface OfferLetterPreview {
 }
 
 export const hrRequisitionService = {
-  async list(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; department?: string } = {}) {
+  async list(params: ListParams & { tenantId?: string; schoolId?: string; status?: string; department?: string; searchBy?: string; export?: boolean } = {}) {
     return apiGetPaginated<HrRequisition>('/hrms/requisitions', params)
+  },
+
+  async getFilterOptions(params: { tenantId?: string; schoolId?: string } = {}) {
+    return apiGet<import('@/features/school/services/schoolService').HrFilterOptions>('/hrms/requisitions/filter-options', params)
   },
 
   async create(data: Partial<HrRequisition>) {

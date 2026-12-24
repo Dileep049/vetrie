@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { useStudentHub } from './StudentHubContext'
-import { Section, formatDate } from './shared'
+import { useStudentHub } from './hubContext'
+import { formatDate } from '@/features/super-admin/utils/formatters'
+import { Section } from './shared'
 import { Button } from '@/components/ui'
 
 export function StudentTrackingTab() {

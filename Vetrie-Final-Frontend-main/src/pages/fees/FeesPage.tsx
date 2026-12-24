@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { IndianRupee, Plus, CreditCard } from 'lucide-react'
+import { IndianRupee, Plus, CreditCard, Receipt, ShieldAlert, Search, Hash, User } from 'lucide-react'
 import type { FeeStructure, FeePayment } from '@/features/finance/types/fees'
+import { financeService } from '@/features/finance/services/financeService'
 import type { TableColumn } from '@/types/common'
+import { APP_NAME } from '@/constants/app'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import {
@@ -14,20 +16,31 @@ import { RecordPaymentDialog } from '@/features/finance/components/RecordPayment
 import { FeeStructureStatusBadge, FeePaymentStatusBadge } from '@/features/finance/components/StatusBadges'
 import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
 import {
+  AdvancedSearch, type AdvancedSearchField,
   Button, Card, CardContent, DataTable, TableRowActions,
   ConfirmDialog, Tabs, TabsList, TabsTrigger, TabsContent,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui'
+
+const FEE_SEARCH_FIELDS: AdvancedSearchField[] = [
+  { value: 'all', label: 'All Fields', placeholder: 'Search by student name or receipt #...', icon: Search, inputType: 'text' },
+  { value: 'studentName', label: 'Student Name', placeholder: 'Enter Student Name', icon: User, inputType: 'text' },
+  { value: 'receiptNumber', label: 'Receipt Number', placeholder: 'Enter Receipt Number', icon: Hash, inputType: 'text' },
+]
 
 export default function FeesPage() {
   const scope = useTenantScope()
-  const { can } = usePermissions()
+  const { canEditFees } = usePermissions()
   const [statusFilter, setStatusFilter] = useState('all')
   const [structureFormOpen, setStructureFormOpen] = useState(false)
   const [editingStructure, setEditingStructure] = useState<FeeStructure | null>(null)
   const [deletingStructure, setDeletingStructure] = useState<FeeStructure | null>(null)
   const [recording, setRecording] = useState<FeePayment | null>(null)
+  const [receiptData, setReceiptData] = useState<Awaited<ReturnType<typeof financeService.getFeeReceipt>> | null>(null)
   const [page, setPage] = useState(1)
+  const [searchBy, setSearchBy] = useState('all')
+  const [draftSearch, setDraftSearch] = useState('')
   const [search, setSearch] = useState('')
 
   const { data: structures, isLoading: structuresLoading, refetch: refetchStructures } = useFeeStructures({ ...scope, limit: 20 })
@@ -74,7 +87,22 @@ export default function FeesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Fee Management" description="Fee structures and student payments." />
+      <PageHeader
+        title="Fee Management"
+        description={
+          canEditFees
+            ? 'Fee structures, student payments, and official receipts.'
+            : 'Fee structures, student payments, and official receipts (View-only access · Managed by Accounts Team).'
+        }
+        actions={
+          !canEditFees ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-[#082B4C]">
+              <ShieldAlert className="h-3.5 w-3.5 text-[#008C95]" />
+              View-Only Access
+            </span>
+          ) : undefined
+        }
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card>
@@ -112,15 +140,24 @@ export default function FeesPage() {
                 isLoading={paymentsLoading}
                 isError={isError}
                 onRetry={refetchPayments}
-                searchPlaceholder="Search students..."
-                searchValue={search}
-                onSearch={setSearch}
                 page={page}
                 totalPages={payments?.meta.totalPages ?? 1}
                 onPageChange={setPage}
                 exportFilename="fee-payments"
+                activeFilterCount={(search ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)}
+                advancedSearch={
+                  <AdvancedSearch
+                    fields={FEE_SEARCH_FIELDS}
+                    searchBy={searchBy}
+                    searchValue={draftSearch}
+                    onSearchByChange={(next) => { setSearchBy(next); setDraftSearch(''); setSearch(''); setPage(1) }}
+                    onSearchValueChange={setDraftSearch}
+                    onSearch={() => { setSearch(draftSearch.trim()); setPage(1) }}
+                    onReset={() => { setSearchBy('all'); setDraftSearch(''); setSearch(''); setStatusFilter('all'); setPage(1) }}
+                  />
+                }
                 toolbar={
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
                     <SelectTrigger className="w-32 h-9"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
@@ -141,32 +178,54 @@ export default function FeesPage() {
                     </div>
                     <p className="text-sm">{row.feeName}</p>
                     <p className="text-sm">Due: <span className="font-medium">{formatCurrency(row.dueAmount)}</span></p>
-                    {can('fees.create') && row.dueAmount > 0 && (
+                    {canEditFees && row.dueAmount > 0 && (
                       <Button size="sm" className="w-full" onClick={() => setRecording(row)}>
                         Record Payment
                       </Button>
                     )}
+                    {row.paidAmount > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full gap-1.5"
+                        onClick={() => financeService.getFeeReceipt(row.id).then(setReceiptData)}
+                      >
+                        <Receipt className="h-3.5 w-3.5" /> View Receipt
+                      </Button>
+                    )}
                   </div>
                 )}
-                rowActions={(row) =>
-                  can('fees.create') && row.dueAmount > 0 ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setRecording(row)}
-                      className="gap-1.5"
-                    >
-                      <CreditCard className="h-3.5 w-3.5 text-[var(--color-primary)]" /> Record
-                    </Button>
-                  ) : null
-                }
+                rowActions={(row) => (
+                  <div className="flex items-center gap-1.5">
+                    {row.paidAmount > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => financeService.getFeeReceipt(row.id).then(setReceiptData)}
+                        className="gap-1.5"
+                      >
+                        <Receipt className="h-3.5 w-3.5 text-[#008C95]" /> Receipt
+                      </Button>
+                    )}
+                    {canEditFees && row.dueAmount > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setRecording(row)}
+                        className="gap-1.5"
+                      >
+                        <CreditCard className="h-3.5 w-3.5 text-[var(--color-primary)]" /> Record
+                      </Button>
+                    )}
+                  </div>
+                )}
               />
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="structures" className="mt-6 space-y-4">
-          {can('fees.create') && (
+          {canEditFees && (
             <div className="flex justify-end">
               <Button onClick={() => { setEditingStructure(null); setStructureFormOpen(true) }}>
                 <Plus className="h-4 w-4 mr-2" /> Add Fee Structure
@@ -193,8 +252,8 @@ export default function FeesPage() {
                   <TableRowActions
                     editLabel="Edit fee structure"
                     deleteLabel="Delete fee structure"
-                    onEdit={can('fees.update') ? () => { setEditingStructure(row); setStructureFormOpen(true) } : undefined}
-                    onDelete={can('fees.delete') ? () => setDeletingStructure(row) : undefined}
+                    onEdit={canEditFees ? () => { setEditingStructure(row); setStructureFormOpen(true) } : undefined}
+                    onDelete={canEditFees ? () => setDeletingStructure(row) : undefined}
                   />
                 )}
               />
@@ -237,6 +296,57 @@ export default function FeesPage() {
         confirmLabel="Delete" variant="destructive" isLoading={removeStructure.isPending}
         onConfirm={() => deletingStructure && removeStructure.mutate(deletingStructure.id, { onSuccess: () => setDeletingStructure(null) })}
       />
+
+      <Dialog open={!!receiptData} onOpenChange={(o) => !o && setReceiptData(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Fee Payment Receipt</DialogTitle>
+          </DialogHeader>
+          {receiptData && (
+            <div className="space-y-3 text-sm">
+              <div className="rounded-xl bg-[#EDF6FA] p-4 border border-sky-200 flex justify-between items-start">
+                <div>
+                  <p className="font-bold text-[#082B4C]">{receiptData.school?.name || APP_NAME}</p>
+                  {receiptData.school?.address && <p className="text-xs text-[#52677D]">{receiptData.school.address}</p>}
+                </div>
+                <span className="rounded-full bg-[#008C95] px-2.5 py-1 text-xs font-semibold text-white">
+                  {receiptData.receiptNumber}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 rounded-xl border p-3">
+                <div>
+                  <p className="text-xs text-[#52677D]">Student</p>
+                  <p className="font-semibold text-[#0B1F3A]">{receiptData.studentName}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#52677D]">Class / Section</p>
+                  <p className="font-semibold text-[#0B1F3A]">{receiptData.class || '—'}{receiptData.section ? `-${receiptData.section}` : ''}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#52677D]">Fee Category</p>
+                  <p className="font-semibold text-[#0B1F3A]">{receiptData.feeType || 'Fee'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#52677D]">Payment Date</p>
+                  <p className="font-semibold text-[#0B1F3A]">{receiptData.paidAt ? formatDate(receiptData.paidAt) : '—'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#52677D]">Paid Amount</p>
+                  <p className="font-bold text-emerald-600">{formatCurrency(receiptData.paidAmount)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#52677D]">Balance Due</p>
+                  <p className="font-semibold text-[#0B1F3A]">{formatCurrency(receiptData.dueAmount)}</p>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReceiptData(null)}>Close</Button>
+            <Button onClick={() => window.print()}>Print Receipt</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

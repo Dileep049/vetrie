@@ -13,7 +13,7 @@ import { useBranding } from '@/features/setup/hooks/useSetupData'
 import { useSchoolScope } from '@/features/setup/hooks/useSchoolScope'
 import { useUpdateBranding } from '@/features/setup/hooks/useSchoolBranding'
 import { setupService } from '@/features/setup/services/setupService'
-import { Field, Panel, TextInput } from '@/features/setup/components/fields'
+import { Field, Panel, SectionErrorState, TextInput } from '@/features/setup/components/fields'
 import { IMAGE_INPUT_ACCEPT, readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import type { SchoolBranding } from '@/features/setup/types'
 
@@ -114,7 +114,7 @@ export default function BrandingSettingsPage() {
   const { missingScope, isSuperAdmin } = useSchoolScope()
   const { user } = useAuth()
   const dispatch = useAppDispatch()
-  const { data, isLoading } = useBranding(!!user && !missingScope)
+  const { data, isLoading, isError, error, refetch, isFetching } = useBranding(!!user && !missingScope)
   const update = useUpdateBranding()
   const [form, setForm] = useState<SchoolBranding | null>(null)
 
@@ -134,6 +134,16 @@ export default function BrandingSettingsPage() {
       </Card>
     )
   }
+  if (isError) {
+    return (
+      <SectionErrorState
+        title="Could not load school branding"
+        error={error}
+        isRetrying={isFetching}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   if (isLoading || !form) return <PageLoader />
 
   const colour = (key: PaletteKey) => form.palette[key] ?? ''
@@ -143,7 +153,13 @@ export default function BrandingSettingsPage() {
   const save = () => {
     const palette = Object.fromEntries(PALETTE.filter(({ key }) => colour(key)).map(({ key }) => [key, colour(key)]))
     update.mutate(
-      { appName: form.appName, logoUrl: form.logoUrl, faviconUrl: form.faviconUrl, palette },
+      {
+        appName: form.appName,
+        logoUrl: form.logoUrl,
+        faviconUrl: form.faviconUrl,
+        campusImageUrl: form.campusImageUrl ?? '',
+        palette,
+      },
       {
         onSuccess: () => {
           const { primary, secondary, tertiary } = form.palette

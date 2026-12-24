@@ -5,6 +5,7 @@ import { ArrowRight, Eye, FileText, Mail, Pencil, RefreshCw, Save, Scale } from 
 import type { TableColumn } from '@/types/common'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
+import { useAdmissionFilterOptions } from '@/features/school/hooks/useSchool'
 import {
   schoolService,
   type ApplicationFormField,
@@ -20,9 +21,15 @@ import {
 import { AdmissionStatusBadge } from '@/features/school/components/StatusBadges'
 import { ApplicationSubmissionDialog } from '@/features/school/components/ApplicationSubmissionDialog'
 import { StageActionDialog } from '@/features/school/components/StageActionDialog'
+import { RegistrationFeeDialog } from '@/features/school/components/RegistrationFeeDialog'
+import { ApplicationPreviewDialog } from '@/features/school/components/ApplicationPreviewDialog'
+import { DocumentVerificationDialog } from '@/features/school/components/DocumentVerificationDialog'
+import { ScheduleAdmissionTestDialog } from '@/features/school/components/ScheduleAdmissionTestDialog'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
+import { buildAdmissionSearchFields } from '@/constants/searchFieldConfigs'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
+  AdvancedSearch,
   Button,
   Card,
   CardContent,
@@ -32,10 +39,35 @@ import {
   Checkbox,
   ConfirmDialog,
   DataTable,
+  exportToCsv,
   Input,
   RowActionsMenu,
   DropdownMenuItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
+
+const APPLICATION_STATUS_OPTIONS = [
+  'application_issued',
+  'application_submitted',
+  'verification',
+  'registration',
+  'test_scheduled',
+  'test_completed',
+  'interview_scheduled',
+  'interview_completed',
+  'evaluation',
+  'offer_sent',
+  'fee_pending',
+  'waitlisted',
+  'enrolled',
+].map((status) => ({
+  value: status,
+  label: ADMISSION_STATUS_LABELS[status as keyof typeof ADMISSION_STATUS_LABELS] ?? status,
+}))
 
 const DEFAULT_MERIT: MeritCriteria = {
   academicWeight: 40,
@@ -79,12 +111,12 @@ export default function ApplicationsPage() {
   const creName = user ? `${user.firstName} ${user.lastName}`.trim() : 'CRE'
 
   const [apps, setApps] = useState<Admission[]>([])
+  const [totalPages, setTotalPages] = useState(1)
   const [fields, setFields] = useState<ApplicationFormField[]>([])
   const [merit, setMerit] = useState<MeritCriteria>(DEFAULT_MERIT)
   const [loading, setLoading] = useState(true)
   const [savingFields, setSavingFields] = useState(false)
   const [savingMerit, setSavingMerit] = useState(false)
-  const [sendingIds, setSendingIds] = useState<Set<string>>(new Set())
   const [bulkSending, setBulkSending] = useState(false)
   const [bulkConfirm, setBulkConfirm] = useState<Admission[] | null>(null)
   const [submissionTarget, setSubmissionTarget] = useState<Admission | null>(null)
@@ -92,8 +124,23 @@ export default function ApplicationsPage() {
   const [stageTarget, setStageTarget] = useState<Admission | null>(null)
   const [stageAction, setStageAction] = useState<StageAction | null>(null)
   const [stageLoading, setStageLoading] = useState(false)
+  const [regFeeTarget, setRegFeeTarget] = useState<Admission | null>(null)
+  const [previewTarget, setPreviewTarget] = useState<Admission | null>(null)
+  const [verifyTarget, setVerifyTarget] = useState<Admission | null>(null)
+  const [testTarget, setTestTarget] = useState<{ admission: Admission; mode: 'schedule' | 'reschedule' } | null>(null)
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [searchBy, setSearchBy] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [sortBy, setSortBy] = useState('updatedAt')
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
+
+  const { data: admissionFilterOptions } = useAdmissionFilterOptions(scope)
+  const searchFields = useMemo(
+    () => buildAdmissionSearchFields(admissionFilterOptions, APPLICATION_STATUS_OPTIONS),
+    [admissionFilterOptions],
+  )
 
   const openSubmission = (row: Admission, mode: 'view' | 'edit') => {
     setSubmissionTarget(row)
@@ -101,55 +148,100 @@ export default function ApplicationsPage() {
   }
 
   const requestStageAction = (row: Admission, action: StageAction) => {
+    if (action === 'record_registration_fee' || action === 'confirm_registration_fee') {
+      setRegFeeTarget(row)
+      return
+    }
+    if (action === 'send_application_link') {
+      setPreviewTarget(row)
+      return
+    }
+    if (action === 'verify_data') {
+      setVerifyTarget(row)
+      return
+    }
+    if (action === 'schedule_test') {
+      setTestTarget({ admission: row, mode: 'schedule' })
+      return
+    }
+    if (action === 'reschedule_test') {
+      setTestTarget({ admission: row, mode: 'reschedule' })
+      return
+    }
     setStageTarget(row)
     setStageAction(action)
   }
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  const queryParams = useMemo(
+    () => ({
+      tenantId: scope.tenantId,
+      schoolId: scope.schoolId,
+      page,
+      limit: 10,
+      search: appliedSearch || undefined,
+      searchBy: appliedSearch ? searchBy : undefined,
+      status: statusFilter !== 'all' ? statusFilter : undefined,
+      sortBy,
+      sortOrder,
+    }),
+    [scope.tenantId, scope.schoolId, page, appliedSearch, searchBy, statusFilter, sortBy, sortOrder],
+  )
+
+  const loadConfig = useCallback(async () => {
     try {
-      const [list, config, meritConfig] = await Promise.all([
-        schoolService.getApplications({ tenantId: scope.tenantId, schoolId: scope.schoolId, limit: 200 }),
+      const [config, meritConfig] = await Promise.all([
         schoolService.getApplicationFormConfig(scope.tenantId, scope.schoolId),
         schoolService.getMeritConfig(scope.tenantId, scope.schoolId),
       ])
-      setApps(list.data ?? [])
       setFields([...(config.fields ?? [])].sort((a, b) => a.order - b.order))
       setMerit(meritConfig ?? DEFAULT_MERIT)
+    } catch {
+      /* ignore config error here, handled by load */
+    }
+  }, [scope.tenantId, scope.schoolId])
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const list = await schoolService.getApplications(queryParams)
+      setApps(list.data ?? [])
+      setTotalPages(list.meta?.totalPages ?? 1)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load applications')
     } finally {
       setLoading(false)
     }
-  }, [scope.tenantId, scope.schoolId])
+  }, [queryParams])
+
+  useEffect(() => {
+    void loadConfig()
+  }, [loadConfig])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return apps
-    return apps.filter((row) => {
-      const hay = [
-        row.applicationNumber,
-        row.applicantFirstName,
-        row.applicantLastName,
-        row.parentEmail,
-        row.parentPhone,
-        row.status,
-        row.enrollmentNumber,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-      return hay.includes(q)
-    })
-  }, [apps, search])
+  const activeFilterCount = (appliedSearch ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0)
+  const handleSearchByChange = (nextBy: string) => {
+    setSearchBy(nextBy)
+    setSearchInput('')
+    setAppliedSearch('')
+    setPage(1)
+  }
+  const handleReset = () => {
+    setSearchBy('all')
+    setSearchInput('')
+    setAppliedSearch('')
+    setStatusFilter('all')
+    setPage(1)
+  }
+  const handleSort = useCallback((col: string) => {
+    if (sortBy === col) setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'))
+    else { setSortBy(col); setSortOrder('asc') }
+  }, [sortBy])
 
-  const pageSize = 10
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const filtered = apps
+  const pageRows = apps
 
   const updateField = (key: string, patch: Partial<ApplicationFormField>) => {
     setFields((prev) => prev.map((f) => (f.key === key ? { ...f, ...patch } : f)))
@@ -187,30 +279,8 @@ export default function ApplicationsPage() {
   }
 
   const resendLink = async (row: Admission) => {
-    if (!canSendApplicationLink(row) || sendingIds.has(row.id)) return
-    setSendingIds((prev) => new Set(prev).add(row.id))
-    try {
-      const result = await schoolService.sendApplicationLink(row.id)
-      toast.success(
-        result.emailSent
-          ? row.applicationLinkSentAt
-            ? 'Application link sent again'
-            : 'Application link sent'
-          : 'Link ready',
-      )
-      if (result.applicationLink) {
-        await navigator.clipboard.writeText(result.applicationLink).catch(() => undefined)
-      }
-      void load()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not send link')
-    } finally {
-      setSendingIds((prev) => {
-        const next = new Set(prev)
-        next.delete(row.id)
-        return next
-      })
-    }
+    if (!canSendApplicationLink(row) || previewTarget?.id === row.id) return
+    setPreviewTarget(row)
   }
 
   const resendLinksBulk = async (rows: Admission[]) => {
@@ -290,6 +360,48 @@ export default function ApplicationsPage() {
       return
     }
 
+    if (stageAction === 'cancel_test') {
+      const reason = String(withCre.remarks || '').trim()
+      if (!reason) {
+        setStageLoading(false)
+        toast.error('Cancellation reason is required')
+        return
+      }
+      void schoolService
+        .cancelAdmissionTest(stageTarget.id, { reason })
+        .then(() => {
+          toast.success('Admission test cancelled')
+          closeStage()
+          void load()
+        })
+        .catch((err: Error) => {
+          setStageLoading(false)
+          toast.error(err.message)
+        })
+      return
+    }
+
+    if (stageAction === 'record_test_scores') {
+      void schoolService
+        .publishTestResults(stageTarget.id, {
+          attendanceStatus: withCre.test?.attendanceStatus,
+          totalScore: withCre.test?.totalScore,
+          percentage: withCre.test?.percentage,
+          resultStatus: withCre.test?.resultStatus,
+          test: withCre.test,
+        })
+        .then(() => {
+          toast.success('Admission test results published')
+          closeStage()
+          void load()
+        })
+        .catch((err: Error) => {
+          setStageLoading(false)
+          toast.error(err.message)
+        })
+      return
+    }
+
     void schoolService
       .applyApplicationStageAction(stageTarget.id, stageAction, withCre)
       .then(async (result) => {
@@ -324,6 +436,8 @@ export default function ApplicationsPage() {
     {
       id: 'app',
       header: 'Application',
+      sortable: true,
+      exportValue: (row) => `${row.applicationNumber || row.enrollmentNumber || '—'} · ${row.applicantFirstName} ${row.applicantLastName}`,
       cell: (row) => (
         <div>
           <p className="font-medium">{row.applicationNumber || row.enrollmentNumber || '—'}</p>
@@ -336,6 +450,7 @@ export default function ApplicationsPage() {
     {
       id: 'parent',
       header: 'Parent',
+      exportValue: (row) => `${row.parentName || '—'} (${row.parentEmail || row.parentPhone || ''})`,
       cell: (row) => (
         <div>
           <p className="text-sm">{row.parentName || '—'}</p>
@@ -346,11 +461,13 @@ export default function ApplicationsPage() {
     {
       id: 'status',
       header: 'Status',
+      exportValue: (row) => row.status,
       cell: (row) => <AdmissionStatusBadge status={row.status} />,
     },
     {
       id: 'next',
       header: 'Next step',
+      exportValue: (row) => nextStepLabel(row),
       cell: (row) => (
         <span className="text-sm text-[var(--color-muted)]">{nextStepLabel(row)}</span>
       ),
@@ -417,11 +534,11 @@ export default function ApplicationsPage() {
               ))}
             {canSendApplicationLink(row) ? (
               <DropdownMenuItem
-                disabled={sendingIds.has(row.id)}
+                disabled={previewTarget?.id === row.id}
                 onClick={() => void resendLink(row)}
               >
                 <Mail className="mr-2 h-4 w-4" />
-                {sendLinkLabel(row, sendingIds.has(row.id))}
+                {sendLinkLabel(row, previewTarget?.id === row.id)}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem disabled>
@@ -560,13 +677,53 @@ export default function ApplicationsPage() {
             data={pageRows}
             columns={columns}
             isLoading={loading}
-            searchPlaceholder="Search applications…"
-            searchValue={search}
-            onSearch={(v) => { setSearch(v); setPage(1) }}
             page={page}
             totalPages={totalPages}
             onPageChange={setPage}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            onSort={handleSort}
             exportFilename="applications"
+            onExport={async () => {
+              const res = await schoolService.getApplications({ ...queryParams, page: 1, limit: 5000, export: true })
+              exportToCsv(res.data, columns, 'applications')
+            }}
+            activeFilterCount={activeFilterCount}
+            emptyTitle={activeFilterCount > 0 ? 'No matching records found' : 'No applications found'}
+            emptyDescription={activeFilterCount > 0 ? 'Try changing your search field or resetting filters.' : 'Applications appear here once issued.'}
+            advancedSearch={
+              <AdvancedSearch
+                fields={searchFields}
+                searchBy={searchBy}
+                searchValue={searchInput}
+                onSearchByChange={handleSearchByChange}
+                onSearchValueChange={(val) => {
+                  setSearchInput(val)
+                  const activeType = searchFields.find((f) => f.value === searchBy)?.inputType
+                  if (activeType === 'select' || activeType === 'date' || val === '') {
+                    setAppliedSearch(val)
+                    setPage(1)
+                  }
+                }}
+                onSearch={() => {
+                  setAppliedSearch(searchInput.trim())
+                  setPage(1)
+                }}
+                onReset={handleReset}
+                isFetching={loading}
+              />
+            }
+            toolbar={
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+                <SelectTrigger className="w-[170px] h-10 rounded-xl"><SelectValue placeholder="All Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  {APPLICATION_STATUS_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
             selectable
             renderBulkActions={({ selectedIds, clearSelection }) => {
               const selectedRows = filtered.filter(
@@ -627,11 +784,11 @@ export default function ApplicationsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={sendingIds.has(row.id)}
+                        disabled={previewTarget?.id === row.id}
                         onClick={() => void resendLink(row)}
                       >
                         <Mail className="mr-1 h-3.5 w-3.5" />
-                        {sendLinkLabel(row, sendingIds.has(row.id))}
+                        {sendLinkLabel(row, previewTarget?.id === row.id)}
                       </Button>
                     )}
                   </div>
@@ -687,6 +844,52 @@ export default function ApplicationsPage() {
         defaultCreName={creName}
         meritWeights={merit}
         onConfirm={handleStageConfirm}
+      />
+
+      <RegistrationFeeDialog
+        open={!!regFeeTarget}
+        onOpenChange={(open) => { if (!open) setRegFeeTarget(null) }}
+        admission={regFeeTarget}
+        onSaved={(updated) => {
+          setApps((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)))
+          void load()
+        }}
+      />
+
+      <ApplicationPreviewDialog
+        open={!!previewTarget}
+        onOpenChange={(open) => { if (!open) setPreviewTarget(null) }}
+        admission={previewTarget}
+        onSent={(updated) => {
+          setApps((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)))
+          void load()
+        }}
+      />
+
+      <DocumentVerificationDialog
+        open={!!verifyTarget}
+        onOpenChange={(open) => { if (!open) setVerifyTarget(null) }}
+        admission={verifyTarget}
+        onVerified={(updated) => {
+          setApps((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)))
+          void load()
+        }}
+      />
+
+      <ScheduleAdmissionTestDialog
+        open={!!testTarget}
+        onOpenChange={(open) => { if (!open) setTestTarget(null) }}
+        admission={testTarget?.admission ?? null}
+        mode={testTarget?.mode ?? 'schedule'}
+        onScheduled={(updated) => {
+          setApps((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)))
+          void load()
+        }}
+        onScheduleInterviewFallback={() => {
+          if (!testTarget) return
+          setStageTarget(testTarget.admission)
+          setStageAction('skip_test_to_interview')
+        }}
       />
     </div>
   )

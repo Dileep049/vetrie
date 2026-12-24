@@ -117,10 +117,13 @@ export const INITIAL_ROLES: Role[] = [
     name: 'CRE',
     slug: 'crm',
     description: 'Counsellor Relations Executive — owns the full admissions pipeline from enquiry to enrollment',
-    permissions: modulePerms(
-      ['dashboard', 'admissions', 'parent', 'student', 'reports', 'profile'],
-      ['read', 'create', 'update', 'delete', 'export', 'manage'],
-    ),
+    permissions: [
+      ...modulePerms(
+        ['dashboard', 'admissions', 'parent', 'student', 'reports', 'profile'],
+        ['read', 'create', 'update', 'delete', 'export', 'manage'],
+      ),
+      ...modulePerms(['fees', 'accounts'], ['read']),
+    ],
     isSystem: true,
     tenantId: 'tenant-001',
   },

@@ -7,6 +7,7 @@ export type AdmissionStatus =
   | 'campus_visit'
   | 'registration'
   | 'application_issued'
+  | 'application_in_progress'
   | 'application_submitted'
   | 'verification'
   | 'test_scheduled'
@@ -136,12 +137,88 @@ export interface AdmissionParents {
 
 export interface AdmissionAcademicHistory {
   previousInstitution?: string
+  previousSchoolId?: string
+  previousSchoolLocality?: string
+  previousBoard?: string
+  previousBoardOther?: string
+  notPreviouslyEnrolled?: boolean
+  previousClassCompleted?: string
   boardUniversity?: string
   yearOfGraduation?: string
   qualification?: string
   percentageCgpa?: string
   mediumOfInstruction?: string
   transferCertificateNumber?: string
+}
+
+export interface LocationOption {
+  id: string
+  code: string
+  name: string
+  flag?: string
+  countryCode?: string
+  countryName?: string
+  stateCode?: string
+  stateName?: string
+  type?: string | null
+  isCustom: boolean
+  scope: 'global' | 'organization'
+  approvalStatus?: string
+}
+
+export interface PreviousSchoolRecord {
+  id: string
+  tenantId: string
+  schoolId: string
+  name: string
+  country: string
+  countryCode?: string
+  state?: string
+  stateCode?: string
+  city: string
+  cityId?: string
+  locality?: string
+  board?: string
+  boards: string[]
+  campuses?: Array<{ id: string; name: string; locality?: string; city?: string }>
+  scope: 'organization' | 'global'
+  verificationStatus: 'verified' | 'pending_verification' | 'rejected'
+  isVerified: boolean
+  source: 'directory' | 'admin' | 'user_submitted'
+}
+
+export interface EnquiryAcademicYearOption {
+  id: string
+  label: string
+  start?: string
+  end?: string
+  status: string
+  isCurrent: boolean
+  isHistorical: boolean
+}
+
+export interface EnquiryClassOption {
+  id: string
+  name: string
+  gradeLabel: string
+  academicYear: string
+  academicYearId?: string
+  order: number
+  isHistorical: boolean
+}
+
+export interface EnquiryBoardOption {
+  id: string
+  label: string
+  code?: string
+}
+
+export interface EnquiryFormOptions {
+  academicYears: EnquiryAcademicYearOption[]
+  defaultAcademicYear: string
+  selectedAcademicYear: string
+  classes: EnquiryClassOption[]
+  boards: EnquiryBoardOption[]
 }
 
 export interface TestExamSubject {
@@ -230,6 +307,7 @@ export interface Admission {
   /** Enquiry ID (ENQ-…) or Application Number (APP-…) */
   enquiryId: string
   applicationNumber?: string
+  familyId?: string
 
   applicantFirstName: string
   applicantLastName: string
@@ -240,6 +318,9 @@ export interface Admission {
   currentCity?: string
   state?: string
   country?: string
+  countryCode?: string
+  stateCode?: string
+  cityId?: string
   bloodGroup?: string
   nationality?: string
   religion?: string
@@ -293,6 +374,8 @@ export interface Admission {
   registrationFeeDate?: string
   registrationFeeMode?: string
   registrationFeeReference?: string
+  registrationFeeRemarks?: string
+  registrationFeeRecordedBy?: string
   registrationFeeConfirmed?: boolean
   registrationFeeConfirmedBy?: string
 
@@ -301,10 +384,24 @@ export interface Admission {
   applicationDeadline?: string
   applicationLinkShared?: boolean
   applicationToken?: string
+  applicationTokenExpiresAt?: string
   applicationLinkSentAt?: string
+  applicationLinkSentBy?: string
+  applicationPreviewReconfirmed?: boolean
+  applicationPreviewReconfirmedAt?: string
+  applicationPreviewReconfirmedBy?: string
   applicationFormData?: Record<string, unknown>
+  applicationDraftData?: Record<string, unknown>
   applicationSubmittedAt?: string
+  applicationSubmittedBy?: string
   documentsReceived?: DocumentChecklist
+  documents?: AdmissionDocumentRecord[]
+  documentsVerificationMeta?: {
+    allMandatoryVerified?: boolean
+    confirmedBy?: string
+    confirmedAt?: string
+    remarks?: string
+  }
   applicationAcknowledged?: boolean
 
   verificationStatus?: VerificationStatus
@@ -312,8 +409,25 @@ export interface Admission {
   verifiedBy?: string
   verification?: VerificationRecord
   eligibility?: EligibilityRecord
+  isExemptFromTest?: boolean
 
-  test?: AdmissionTestRecord
+  test?: AdmissionTestRecord & {
+    testName?: string
+    testType?: string
+    startTime?: string
+    endTime?: string
+    meetingLink?: string
+    evaluatorId?: string
+    evaluatorName?: string
+    maximumMarks?: number
+    instructions?: string
+    remarks?: string
+    calendarEventId?: string
+    status?: string
+    publishedAt?: string
+    scheduleHistory?: Array<Record<string, unknown>>
+  }
+  admissionTimeline?: AdmissionTimelineEntry[]
   interview?: AdmissionInterviewRecord
   /** Flat field still used by older UI */
   interviewDate?: string
@@ -347,6 +461,68 @@ export interface Admission {
   updatedAt: string
 }
 
+export interface AdmissionDocumentVersion {
+  version: number
+  fileName?: string
+  fileUrl?: string
+  mimeType?: string
+  sizeBytes?: number
+  uploadedAt?: string
+  uploadedByRole?: string
+  verificationStatus?: string
+  rejectionReason?: string
+}
+
+export interface AdmissionDocumentRecord {
+  key: string
+  label: string
+  required: boolean
+  fileName?: string
+  fileUrl?: string
+  hasFile?: boolean
+  mimeType?: string
+  sizeBytes?: number
+  uploadedAt?: string
+  uploadedByRole?: string
+  receiptStatus?: 'not_uploaded' | 'received'
+  verificationStatus:
+    | 'not_uploaded'
+    | 'received'
+    | 'pending_verification'
+    | 'verified'
+    | 'rejected'
+    | 'reupload_requested'
+    | 'resubmitted'
+  rejectionReason?: string
+  correctionInstructions?: string
+  verifiedBy?: string
+  verifiedAt?: string
+  remarks?: string
+  versions?: AdmissionDocumentVersion[]
+}
+
+export interface AdmissionDocumentCounts {
+  totalCount: number
+  requiredCount: number
+  receivedCount: number
+  verifiedCount: number
+  pendingVerificationCount: number
+  rejectedCount: number
+  missingCount: number
+  allMandatoryVerified: boolean
+}
+
+export interface AdmissionTimelineEntry {
+  id: string
+  stage?: string
+  action: string
+  title: string
+  description?: string
+  performedBy?: string
+  performedAt: string
+  metadata?: Record<string, unknown>
+}
+
 export interface SchoolEntityStats {
   totalStudents: number
   activeStudents: number
@@ -354,6 +530,7 @@ export interface SchoolEntityStats {
   activeStaff: number
   totalParents: number
   pendingAdmissions: number
+  uniqueFamilies?: number
 }
 
 /** Normalize legacy statuses stored before the PDF pipeline redesign */
@@ -377,9 +554,10 @@ export const ADMISSION_STATUS_LABELS: Record<AdmissionStatus, string> = {
   counselling: 'Counselling',
   campus_visit: 'Campus Visit',
   registration: 'Registration Fee',
-  application_issued: 'Application Issued',
+  application_issued: 'Application Link Sent',
+  application_in_progress: 'Application In Progress',
   application_submitted: 'Application Submitted',
-  verification: 'Data Verification',
+  verification: 'Documents Verified',
   test_scheduled: 'Test Scheduled',
   test_completed: 'Test Completed',
   interview_scheduled: 'Interview Scheduled',
@@ -406,6 +584,7 @@ export const ADMISSION_PIPELINE: AdmissionStatus[] = [
   'campus_visit',
   'registration',
   'application_issued',
+  'application_in_progress',
   'application_submitted',
   'verification',
   'test_scheduled',
@@ -429,10 +608,12 @@ export type StageAction =
   | 'confirm_registration_fee'
   | 'send_application_link'
   | 'issue_application'
-  | 'submit_application'
   | 'verify_data'
   | 'schedule_test'
+  | 'reschedule_test'
+  | 'cancel_test'
   | 'record_test_scores'
+  | 'skip_test_to_interview'
   | 'schedule_interview'
   | 'record_interview'
   | 'prepare_merit'
@@ -450,14 +631,16 @@ export const STAGE_ACTION_LABELS: Record<StageAction, string> = {
   reject: 'Reject',
   start_counselling: 'Record Counselling',
   schedule_campus_visit: 'Campus Visit',
-  record_registration_fee: 'Record Reg. Fee',
-  confirm_registration_fee: 'Confirm Reg. Fee',
-  send_application_link: 'Email App Link',
+  record_registration_fee: 'Registration Fee',
+  confirm_registration_fee: 'Registration Fee',
+  send_application_link: 'Review & Send App Link',
   issue_application: 'Issue Application',
-  submit_application: 'Mark Submitted',
   verify_data: 'Verify Documents',
-  schedule_test: 'Schedule Test',
-  record_test_scores: 'Record Test Scores',
+  schedule_test: 'Schedule Admission Test',
+  reschedule_test: 'Reschedule Test',
+  cancel_test: 'Cancel Test',
+  record_test_scores: 'Enter Test Results',
+  skip_test_to_interview: 'Schedule Interview',
   schedule_interview: 'Schedule Interview',
   record_interview: 'Record Interview',
   prepare_merit: 'Prepare Merit',
@@ -483,15 +666,16 @@ export function getStageActions(status: AdmissionStatus): StageAction[] {
     case 'campus_visit':
       return ['schedule_campus_visit', 'record_registration_fee']
     case 'registration':
-      return ['confirm_registration_fee']
+      return ['confirm_registration_fee', 'send_application_link']
     case 'application_issued':
-      return ['send_application_link', 'submit_application']
+    case 'application_in_progress':
+      return ['send_application_link']
     case 'application_submitted':
       return ['verify_data', 'reject']
     case 'verification':
       return ['schedule_test', 'reject']
     case 'test_scheduled':
-      return ['record_test_scores']
+      return ['reschedule_test', 'cancel_test', 'record_test_scores']
     case 'test_completed':
       return ['schedule_interview']
     case 'interview_scheduled':

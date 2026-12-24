@@ -1,19 +1,30 @@
+import { existsSync } from 'fs'
+import path from 'path'
 import { v4 as uuidv4 } from 'uuid'
 import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
+import { UPLOADS_ROOT } from './upload.service.js'
+import { studentAuthService } from './studentAuth.service.js'
 import {
   StudentModel,
   type IStudent,
   type IStudentHealthCheckup,
+  type IStudentHealthData,
   type IStudentMedicalRecord,
   type IStudentVaccination,
 } from '../models/Student.js'
 import { AppError } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
-import { studentAuthService } from './studentAuth.service.js'
+import {
+  evaluateSectionAccess,
+  getOrInitPolicy,
+  recordStudentAccessAudit,
+  resolveCallerContext,
+  resolveEffectiveHealthFields,
+} from './studentAccessSecurity.service.js'
 
-const FULL_HEALTH_ROLES = new Set(['admin', 'principal', 'hr', 'hod', 'super_admin'])
-const EMERGENCY_HEALTH_ROLES = new Set(['teacher', 'staff'])
+const FULL_HEALTH_ROLES = new Set(['admin', 'principal', 'hr', 'hod', 'super_admin', 'medical_staff'])
+const EMERGENCY_HEALTH_ROLES = new Set(['teacher', 'staff', 'class_teacher'])
 
 const MEDICAL_CATEGORIES = new Set(['illness', 'injury', 'chronic', 'surgery', 'other'])
 const CHECKUP_TYPES = new Set(['annual', 'dental', 'vision', 'general', 'other'])
@@ -32,7 +43,7 @@ export function canViewEmergencyHealth(req: AuthRequest): boolean {
   if (!role) return false
   if (FULL_HEALTH_ROLES.has(role)) return true
   if (EMERGENCY_HEALTH_ROLES.has(role)) return true
-  if (role === 'student') return true
+  if (role === 'student' || role === 'parent') return true
   return false
 }
 
@@ -48,12 +59,8 @@ async function invalidateCaches() {
   ])
 }
 
-function getHealthData(student: IStudent) {
-  return (student.health || {}) as {
-    vaccinations?: IStudentVaccination[]
-    checkups?: IStudentHealthCheckup[]
-    medicalRecords?: IStudentMedicalRecord[]
-  }
+function getHealthData(student: IStudent): IStudentHealthData {
+  return (student.health || {}) as IStudentHealthData
 }
 
 function buildSummary(student: IStudent, includeStaffNotes: boolean) {
@@ -69,66 +76,133 @@ function buildSummary(student: IStudent, includeStaffNotes: boolean) {
   return summary
 }
 
-export function buildHealthPayload(student: IStudent, req: AuthRequest) {
-  const full = canViewFullHealth(req)
-  const emergency = canViewEmergencyHealth(req)
-  const isStudent = req.user?.role === 'student'
-  const manage = canManageHealth(req)
+async function buildHealthPayload(student: IStudent, req: AuthRequest) {
+  const ctx = await resolveCallerContext(req, student)
+  const policy = await getOrInitPolicy(student.tenantId, student.schoolId)
+  const sectionCheck = await evaluateSectionAccess(req, {
+    section: 'health',
+    action: 'view',
+    student,
+    policy,
+    ctx,
+  })
+  const editCheck = await evaluateSectionAccess(req, {
+    section: 'health',
+    action: 'edit',
+    student,
+    policy,
+    ctx,
+  })
 
-  if (!emergency) {
-    throw new AppError(403, 'You do not have permission to view health information')
+  if (!sectionCheck.allowed) {
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      action: 'permission_denied',
+      granted: false,
+      reason: sectionCheck.reason,
+    })
+    throw new AppError(403, sectionCheck.reason || 'You do not have permission to view health information')
+  }
+
+  const fieldRules = resolveEffectiveHealthFields(ctx, policy)
+  if (fieldRules.explicitDeny) {
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      action: 'permission_denied',
+      granted: false,
+      reason: 'Health access explicitly denied by rule',
+    })
+    throw new AppError(403, 'Health record access denied for your role')
   }
 
   const healthData = getHealthData(student)
+  const isParentOrStudent = ctx.userRole === 'parent' || ctx.userRole === 'student'
+  const parentPublished = healthData.publishedToParent !== false
+  const studentPublished = healthData.publishedToStudent !== false
+  const canSeeFullMedical =
+    fieldRules.medicalHistory &&
+    (!isParentOrStudent ||
+      (ctx.userRole === 'parent' ? parentPublished : studentPublished))
 
-  if (full) {
-    return {
-      summary: buildSummary(student, true),
-      vaccinations: healthData.vaccinations || [],
-      checkups: healthData.checkups || [],
-      medicalRecords: healthData.medicalRecords || [],
-      canViewEmergencyHealth: true,
-      canViewFullHealth: true,
-      canManageHealth: manage,
-    }
+  const summary: Record<string, unknown> = {}
+  if (fieldRules.bloodGroup || fieldRules.emergencyMedical) summary.bloodGroup = student.bloodGroup
+  if (fieldRules.allergies || fieldRules.emergencyMedical) summary.allergies = student.allergies
+  if (fieldRules.emergencyMedical) summary.emergencyAlert = healthData.emergencyAlert
+  if (fieldRules.medications) summary.medications = student.medications
+  if (fieldRules.medicalHistory && canSeeFullMedical) {
+    summary.specialNeeds = student.specialNeeds
+    summary.medicalConditions = healthData.medicalConditions
   }
-
-  if (isStudent) {
-    return {
-      summary: buildSummary(student, false),
-      vaccinations: healthData.vaccinations || [],
-      checkups: healthData.checkups || [],
-      medicalRecords: [],
-      canViewEmergencyHealth: true,
-      canViewFullHealth: false,
-      canManageHealth: false,
-    }
+  if (fieldRules.disabilityInfo && canSeeFullMedical) {
+    summary.disabilityInfo = healthData.disabilityInfo
+  }
+  if (fieldRules.doctorHospitalDetails && canSeeFullMedical) {
+    summary.doctorName = healthData.doctorName
+    summary.hospitalName = healthData.hospitalName
+    summary.doctorContact = healthData.doctorContact
+  }
+  if (fieldRules.confidentialMedicalNotes) {
+    summary.medicalNotes = student.medicalNotes
+    summary.confidentialMedicalNotes = healthData.confidentialMedicalNotes
   }
 
   return {
-    summary: {
-      bloodGroup: student.bloodGroup,
-      allergies: student.allergies,
-    },
-    vaccinations: [],
-    checkups: [],
-    medicalRecords: [],
-    canViewEmergencyHealth: true,
-    canViewFullHealth: false,
-    canManageHealth: false,
+    summary,
+    vaccinations: fieldRules.vaccinations && canSeeFullMedical ? (healthData.vaccinations || []) : [],
+    checkups: fieldRules.checkups && canSeeFullMedical ? (healthData.checkups || []) : [],
+    medicalRecords:
+      fieldRules.medicalHistory && canSeeFullMedical
+        ? (healthData.medicalRecords || []).map((rec) =>
+            fieldRules.medicalCertificates ? rec : { ...rec, attachmentUrl: undefined },
+          )
+        : [],
+    fieldPermissions: fieldRules,
+    canViewEmergencyHealth: Boolean(fieldRules.emergencyMedical || fieldRules.allergies || fieldRules.bloodGroup),
+    canViewFullHealth: Boolean(canSeeFullMedical),
+    canManageHealth: Boolean((editCheck.allowed || fieldRules.canEdit) && !isParentOrStudent),
   }
 }
 
-async function loadStudent(req: AuthRequest, studentId: string) {
-  await studentAuthService.assertStudentProfileAccess(req, studentId)
+async function loadStudent(
+  req: AuthRequest,
+  studentId: string,
+  action: 'view' | 'edit' | 'create' | 'delete' | 'download' = 'view',
+) {
   const tenantFilter = buildTenantFilter(req)
   const student = await StudentModel.findOne({ id: studentId, ...tenantFilter })
   if (!student) throw new AppError(404, 'Student not found')
+
+  const evalRes = await evaluateSectionAccess(req, {
+    section: 'health',
+    action,
+    student: student.toObject() as IStudent,
+  })
+  if (!evalRes.allowed) {
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      action: 'permission_denied',
+      granted: false,
+      reason: evalRes.reason,
+    })
+    throw new AppError(403, evalRes.reason || 'You do not have permission to access this student health record')
+  }
   return student
 }
 
 function assertCanManage(req: AuthRequest) {
-  if (!canManageHealth(req)) {
+  if (req.user?.role === 'student' || req.user?.role === 'parent') {
     throw new AppError(403, 'You do not have permission to manage health records')
   }
 }
@@ -138,14 +212,97 @@ export const studentHealthService = {
   canViewEmergencyHealth,
   canManageHealth,
 
+  async assertCanManageStudentHealth(
+    req: AuthRequest,
+    studentId: string,
+    action: 'create' | 'edit' | 'delete' = 'create',
+  ) {
+    assertCanManage(req)
+    return loadStudent(req, studentId, action)
+  },
+
+  async getProtectedHealthAttachment(req: AuthRequest, studentId: string, rawUrl: string) {
+    await studentAuthService.assertStudentProfileAccess(req, studentId)
+    const studentDoc = await loadStudent(req, studentId, 'download')
+    const student = studentDoc.toObject() as IStudent
+    const ctx = await resolveCallerContext(req, student)
+    const policy = await getOrInitPolicy(student.tenantId, student.schoolId)
+    const fieldRules = resolveEffectiveHealthFields(ctx, policy)
+    if (fieldRules.explicitDeny || !fieldRules.medicalCertificates) {
+      await recordStudentAccessAudit(req, {
+        tenantId: student.tenantId,
+        schoolId: student.schoolId,
+        studentId: student.id,
+        module: 'student_health',
+        profileSection: 'health',
+        recordCategory: 'medical_certificates',
+        action: 'permission_denied',
+        granted: false,
+        reason: 'User does not have permission to download medical certificates',
+      })
+      throw new AppError(403, 'You do not have permission to download health attachments')
+    }
+
+    const health = getHealthData(student)
+    const referencedUrls = new Set(
+      [
+        ...(health.checkups || []).map((c) => c.attachmentUrl),
+        ...(health.medicalRecords || []).map((r) => r.attachmentUrl),
+      ]
+        .filter(Boolean)
+        .map((u) => String(u).trim()),
+    )
+    const cleaned = String(rawUrl || '').trim()
+    if (!cleaned || !referencedUrls.has(cleaned)) {
+      throw new AppError(404, 'Health attachment not found for this student')
+    }
+
+    const relativeUrl = cleaned.replace(/^\/+/, '').replace(/^uploads\//, '')
+    const healthRoot = path.resolve(UPLOADS_ROOT, 'health-attachments')
+    const resolvedPath = path.resolve(UPLOADS_ROOT, relativeUrl)
+    if (!resolvedPath.startsWith(healthRoot + path.sep)) {
+      throw new AppError(403, 'Invalid health attachment path')
+    }
+    if (!existsSync(resolvedPath)) {
+      throw new AppError(404, 'Stored health attachment file is missing on server')
+    }
+
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'medical_certificates',
+      action: 'download',
+      granted: true,
+    })
+
+    return {
+      filePath: resolvedPath,
+      fileName: path.basename(resolvedPath),
+    }
+  },
+
   async getHealth(req: AuthRequest, studentId: string) {
-    const student = await loadStudent(req, studentId)
-    return buildHealthPayload(student.toObject() as IStudent, req)
+    const student = await loadStudent(req, studentId, 'view')
+    const payload = await buildHealthPayload(student.toObject() as IStudent, req)
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      action: 'view',
+      granted: true,
+    })
+    return payload
   },
 
   async updateSummary(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'edit')
+    const health = getHealthData(student.toObject() as IStudent)
 
     if (body.bloodGroup !== undefined) {
       student.bloodGroup = String(body.bloodGroup || '').trim() || undefined
@@ -162,16 +319,37 @@ export const studentHealthService = {
     if (body.medicalNotes !== undefined) {
       student.medicalNotes = String(body.medicalNotes || '').trim() || undefined
     }
+    student.health = {
+      ...health,
+      ...(body.medicalConditions !== undefined ? { medicalConditions: String(body.medicalConditions || '').trim() || undefined } : {}),
+      ...(body.disabilityInfo !== undefined ? { disabilityInfo: String(body.disabilityInfo || '').trim() || undefined } : {}),
+      ...(body.doctorName !== undefined ? { doctorName: String(body.doctorName || '').trim() || undefined } : {}),
+      ...(body.hospitalName !== undefined ? { hospitalName: String(body.hospitalName || '').trim() || undefined } : {}),
+      ...(body.doctorContact !== undefined ? { doctorContact: String(body.doctorContact || '').trim() || undefined } : {}),
+      ...(body.confidentialMedicalNotes !== undefined ? { confidentialMedicalNotes: String(body.confidentialMedicalNotes || '').trim() || undefined } : {}),
+      ...(body.emergencyAlert !== undefined ? { emergencyAlert: String(body.emergencyAlert || '').trim() || undefined } : {}),
+      ...(body.publishedToParent !== undefined ? { publishedToParent: Boolean(body.publishedToParent) } : {}),
+      ...(body.publishedToStudent !== undefined ? { publishedToStudent: Boolean(body.publishedToStudent) } : {}),
+    }
 
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      action: 'edit',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async addVaccination(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'create')
     const vaccineName = String(body.vaccineName || '').trim()
     const administeredOn = String(body.administeredOn || '').trim()
     if (!vaccineName) throw new AppError(400, 'Vaccine name is required')
@@ -193,6 +371,16 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'vaccinations',
+      action: 'create',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
@@ -203,7 +391,7 @@ export const studentHealthService = {
     body: Record<string, unknown>,
   ) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'edit')
     const health = getHealthData(student.toObject() as IStudent)
     const vaccinations = health.vaccinations || []
     const index = vaccinations.findIndex((v) => v.id === vaccId)
@@ -230,12 +418,22 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'vaccinations',
+      action: 'edit',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async deleteVaccination(req: AuthRequest, studentId: string, vaccId: string) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'delete')
     const health = getHealthData(student.toObject() as IStudent)
     const vaccinations = (health.vaccinations || []).filter((v) => v.id !== vaccId)
     if (vaccinations.length === (health.vaccinations || []).length) {
@@ -245,12 +443,22 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'vaccinations',
+      action: 'delete',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async addCheckup(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'create')
     const checkupDate = String(body.checkupDate || '').trim()
     const type = String(body.type || 'general').trim().toLowerCase()
     if (!checkupDate) throw new AppError(400, 'Check-up date is required')
@@ -274,6 +482,16 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'checkups',
+      action: 'create',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
@@ -284,7 +502,7 @@ export const studentHealthService = {
     body: Record<string, unknown>,
   ) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'edit')
     const health = getHealthData(student.toObject() as IStudent)
     const checkups = health.checkups || []
     const index = checkups.findIndex((c) => c.id === checkupId)
@@ -324,12 +542,22 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'checkups',
+      action: 'edit',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async deleteCheckup(req: AuthRequest, studentId: string, checkupId: string) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'delete')
     const health = getHealthData(student.toObject() as IStudent)
     const checkups = (health.checkups || []).filter((c) => c.id !== checkupId)
     if (checkups.length === (health.checkups || []).length) {
@@ -339,12 +567,22 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'checkups',
+      action: 'delete',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async addMedicalRecord(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'create')
     const title = String(body.title || '').trim()
     const recordDate = String(body.recordDate || '').trim()
     const category = String(body.category || 'other').trim().toLowerCase() as IStudentMedicalRecord['category']
@@ -369,6 +607,16 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'medical_records',
+      action: 'create',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
@@ -379,7 +627,7 @@ export const studentHealthService = {
     body: Record<string, unknown>,
   ) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'edit')
     const health = getHealthData(student.toObject() as IStudent)
     const medicalRecords = health.medicalRecords || []
     const index = medicalRecords.findIndex((r) => r.id === recordId)
@@ -413,12 +661,22 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'medical_records',
+      action: 'edit',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 
   async deleteMedicalRecord(req: AuthRequest, studentId: string, recordId: string) {
     assertCanManage(req)
-    const student = await loadStudent(req, studentId)
+    const student = await loadStudent(req, studentId, 'delete')
     const health = getHealthData(student.toObject() as IStudent)
     const medicalRecords = (health.medicalRecords || []).filter((r) => r.id !== recordId)
     if (medicalRecords.length === (health.medicalRecords || []).length) {
@@ -428,6 +686,16 @@ export const studentHealthService = {
     student.updatedAt = new Date().toISOString()
     await student.save()
     await invalidateCaches()
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_health',
+      profileSection: 'health',
+      recordCategory: 'medical_records',
+      action: 'delete',
+      granted: true,
+    })
     return buildHealthPayload(student.toObject() as IStudent, req)
   },
 }

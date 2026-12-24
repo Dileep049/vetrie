@@ -5,11 +5,11 @@ import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 import { cn } from '@/utils/cn'
 import { useCurrentYear, useDivisions, useGrades, useSetupMutations, useStaffOptions, useYears } from '../hooks/useSetupData'
 import { resourceService } from '../services/setupService'
-import { Field, NativeSelect, Panel, StaffSelect, Stat, StepIntro, TextInput } from '../components/fields'
+import { Field, NativeSelect, Panel, SectionErrorState, StaffSelect, Stat, StepIntro, TextInput } from '../components/fields'
 import { HolidayCalendar } from '../components/HolidayCalendar'
 import { BulkImportModal, type BulkColumnDef } from '../components/BulkImportModal'
 import { CustomFieldsRenderer } from '../components/CustomFieldsRenderer'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { isTemp, tempId, WEEKDAY_LABELS } from '../utils/setupUtils'
 import type { AcademicYear, Holiday, RolloverPayload, Term } from '../types'
 
@@ -106,14 +106,14 @@ const HOLIDAY_SAMPLE_CSV = `Date,Holiday Name,Type
 
 export function AcademicYearSection() {
   const { data: years = [] } = useYears()
-  const { year, isLoading } = useCurrentYear()
+  const { year, isLoading, isError, error, refetch, isFetching } = useCurrentYear()
   const { data: divisions = [] } = useDivisions()
   const { data: grades = [] } = useGrades()
   const { data: staff = [] } = useStaffOptions()
   const { rollover } = useSetupMutations()
 
-  const source = useMemo(() => (isLoading ? undefined : year ?? newYear(yearOptions()[0])), [year, isLoading])
-  const { draft, setDraft, dirty, reload } = useDraft<AcademicYear>(source, 'year')
+  const source = useMemo(() => (isLoading || isError ? undefined : year ?? newYear(yearOptions()[0])), [year, isLoading, isError])
+  const { draft, setDraft, dirty, reload, discard } = useDraft<AcademicYear>(source, 'year')
   const run = useSaveRunner(reload)
 
   const [importOpen, setImportOpen] = useState(false)
@@ -152,7 +152,19 @@ export function AcademicYearSection() {
       }, 'Academic year saved'),
     dirty || (!!draft && isTemp(draft.id)),
     draft,
+    discard,
   )
+
+  if (isError) {
+    return (
+      <SectionErrorState
+        title="Could not load academic year"
+        error={error}
+        isRetrying={isFetching}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
 
@@ -215,7 +227,9 @@ export function AcademicYearSection() {
   const handleCreateNewYear = async () => {
     const lbl = newYearLabel.trim()
     if (!lbl) return
-    const created = await resourceService.create<AcademicYear>('years', newYear(lbl))
+    const { id: _tempId, ...payload } = newYear(lbl)
+    void _tempId
+    const created = await resourceService.create<AcademicYear>('years', payload)
     toast.success(`Academic year ${created.label} created`)
     setNewYearModalOpen(false)
     reload()

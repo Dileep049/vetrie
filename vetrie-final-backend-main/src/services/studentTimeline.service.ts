@@ -37,6 +37,13 @@ export async function createStudentTimelineEvent(input: {
   description?: string
   occurredAt?: string
   recordedBy?: string
+  recordedByUserId?: string
+  category?: string
+  confidentiality?: 'standard' | 'restricted' | 'highly_confidential'
+  publishedToParent?: boolean
+  publishedToStudent?: boolean
+  allowedRoleSlugs?: string[]
+  allowedUserIds?: string[]
   metadata?: Record<string, unknown>
 }) {
   const event = withTimestamps({
@@ -49,6 +56,13 @@ export async function createStudentTimelineEvent(input: {
     description: input.description,
     occurredAt: input.occurredAt || new Date().toISOString(),
     recordedBy: input.recordedBy || 'System',
+    recordedByUserId: input.recordedByUserId,
+    category: input.category,
+    confidentiality: input.confidentiality,
+    publishedToParent: input.publishedToParent,
+    publishedToStudent: input.publishedToStudent,
+    allowedRoleSlugs: input.allowedRoleSlugs,
+    allowedUserIds: input.allowedUserIds,
     metadata: input.metadata,
   })
   await StudentTimelineEventModel.create(event)

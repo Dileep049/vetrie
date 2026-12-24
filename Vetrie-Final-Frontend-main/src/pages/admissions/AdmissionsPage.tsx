@@ -3,23 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
   ArrowRight,
-  BadgeCheck,
-  Calendar,
-  CalendarDays,
   ClipboardList,
   Eye,
-  FileText,
-  GraduationCap,
-  Mail,
   MapPin,
   Pencil,
-  Phone,
-  Search,
-  ShieldCheck,
   Trash2,
-  User,
   UserPlus,
-  Users,
 } from 'lucide-react'
 import type { Admission, StageAction } from '@/features/school/types/admission'
 import {
@@ -29,23 +18,27 @@ import {
 } from '@/features/school/types/admission'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import {
   useAdmissions,
+  useFamilyDashboard,
   useAdmissionFilterOptions,
   useAdmissionMutations,
 } from '@/features/school/hooks/useSchool'
 import { schoolService } from '@/features/school/services/schoolService'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
-import {
-  AdvancedSearchFilters,
-  type SearchFieldConfig,
-} from '@/features/school/components/AdvancedSearchFilters'
-import { AdmissionFormDialog, splitApplicantFullName, type EnquiryFormData } from '@/features/school/components/AdmissionFormDialog'
+import { buildAdmissionSearchFields } from '@/constants/searchFieldConfigs'
+import { splitApplicantFullName } from '@/features/school/utils/applicantName'
+import { AdmissionFormDialog, type EnquiryFormData } from '@/features/school/components/AdmissionFormDialog'
 import { StageActionDialog } from '@/features/school/components/StageActionDialog'
 import { AdmissionDetailModal } from '@/features/school/components/AdmissionDetailModal'
 import { RevertStageDialog } from '@/features/school/components/RevertStageDialog'
+import { RegistrationFeeDialog } from '@/features/school/components/RegistrationFeeDialog'
+import { ApplicationPreviewDialog } from '@/features/school/components/ApplicationPreviewDialog'
+import { DocumentVerificationDialog } from '@/features/school/components/DocumentVerificationDialog'
+import { ScheduleAdmissionTestDialog } from '@/features/school/components/ScheduleAdmissionTestDialog'
 import { AdmissionStatusBadge } from '@/features/school/components/StatusBadges'
 import { WebsiteEnquiryEmbedPanel } from '@/features/school/components/WebsiteEnquiryEmbedPanel'
 import { CampusToursPanel } from '@/features/school/components/CampusToursPanel'
@@ -53,8 +46,9 @@ import { AssignCampusVisitDialog } from '@/features/school/components/AssignCamp
 import { canAssignCampusTour } from '@/features/school/types/campusTour'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, DataTable, RowActionsMenu, DropdownMenuItem,
-  ConfirmDialog,
+  AdvancedSearch,
+  Button, Card, CardContent, DataTable, exportToCsv, RowActionsMenu, DropdownMenuItem,
+  ConfirmDialog, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui'
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
@@ -95,8 +89,6 @@ export default function AdmissionsPage() {
   const [searchBy, setSearchBy] = useState('all')
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
-  const [classFilter, setClassFilter] = useState('all')
-  const [yearFilter, setYearFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('active')
   const [sortBy, setSortBy] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
@@ -113,71 +105,53 @@ export default function AdmissionsPage() {
   const [revertAdmission, setRevertAdmission] = useState<Admission | null>(null)
   const [campusVisitAdmissions, setCampusVisitAdmissions] = useState<Admission[]>([])
   const [tourRefreshKey, setTourRefreshKey] = useState(0)
+  const [regFeeTarget, setRegFeeTarget] = useState<Admission | null>(null)
+  const [previewTarget, setPreviewTarget] = useState<Admission | null>(null)
+  const [verifyTarget, setVerifyTarget] = useState<Admission | null>(null)
+  const [testTarget, setTestTarget] = useState<{ admission: Admission; mode: 'schedule' | 'reschedule' } | null>(null)
+  const [stageBusy, setStageBusy] = useState(false)
 
   const { data: admissionFilterOptions } = useAdmissionFilterOptions(scope)
-  const { data, isLoading, isFetching, isError, refetch } = useAdmissions({
+  const effectiveStatusFilter =
+    searchBy === 'status' && appliedSearch && statusFilter === 'active' ? 'all' : statusFilter
+  const queryParams = {
     ...scope,
     page,
     limit: 10,
     search: appliedSearch || undefined,
     searchBy: appliedSearch ? searchBy : undefined,
-    applyingForClass: classFilter !== 'all' ? classFilter : undefined,
-    preferredAcademicYear: yearFilter !== 'all' ? yearFilter : undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
+    status: effectiveStatusFilter !== 'all' ? effectiveStatusFilter : undefined,
     sortBy,
     sortOrder,
-  })
+  }
+  const { data, isLoading, isFetching, isError, refetch } = useAdmissions(queryParams)
   const { create, update, remove, enroll } = useAdmissionMutations(scope)
 
+  const { data: familyStatsData } = useFamilyDashboard({ ...scope, limit: 1 })
   const rows = useMemo(() => data?.data ?? [], [data?.data])
 
-  const admissionSearchFields = useMemo<SearchFieldConfig[]>(
-    () => [
-      { value: 'all', label: 'All Fields', placeholder: 'Search applicant, application no., parent, email...', icon: Search, inputType: 'text' },
-      { value: 'applicantName', label: 'Applicant Name', placeholder: 'Enter Applicant Name', icon: User, inputType: 'text' },
-      { value: 'applicationNumber', label: 'Application Number', placeholder: 'Enter Application Number', icon: FileText, inputType: 'text' },
-      { value: 'admissionNumber', label: 'Admission Number', placeholder: 'Enter Admission / Enquiry Number', icon: BadgeCheck, inputType: 'text' },
-      { value: 'parentName', label: 'Parent Name', placeholder: 'Enter Parent Name', icon: Users, inputType: 'text' },
-      { value: 'parentPhone', label: 'Mobile Number', placeholder: 'Enter Mobile Number', icon: Phone, inputType: 'tel' },
-      { value: 'parentEmail', label: 'Email Address', placeholder: 'Enter Email Address', icon: Mail, inputType: 'email' },
-      { value: 'applyingForClass', label: 'Applied Class', placeholder: 'Enter Applied Class (e.g. 6)', icon: GraduationCap, inputType: 'text' },
-      { value: 'preferredAcademicYear', label: 'Academic Year', placeholder: 'Enter Academic Year (e.g. 2026-2027)', icon: CalendarDays, inputType: 'text' },
-      { value: 'applicationDate', label: 'Application Date', placeholder: 'Select Application Date', icon: Calendar, inputType: 'date' },
-      {
-        value: 'status',
-        label: 'Admission Status',
-        placeholder: 'Select Admission Status',
-        icon: ShieldCheck,
-        inputType: 'select',
-        selectOptions: STATUS_OPTIONS.filter((o) => o.value !== 'all' && o.value !== 'active'),
-      },
-    ],
-    [],
+  const admissionSearchFields = useMemo(
+    () =>
+      buildAdmissionSearchFields(
+        admissionFilterOptions,
+        STATUS_OPTIONS.filter((o) => o.value !== 'all' && o.value !== 'active'),
+      ),
+    [admissionFilterOptions],
   )
 
-  const activeFilterCount =
-    (appliedSearch ? 1 : 0) +
-    (classFilter !== 'all' ? 1 : 0) +
-    (yearFilter !== 'all' ? 1 : 0) +
-    (statusFilter !== 'active' ? 1 : 0)
+  const activeFilterCount = (appliedSearch ? 1 : 0) + (statusFilter !== 'active' ? 1 : 0)
 
   const handleSearchByChange = (nextBy: string) => {
-    const prevType = admissionSearchFields.find((f) => f.value === searchBy)?.inputType
-    const nextType = admissionSearchFields.find((f) => f.value === nextBy)?.inputType
     setSearchBy(nextBy)
-    if (prevType !== nextType || nextType === 'select') {
-      setSearchInput('')
-      setAppliedSearch('')
-      setPage(1)
-    }
+    setSearchInput('')
+    setAppliedSearch('')
+    setPage(1)
   }
 
-  const handleClearFilters = () => {
+  const handleReset = () => {
     setSearchBy('all')
     setSearchInput('')
     setAppliedSearch('')
-    setClassFilter('all')
-    setYearFilter('all')
     setStatusFilter('active')
     setPage(1)
   }
@@ -200,13 +174,41 @@ export default function AdmissionsPage() {
       setCampusVisitAdmissions([admission])
       return
     }
+    if (action === 'record_registration_fee' || action === 'confirm_registration_fee') {
+      setRegFeeTarget(admission)
+      return
+    }
+    if (action === 'send_application_link') {
+      setPreviewTarget(admission)
+      return
+    }
+    if (action === 'verify_data') {
+      setVerifyTarget(admission)
+      return
+    }
+    if (action === 'schedule_test') {
+      setTestTarget({ admission, mode: 'schedule' })
+      return
+    }
+    if (action === 'reschedule_test') {
+      setTestTarget({ admission, mode: 'reschedule' })
+      return
+    }
     setStageTarget(admission)
     setStageAction(action)
   }
 
   const requestStageAction = (admission: Admission, action: StageAction) => {
-    if (action === 'schedule_campus_visit') {
-      setCampusVisitAdmissions([admission])
+    if (
+      action === 'schedule_campus_visit' ||
+      action === 'record_registration_fee' ||
+      action === 'confirm_registration_fee' ||
+      action === 'send_application_link' ||
+      action === 'verify_data' ||
+      action === 'schedule_test' ||
+      action === 'reschedule_test'
+    ) {
+      openStage(admission, action)
       return
     }
     setPendingStageAction({ admission, action })
@@ -223,6 +225,7 @@ export default function AdmissionsPage() {
   const columns: TableColumn<Admission>[] = [
     {
       id: 'applicant', header: 'Student', sortable: true,
+      exportValue: (row) => `${row.applicantFirstName} ${row.applicantLastName} (${row.applicationNumber || row.enquiryId})`,
       cell: (row) => (
         <button
           type="button"
@@ -238,7 +241,7 @@ export default function AdmissionsPage() {
         </button>
       ),
     },
-    { id: 'applyingForClass', header: 'Class', sortable: true, cell: (row) => row.applyingForClass },
+    { id: 'applyingForClass', header: 'Class', sortable: true, exportValue: (row) => row.applyingForClass, cell: (row) => row.applyingForClass },
     { id: 'parentName', header: 'Parent', accessorKey: 'parentName', sortable: true },
     { id: 'source', header: 'Source', accessorKey: 'source', cell: (row) => (
       <span className={`capitalize inline-flex items-center rounded-full px-2 py-0.5 text-xs ${
@@ -251,13 +254,15 @@ export default function AdmissionsPage() {
     )},
     {
       id: 'status', header: 'Application Status',
+      exportValue: (row) => row.status,
       cell: (row) => <AdmissionStatusBadge status={row.status} />,
     },
     {
       id: 'creAssigned', header: 'CRE',
+      exportValue: (row) => row.creAssigned || '—',
       cell: (row) => row.creAssigned || '—',
     },
-    { id: 'createdAt', header: 'Created', sortable: true, cell: (row) => formatDate(row.createdAt) },
+    { id: 'createdAt', header: 'Created', sortable: true, exportValue: (row) => formatDate(row.createdAt), cell: (row) => formatDate(row.createdAt) },
   ]
 
   const buildCreatePayload = (formData: EnquiryFormData) => ({
@@ -270,6 +275,9 @@ export default function AdmissionsPage() {
     currentCity: formData.currentCity || undefined,
     state: formData.state || undefined,
     country: formData.country || undefined,
+    countryCode: formData.countryCode || undefined,
+    stateCode: formData.stateCode || undefined,
+    cityId: formData.cityId || undefined,
     parentName: formData.parentName,
     parentEmail: formData.parentEmail,
     parentPhone: formData.parentPhone,
@@ -286,8 +294,24 @@ export default function AdmissionsPage() {
       parent2Occupation: formData.parent2Occupation,
     },
     academicHistory: {
-      previousInstitution: formData.previousInstitution,
-      qualification: formData.currentYearGroup,
+      ...(editing?.academicHistory ?? {}),
+      previousSchoolId: formData.previousSchoolId || undefined,
+      previousInstitution: formData.notPreviouslyEnrolled
+        ? 'Not Previously Enrolled'
+        : formData.previousInstitution || undefined,
+      previousSchoolLocality: formData.previousSchoolLocality || undefined,
+      previousBoard:
+        formData.previousBoard === 'Other' && formData.previousBoardOther?.trim()
+          ? formData.previousBoardOther.trim()
+          : formData.previousBoard || undefined,
+      previousBoardOther:
+        formData.previousBoard === 'Other'
+          ? formData.previousBoardOther?.trim() || undefined
+          : undefined,
+      notPreviouslyEnrolled: Boolean(formData.notPreviouslyEnrolled),
+      previousClassCompleted: formData.notPreviouslyEnrolled
+        ? undefined
+        : formData.previousClassCompleted?.trim() || undefined,
     },
     status: 'enquiry_new' as const,
     source: formData.source,
@@ -295,8 +319,8 @@ export default function AdmissionsPage() {
     referralName: formData.referralName || undefined,
     notes: formData.notes || undefined,
     remarks: formData.remarks || undefined,
-    creAssigned: creName,
-    counsellorAssigned: creName,
+    creAssigned: editing?.creAssigned || creName,
+    counsellorAssigned: editing?.counsellorAssigned || creName,
     ...scope,
   })
 
@@ -418,6 +442,45 @@ export default function AdmissionsPage() {
       return
     }
 
+    if (stageAction === 'cancel_test') {
+      const reason = String(withCre.remarks || '').trim()
+      if (!reason) {
+        toast.error('Cancellation reason is required')
+        return
+      }
+      setStageBusy(true)
+      void schoolService
+        .cancelAdmissionTest(stageTarget.id, { reason })
+        .then((result) => {
+          toast.success('Admission test cancelled')
+          applyLocal(result.admission)
+          void refetch()
+        })
+        .catch((err: Error) => toast.error(err.message))
+        .finally(() => setStageBusy(false))
+      return
+    }
+
+    if (stageAction === 'record_test_scores') {
+      setStageBusy(true)
+      void schoolService
+        .publishTestResults(stageTarget.id, {
+          attendanceStatus: withCre.test?.attendanceStatus,
+          totalScore: withCre.test?.totalScore,
+          percentage: withCre.test?.percentage,
+          resultStatus: withCre.test?.resultStatus,
+          test: withCre.test,
+        })
+        .then((result) => {
+          toast.success('Admission test results published')
+          applyLocal(result.admission)
+          void refetch()
+        })
+        .catch((err: Error) => toast.error(err.message))
+        .finally(() => setStageBusy(false))
+      return
+    }
+
     update.mutate(
       { id: stageTarget.id, data: withCre },
       { onSuccess: (saved) => applyLocal(saved) },
@@ -438,56 +501,29 @@ export default function AdmissionsPage() {
 
       <WebsiteEnquiryEmbedPanel />
 
-      <CampusToursPanel refreshKey={tourRefreshKey} />
+      {familyStatsData?.summary && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CBE0EE] bg-gradient-to-r from-[#F4FAFF] to-white px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-semibold text-[#082B4C]">
+              Confirmed Unique Families: <strong className="text-[#008C95]">{familyStatsData.summary.totalUniqueFamilies}</strong>
+            </span>
+            <span className="text-[#52677D]">
+              Pipeline Families: <strong>{familyStatsData.summary.pipelineFamilies}</strong>
+            </span>
+            <span className="text-[#52677D]">
+              Multi-Child Families: <strong>{familyStatsData.summary.multiChildFamilies}</strong>
+            </span>
+          </div>
+          <Link
+            to="/parents?tab=families"
+            className="font-semibold text-[#008C95] hover:underline"
+          >
+            Open Family Directory →
+          </Link>
+        </div>
+      )}
 
-      <AdvancedSearchFilters
-        searchFields={admissionSearchFields}
-        searchBy={searchBy}
-        searchValue={searchInput}
-        onSearchByChange={handleSearchByChange}
-        onSearchValueChange={(val) => {
-          setSearchInput(val)
-          const activeType = admissionSearchFields.find((f) => f.value === searchBy)?.inputType
-          if (activeType === 'select' || activeType === 'date' || val === '') {
-            setAppliedSearch(val)
-            setPage(1)
-          }
-        }}
-        filters={[
-          {
-            key: 'applyingForClass',
-            label: 'Applied Class',
-            allLabel: 'All Classes',
-            value: classFilter,
-            options: (admissionFilterOptions?.classes ?? []).map((c) => ({ value: c, label: `Class ${c}` })),
-            onChange: (v) => { setClassFilter(v); setPage(1) },
-          },
-          {
-            key: 'preferredAcademicYear',
-            label: 'Academic Year',
-            allLabel: 'All Years',
-            value: yearFilter,
-            options: (admissionFilterOptions?.academicYears ?? []).map((y) => ({ value: y, label: y })),
-            onChange: (v) => { setYearFilter(v); setPage(1) },
-          },
-          {
-            key: 'status',
-            label: 'Admission Status',
-            allLabel: 'All Records',
-            value: statusFilter,
-            options: STATUS_OPTIONS.filter((o) => o.value !== 'all'),
-            onChange: (v) => { setStatusFilter(v); setPage(1) },
-          },
-        ]}
-        onSubmit={() => {
-          setAppliedSearch(searchInput.trim())
-          setPage(1)
-        }}
-        onClear={handleClearFilters}
-        isFetching={isFetching}
-        totalRecords={data?.meta.total}
-        activeFilterCount={activeFilterCount}
-      />
+      <CampusToursPanel refreshKey={tourRefreshKey} />
 
       <Card>
         <CardContent className="p-6">
@@ -504,10 +540,47 @@ export default function AdmissionsPage() {
             sortOrder={sortOrder}
             onSort={handleSort}
             exportFilename="admissions"
-            emptyTitle={activeFilterCount > 0 ? 'No matching admissions found' : 'No students in pipeline'}
+            onExport={async () => {
+              const res = await schoolService.getAdmissions({ ...queryParams, page: 1, limit: 5000, export: true })
+              exportToCsv(res.data, columns, 'admissions')
+            }}
+            activeFilterCount={activeFilterCount}
+            advancedSearch={
+              <AdvancedSearch
+                fields={admissionSearchFields}
+                searchBy={searchBy}
+                searchValue={searchInput}
+                onSearchByChange={handleSearchByChange}
+                onSearchValueChange={(val) => {
+                  setSearchInput(val)
+                  const activeType = admissionSearchFields.find((f) => f.value === searchBy)?.inputType
+                  if (activeType === 'select' || activeType === 'date' || val === '') {
+                    setAppliedSearch(val)
+                    setPage(1)
+                  }
+                }}
+                onSearch={() => {
+                  setAppliedSearch(searchInput.trim())
+                  setPage(1)
+                }}
+                onReset={handleReset}
+                isFetching={isFetching}
+              />
+            }
+            toolbar={
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+                <SelectTrigger className="w-[180px] h-10 rounded-xl"><SelectValue placeholder="All Status" /></SelectTrigger>
+                <SelectContent>
+                  {STATUS_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+            emptyTitle={activeFilterCount > 0 ? 'No matching records found' : 'No students in pipeline'}
             emptyDescription={
               activeFilterCount > 0
-                ? 'Try changing your search criteria, clearing filters, or switching admission status.'
+                ? 'Try changing your search field, resetting filters, or switching admission status.'
                 : 'Register a new student enquiry. All in-progress applications stay visible here until they join.'
             }
             selectable={can('admissions.update')}
@@ -622,6 +695,8 @@ export default function AdmissionsPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         admission={editing}
+        tenantId={scope.tenantId}
+        schoolId={scope.schoolId}
         isLoading={create.isPending || update.isPending}
         onSubmit={(formData) => {
           if (editing) {
@@ -646,12 +721,58 @@ export default function AdmissionsPage() {
 
       <StageActionDialog
         open={!!stageAction && !!stageTarget}
-        onOpenChange={(o) => { if (!o) { setStageAction(null); setStageTarget(null) } }}
+        onOpenChange={(o) => { if (!o && !stageBusy) { setStageAction(null); setStageTarget(null) } }}
         admission={stageTarget}
         action={stageAction}
         defaultCreName={creName}
-        isLoading={update.isPending || enroll.isPending}
+        isLoading={update.isPending || enroll.isPending || stageBusy}
         onConfirm={handleStageConfirm}
+      />
+
+      <RegistrationFeeDialog
+        open={!!regFeeTarget}
+        onOpenChange={(open) => { if (!open) setRegFeeTarget(null) }}
+        admission={regFeeTarget}
+        onSaved={(updated) => {
+          if (viewing?.id === updated.id) setViewing(updated)
+          void refetch()
+        }}
+      />
+
+      <ApplicationPreviewDialog
+        open={!!previewTarget}
+        onOpenChange={(open) => { if (!open) setPreviewTarget(null) }}
+        admission={previewTarget}
+        onSent={(updated) => {
+          if (viewing?.id === updated.id) setViewing(updated)
+          void refetch()
+        }}
+      />
+
+      <DocumentVerificationDialog
+        open={!!verifyTarget}
+        onOpenChange={(open) => { if (!open) setVerifyTarget(null) }}
+        admission={verifyTarget}
+        onVerified={(updated) => {
+          if (viewing?.id === updated.id) setViewing(updated)
+          void refetch()
+        }}
+      />
+
+      <ScheduleAdmissionTestDialog
+        open={!!testTarget}
+        onOpenChange={(open) => { if (!open) setTestTarget(null) }}
+        admission={testTarget?.admission ?? null}
+        mode={testTarget?.mode ?? 'schedule'}
+        onScheduled={(updated) => {
+          if (viewing?.id === updated.id) setViewing(updated)
+          void refetch()
+        }}
+        onScheduleInterviewFallback={() => {
+          if (!testTarget) return
+          setStageTarget(testTarget.admission)
+          setStageAction('skip_test_to_interview')
+        }}
       />
 
       <RevertStageDialog

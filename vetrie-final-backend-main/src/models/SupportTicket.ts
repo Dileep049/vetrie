@@ -41,6 +41,5 @@ const supportTicketSchema = new Schema<ISupportTicket>(
 
 applyIdIndex(supportTicketSchema)
 supportTicketSchema.index({ tenantId: 1, schoolId: 1 })
-supportTicketSchema.index({ status: 1 })
 
 export const SupportTicketModel = model<ISupportTicket>('SupportTicket', supportTicketSchema)

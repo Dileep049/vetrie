@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useStudentHub } from './StudentHubContext'
+import { useStudentHub } from './hubContext'
 import { useStudentMutations } from '../../hooks/useSchool'
-import { Section, formatDate } from './shared'
+import { formatDate } from '@/features/super-admin/utils/formatters'
+import { Section } from './shared'
 import {
   Button, Textarea,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,

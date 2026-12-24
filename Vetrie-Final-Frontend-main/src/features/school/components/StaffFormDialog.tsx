@@ -51,10 +51,11 @@ interface StaffFormDialogProps {
   onOpenChange: (open: boolean) => void
   staff?: StaffMember | null
   onSubmit: (data: FormData) => void
+  onOpenAcademicAssignments?: (staff: StaffMember) => void
   isLoading?: boolean
 }
 
-export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, isLoading }: StaffFormDialogProps) {
+export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, onOpenAcademicAssignments, isLoading }: StaffFormDialogProps) {
   const { data: catalog } = useCatalog()
   const designationOptions = useMemo(
     () => mergeDesignationOptions(catalog?.designations),
@@ -290,6 +291,18 @@ export function StaffFormDialog({ open, onOpenChange, staff, onSubmit, isLoading
             <Input label="State" error={errors.state?.message} {...register('state')} required />
           </div>
           <DialogFooter>
+            {staff && onOpenAcademicAssignments && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onOpenChange(false)
+                  onOpenAcademicAssignments(staff)
+                }}
+              >
+                Academic Assignments
+              </Button>
+            )}
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" isLoading={isLoading}>{staff ? 'Save' : 'Add Staff'}</Button>
           </DialogFooter>

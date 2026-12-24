@@ -27,7 +27,6 @@ const payrollRunSchema = defineSchoolScopedSchema(
     processedAt: String,
   },
   'payroll_runs',
-  [{ status: 1 }],
 )
 
 export const PayrollRunModel = model<IPayrollRun>('PayrollRun', payrollRunSchema)

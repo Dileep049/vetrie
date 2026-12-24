@@ -1,6 +1,7 @@
 import { BarChart2, GraduationCap, ShieldCheck } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import campusPhoto from '@/assets/auth-campus-photo.jpg'
+import { APP_NAME } from '@/constants/app'
 import '@/pages/auth/LoginPage.css'
 
 const platformFeatures = [
@@ -71,7 +72,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           src={campusPhoto}
           alt=""
           fetchPriority="high"
-          className="vetriea-campus-zoom h-full w-full object-cover object-bottom"
+          className="vetriea-banner-motion h-full w-full object-cover object-bottom"
         />
         {/* Soft cloud-sky highlight behind the top Vetriea logo so dark navy letters remain crisp */}
         <div
@@ -186,7 +187,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         <img
           src={campusPhoto}
           alt=""
-          className="h-full w-full object-cover object-center opacity-25"
+          className="vetriea-banner-motion h-full w-full object-cover object-center opacity-25"
         />
         <div
           className="absolute inset-0"
@@ -233,7 +234,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
             </h1>
 
             <p className="mt-[clamp(12px,1.7dvh,18px)] max-w-[445px] text-[clamp(13.5px,1.02vw,16.5px)] font-normal leading-[1.48] text-white/92 drop-shadow-[0_1px_6px_rgba(4,24,52,0.35)]">
-              A complete Eduverse platform to manage admissions, academics, HR, finance and more — in one
+              A complete {APP_NAME} platform to manage admissions, academics, HR, finance and more — in one
               connected platform.
             </p>
 
@@ -262,7 +263,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           <div className="mb-5 flex max-w-full flex-col items-center px-2 text-center min-[1180px]:hidden">
             <VetrieaBrandLogo size="md" />
             <p className="mt-2.5 max-w-md text-xs font-medium text-[#425D78] sm:text-sm">
-              Every part of your campus, moving together in Vetriea Eduverse.
+              Every part of your campus, moving together in {APP_NAME}.
             </p>
           </div>
 

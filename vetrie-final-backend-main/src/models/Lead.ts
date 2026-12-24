@@ -31,7 +31,6 @@ const leadSchema = defineSchoolScopedSchema(
     followUpDate: String,
   },
   'leads',
-  [{ status: 1 }],
 )
 
 export const LeadModel = model<ILead>('Lead', leadSchema)

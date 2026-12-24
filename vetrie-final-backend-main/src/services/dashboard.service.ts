@@ -9,6 +9,7 @@ import {
   CalendarModel,
   DivisionModel,
   ExamModel,
+  FamilyModel,
   SchoolClassModel,
   StaffModel,
   StudentModel,
@@ -39,6 +40,7 @@ export const dashboardService = {
 
     const [
       activeStudents,
+      uniqueFamilies,
       activeStaff,
       pendingAdmissions,
       todayAttendanceRows,
@@ -57,6 +59,7 @@ export const dashboardService = {
       recentTransactions,
     ] = await Promise.all([
       StudentModel.countDocuments({ ...tenantFilter, status: 'active' }),
+      FamilyModel.countDocuments(tenantFilter),
       StaffModel.countDocuments({ ...tenantFilter, status: 'active' }),
       AdmissionModel.countDocuments({
         ...tenantFilter,
@@ -250,10 +253,20 @@ export const dashboardService = {
           id: 'students',
           label: 'Total Students',
           value: activeStudents,
+          change: `${uniqueFamilies} Unique Families`,
           icon: 'GraduationCap',
           color: '#008C95',
           path: '/students',
           permission: 'students.read',
+        },
+        {
+          id: 'families',
+          label: 'Unique Families',
+          value: uniqueFamilies,
+          icon: 'Heart',
+          color: '#0EA5E9',
+          path: '/parents?tab=families',
+          permission: 'parents.read',
         },
         {
           id: 'staff',

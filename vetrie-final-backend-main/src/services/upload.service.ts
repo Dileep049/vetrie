@@ -7,7 +7,38 @@ import { env } from '../config/env.js'
 import { AppError } from '../utils/response.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-export const UPLOADS_ROOT = path.join(__dirname, '../../uploads')
+export const UPLOADS_ROOT = env.UPLOADS_DIR?.trim()
+  ? path.resolve(env.UPLOADS_DIR.trim())
+  : path.join(__dirname, '../../uploads')
+
+/**
+ * Mirrors non-sensitive uploads to configured object storage webhook when present
+ * while always preserving persistent local/disk storage for backward compatibility.
+ */
+async function mirrorToObjectStorage(
+  relativeKey: string,
+  buffer: Buffer,
+  isProtectedResource: boolean,
+): Promise<string | null> {
+  const webhook = env.OBJECT_STORAGE_UPLOAD_WEBHOOK?.trim()
+  if (!webhook || isProtectedResource) return null
+  try {
+    const res = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: relativeKey, dataBase64: buffer.toString('base64') }),
+    })
+    if (res.ok && env.OBJECT_STORAGE_PUBLIC_URL?.trim()) {
+      const base = env.OBJECT_STORAGE_PUBLIC_URL.trim().replace(/\/$/, '')
+      return `${base}/${relativeKey.replace(/^\/+/, '')}`
+    }
+  } catch {
+    // Keep persistent disk file if object storage webhook fails
+  }
+  return null
+}
+
+export { mirrorToObjectStorage }
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 export const IMAGE_SIZE_ERROR = 'Image size should be 5 MB or less.'
@@ -159,6 +190,36 @@ export const uploadService = {
     await writeFile(path.join(dir, filename), buffer)
 
     return { url: `${env.API_PREFIX}/uploads/health-attachments/${schoolId}/${filename}` }
+  },
+
+  async saveAdmissionDocument(
+    schoolId: string,
+    admissionId: string,
+    documentKey: string,
+    body: Record<string, unknown>,
+  ) {
+    if (!schoolId) throw new AppError(400, 'School context is required')
+    const safeDocKey = documentKey.replace(/[^a-zA-Z0-9_-]+/g, '_')
+    if (!safeDocKey) throw new AppError(400, 'Document type key is required')
+
+    const { mime, buffer, ext } = extractUploadedFile(
+      body,
+      ALLOWED_DOCUMENT_MIME,
+      'Unsupported file type. Use JPG, JPEG, PNG, WebP, or PDF.',
+    )
+
+    const dir = path.join(UPLOADS_ROOT, 'admission-documents', String(schoolId), String(admissionId))
+    await mkdir(dir, { recursive: true })
+
+    const filename = `${safeDocKey}-${uuidv4().slice(0, 12)}${ext}`
+    await writeFile(path.join(dir, filename), buffer)
+
+    return {
+      url: `${env.API_PREFIX}/uploads/admission-documents/${schoolId}/${admissionId}/${filename}`,
+      relativePath: path.join('admission-documents', String(schoolId), String(admissionId), filename),
+      mimeType: mime,
+      sizeBytes: buffer.length,
+    }
   },
 
   async saveUserAvatar(req: AuthRequest, body: Record<string, unknown>) {

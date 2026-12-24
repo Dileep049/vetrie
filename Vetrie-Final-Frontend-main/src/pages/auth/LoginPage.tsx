@@ -29,6 +29,7 @@ import type { LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { APP_NAME } from '@/constants/app'
 import { DUMMY_ACCOUNTS } from '@/constants/users'
 import { ROLE_LABELS } from '@/constants/roles'
 import { ApiError } from '@/lib/http'
@@ -277,7 +278,7 @@ export default function LoginPage() {
               Welcome Back
             </h2>
             <p className="mt-1 text-[clamp(12.5px,1.5dvh,14px)] font-medium text-[#425D78]">
-              Sign in to your Vetriea Eduverse account
+              Sign in to your {APP_NAME} account
             </p>
           </div>
 

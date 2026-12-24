@@ -16,6 +16,7 @@ import {
   Eye,
   FilePlus2,
   GraduationCap,
+  Heart,
   IndianRupee,
   Pencil,
   PieChart as PieChartIcon,
@@ -26,6 +27,7 @@ import {
   WandSparkles,
   Zap,
 } from 'lucide-react'
+import { APP_NAME } from '@/constants/app'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   Area,
@@ -47,7 +49,7 @@ import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useSetupState } from '@/features/setup/hooks/useSetupData'
 import { TodayScheduleCard } from '@/features/academics/components/TodayScheduleCard'
-import { useTheme } from '@/contexts/ThemeProvider'
+import { useTheme } from '@/contexts/ThemeContext'
 import type { UserRole } from '@/types/auth'
 import {
   AnimatedCounter,
@@ -66,6 +68,7 @@ import {
 
 const iconMap = {
   GraduationCap,
+  Heart,
   Users,
   IndianRupee,
   ClipboardCheck,
@@ -74,6 +77,7 @@ const iconMap = {
 
 const STAT_FALLBACK_PATHS: Record<string, string> = {
   students: '/students',
+  families: '/parents?tab=families',
   staff: '/staff',
   admissions: '/admissions',
   attendance: '/attendance',
@@ -87,6 +91,12 @@ const STAT_THEMES: Record<string, { cardBg: string; iconBg: string; iconColor: s
     iconBg: 'bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)]',
     iconColor: 'var(--color-primary)',
     pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  },
+  families: {
+    cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
+    iconBg: 'bg-sky-500/10 border border-sky-500/20',
+    iconColor: '#0284C7',
+    pillBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
   },
   staff: {
     cardBg: 'bg-[var(--color-card)] border-[var(--color-border)]',
@@ -193,7 +203,7 @@ export default function DashboardPage() {
           <p className="mt-0.5 text-sm text-[var(--color-muted)]">
             {user?.schoolName
               ? `Here's what's happening at ${user.schoolName} today.`
-              : "Here's what's happening at Vetriea Eduverse today."}
+              : `Here's what's happening at ${APP_NAME} today.`}
           </p>
         </div>
 
@@ -332,11 +342,11 @@ export default function DashboardPage() {
           className="relative overflow-hidden rounded-[22px] text-[var(--color-primary-foreground)] shadow-[var(--shadow-lg)] lg:col-span-7"
         >
           {/* Campus visual on right with seamless theme gradient blend */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] sm:block">
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] overflow-hidden sm:block">
             <img
               src={authCampusPhoto}
-              alt="Vetriea Eduverse Campus"
-              className="h-full w-full object-cover object-center opacity-85"
+              alt={`${APP_NAME} Campus`}
+              className="vetriea-banner-motion h-full w-full object-cover object-center opacity-85"
             />
             <div
               className="absolute inset-0"
@@ -349,10 +359,10 @@ export default function DashboardPage() {
           <div className="relative z-10 flex h-full flex-col justify-between gap-4 p-6 sm:max-w-[62%] sm:p-7">
             <div>
               <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold text-[#A7F3F7] backdrop-blur-md">
-                Vetriea Eduverse
+                {APP_NAME}
               </span>
               <h2 className="mt-3 text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
-                Complete School ERP for Modern Campuses
+                Complete {APP_NAME} for Modern Campuses
               </h2>
               <p className="mt-2 text-xs font-medium text-[#D2F0F4] sm:text-sm">
                 Admissions • Academics • Attendance • Exams • Reports

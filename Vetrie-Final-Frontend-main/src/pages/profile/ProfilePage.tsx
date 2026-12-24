@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { APP_NAME } from '@/constants/app'
 import { ROLE_LABELS } from '@/constants/roles'
 import type { RichProfileResponse, UserRole } from '@/types/auth'
 import { useStaff } from '@/features/school/hooks/useSchool'
@@ -91,7 +92,7 @@ export default function ProfilePage() {
       role,
       roleLabel,
       roleDescription: '',
-      schoolName: user.schoolName ?? (user.role === 'super_admin' ? 'Vetriea Platform Administration' : 'Not Assigned'),
+      schoolName: user.schoolName ?? (user.role === 'super_admin' ? `${APP_NAME} Platform Administration` : 'Not Assigned'),
       department: user.department || myStaffRecord?.department || 'General',
       designation: user.designation || myStaffRecord?.designation || roleLabel,
       gender: user.gender || '',

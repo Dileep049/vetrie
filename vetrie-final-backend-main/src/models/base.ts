@@ -1,4 +1,12 @@
-import { Schema, model, type Model, type Document, type SchemaDefinition } from 'mongoose'
+import {
+  Schema,
+  model,
+  type Model,
+  type Document,
+  type SchemaDefinition,
+  type IndexDirection,
+  type IndexOptions,
+} from 'mongoose'
 
 export interface BaseEntity {
   id: string
@@ -12,7 +20,7 @@ export type EntityDocument = BaseEntity & Document
 
 /** Shared field definitions for explicit schemas */
 export const idField = {
-  id: { type: String, required: true, index: true },
+  id: { type: String, required: true },
 } as const
 
 export const schoolScopeFields = {
@@ -21,7 +29,7 @@ export const schoolScopeFields = {
 } as const
 
 export const tenantScopeFields = {
-  tenantId: { type: String, index: true },
+  tenantId: { type: String },
 } as const
 
 export const timestampFields = {
@@ -33,18 +41,40 @@ export const defaultSchemaOptions = {
   versionKey: false as const,
 }
 
+function indexKeySignature(fields: Record<string, IndexDirection>): string {
+  return JSON.stringify(Object.entries(fields))
+}
+
+/**
+ * Registers an index only when the exact key specification is not already defined
+ * (via field-level `index`/`unique` or a prior `schema.index()` call).
+ */
+export function ensureSchemaIndex(
+  schema: Schema,
+  fields: Record<string, IndexDirection>,
+  options?: IndexOptions,
+): void {
+  const targetSig = indexKeySignature(fields)
+  const exists = schema
+    .indexes()
+    .some(([existingFields]) => indexKeySignature(existingFields as Record<string, IndexDirection>) === targetSig)
+  if (!exists) {
+    schema.index(fields, options)
+  }
+}
+
 export function applyIdIndex(schema: Schema): void {
-  schema.index({ id: 1 }, { unique: true })
+  ensureSchemaIndex(schema, { id: 1 }, { unique: true })
 }
 
 export function applySchoolScopeIndexes(schema: Schema): void {
   applyIdIndex(schema)
-  schema.index({ tenantId: 1, schoolId: 1 })
+  ensureSchemaIndex(schema, { tenantId: 1, schoolId: 1 })
 }
 
 export function applyTenantScopeIndexes(schema: Schema): void {
   applyIdIndex(schema)
-  schema.index({ tenantId: 1 })
+  ensureSchemaIndex(schema, { tenantId: 1 })
 }
 
 export function defineSchoolScopedSchema(
@@ -63,7 +93,7 @@ export function defineSchoolScopedSchema(
   )
   applySchoolScopeIndexes(schema)
   for (const idx of extraIndexes) {
-    schema.index(idx)
+    ensureSchemaIndex(schema, idx)
   }
   return schema
 }
@@ -84,7 +114,7 @@ export function defineTenantScopedSchema(
   )
   applyTenantScopeIndexes(schema)
   for (const idx of extraIndexes) {
-    schema.index(idx)
+    ensureSchemaIndex(schema, idx)
   }
   return schema
 }
@@ -104,7 +134,7 @@ export function definePlatformSchema(
   )
   applyIdIndex(schema)
   for (const idx of extraIndexes) {
-    schema.index(idx)
+    ensureSchemaIndex(schema, idx)
   }
   return schema
 }
@@ -133,10 +163,9 @@ export function createEntityModel<T extends BaseEntity>(
       versionKey: false,
     },
   )
-  schema.index({ id: 1 }, { unique: true })
-  schema.index({ tenantId: 1, schoolId: 1 })
+  applySchoolScopeIndexes(schema)
   for (const idx of extraIndexes) {
-    schema.index(idx)
+    ensureSchemaIndex(schema, idx)
   }
   return model<T & Document>(collectionName, schema)
 }

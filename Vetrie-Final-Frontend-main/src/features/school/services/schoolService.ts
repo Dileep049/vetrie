@@ -1,10 +1,20 @@
-import type { Student } from '../types/student'
+import type {
+  Student,
+  StudentParentInput,
+  StudentRegistrationPayload,
+} from '../types/student'
 import type { StaffMember } from '../types/staff'
-import type { Parent } from '../types/parent'
-import type { Admission } from '../types/admission'
+import type { Parent, ParentProfileResponse } from '../types/parent'
+import type {
+  Admission,
+  EnquiryFormOptions,
+  LocationOption,
+  PreviousSchoolRecord,
+} from '../types/admission'
 import type { SchoolEntityStats } from '../types/admission'
 import type { CampusTour, CampusTourInput } from '../types/campusTour'
 import type { ListParams, PaginatedResult } from '../types'
+import { api } from '@/services/api'
 import { apiGet, apiGetPaginated, apiPost, apiPut, apiPatch, apiDelete } from '@/lib/http'
 
 export interface StudentFilterParams extends ListParams {
@@ -14,15 +24,70 @@ export interface StudentFilterParams extends ListParams {
   class?: string
   section?: string
   gender?: string
+  academicYear?: string
   enrollmentDate?: string
+  export?: boolean
 }
 
 export interface StudentFilterOptions {
   classes: string[]
   sections: string[]
   classSections: Record<string, string[]>
+  academicYears: string[]
   statuses: string[]
   genders: string[]
+}
+
+export interface StaffFilterParams extends ListParams {
+  tenantId?: string
+  schoolId?: string
+  searchBy?: string
+  department?: string
+  designation?: string
+  staffCategory?: string
+  export?: boolean
+}
+
+export interface ParentFilterParams extends ListParams {
+  tenantId?: string
+  schoolId?: string
+  searchBy?: string
+}
+
+export interface RegistrationSourceSearchParams {
+  tenantId?: string
+  schoolId?: string
+  searchBy?: string
+  search?: string
+  page?: number
+  limit?: number
+}
+
+export interface StudentMatchCheckPayload {
+  tenantId?: string
+  schoolId?: string
+  firstName?: string
+  lastName?: string
+  dateOfBirth?: string
+  admissionNumber?: string
+  email?: string
+  phone?: string
+  parentPhone?: string
+  parentEmail?: string
+  parentName?: string
+}
+
+export interface StudentMatchCheckResult {
+  studentMatches: Student[]
+  enquiryMatches: Array<Admission & { matchStrength?: 'strong' | 'phone_only'; matchedReasons?: string[] }>
+  parentMatches: Parent[]
+}
+
+export interface HrFilterOptions {
+  departments: string[]
+  designations: string[]
+  employeeTypes: Array<{ value: string; label: string }>
+  statuses: string[]
 }
 
 export interface AdmissionFilterParams extends ListParams {
@@ -32,6 +97,7 @@ export interface AdmissionFilterParams extends ListParams {
   applyingForClass?: string
   preferredAcademicYear?: string
   applicationDate?: string
+  export?: boolean
 }
 
 export interface AdmissionFilterOptions {
@@ -77,11 +143,131 @@ export const schoolService = {
       coreSubjects?: string[]
       electiveSubjects?: string[]
       subjects?: string[]
-      classTeacherId?: string
-      classTeacherName?: string
+      overrideCore?: boolean
+      changeType?: 'initial' | 'update' | 'transfer' | 'promotion'
+      reason?: string
     },
   ): Promise<import('../types/student').StudentProfile> {
     return apiPost(`/school/students/${id}/academic-enrollment`, data)
+  },
+
+  async getEnrollmentOptions(
+    studentId: string,
+    params: { academicYear?: string; program?: string; className?: string; sectionName?: string } = {},
+  ): Promise<import('../types/student').EnrollmentConfiguration> {
+    return apiGet(`/school/students/${studentId}/enrollment-options`, params)
+  },
+
+  async getStudentEnrollmentHistory(
+    studentId: string,
+  ): Promise<import('../types/student').StudentEnrollmentHistoryItem[]> {
+    return apiGet(`/school/students/${studentId}/enrollments/history`)
+  },
+
+  async getStudentSubjectRoster(params: {
+    academicYear?: string
+    className?: string
+    sectionName?: string
+    subjectName?: string
+    status?: string
+  }): Promise<Array<Record<string, unknown>>> {
+    return apiGet('/school/students/roster', params)
+  },
+
+  async reconcileStudentSynchronization(): Promise<Record<string, unknown>> {
+    return apiPost('/school/students/sync/reconcile', {})
+  },
+
+  async downloadStudentDocumentBlob(studentId: string, docKey: string): Promise<Blob> {
+    const res = await api.get(`/school/students/${studentId}/documents/${docKey}/download`, {
+      responseType: 'blob',
+    })
+    return res.data as Blob
+  },
+
+  async addDisciplineIncident(
+    studentId: string,
+    data: {
+      title: string
+      description?: string
+      severity: 'low' | 'medium' | 'high'
+      category: string
+      confidentiality?: 'standard' | 'restricted' | 'highly_confidential'
+      publishedToParent?: boolean
+      publishedToStudent?: boolean
+      allowedRoleSlugs?: string[]
+      allowedUserIds?: string[]
+      actionTaken?: string
+      followUpDate?: string
+    },
+  ): Promise<import('../types/student').StudentTimelineEvent> {
+    return apiPost(`/school/students/${studentId}/discipline`, data)
+  },
+
+  async updateDisciplineIncident(
+    studentId: string,
+    eventId: string,
+    data: Record<string, unknown>,
+  ): Promise<import('../types/student').StudentTimelineEvent> {
+    return apiPatch(`/school/students/${studentId}/discipline/${eventId}`, data)
+  },
+
+  async deleteDisciplineIncident(studentId: string, eventId: string): Promise<void> {
+    await apiDelete(`/school/students/${studentId}/discipline/${eventId}`)
+  },
+
+  async getStudentAccessPolicy(schoolId?: string): Promise<import('../types/student').StudentDataAccessPolicy> {
+    const res = await apiGet<
+      | import('../types/student').StudentDataAccessPolicy
+      | { policy: import('../types/student').StudentDataAccessPolicy }
+    >('/school/student-access/policy', schoolId ? { schoolId } : undefined)
+    return 'policy' in res ? res.policy : res
+  },
+
+  async updateStudentAccessPolicy(
+    payload: Partial<import('../types/student').StudentDataAccessPolicy> & { schoolId?: string },
+  ): Promise<import('../types/student').StudentDataAccessPolicy> {
+    return apiPut('/school/student-access/policy', payload)
+  },
+
+  async resetStudentAccessPolicy(schoolId?: string): Promise<import('../types/student').StudentDataAccessPolicy> {
+    return apiPost('/school/student-access/policy/reset', schoolId ? { schoolId } : {})
+  },
+
+  async previewStudentAccessPermissions(payload: {
+    schoolId?: string
+    roleSlug?: string
+    userId?: string
+    studentId?: string
+  }): Promise<{
+    roleSlugs: string[]
+    sensitiveSections: Record<string, boolean>
+    sections: import('../types/student').EffectiveStudentPermissionsMap
+    healthFieldPermissions: import('../types/student').HealthFieldPermissionRule
+    disciplineCategories: import('../types/student').DisciplineCategoryRule[]
+  }> {
+    return apiPost('/school/student-access/policy/preview', payload)
+  },
+
+  async getMyStudentAccessPermissions(studentId?: string): Promise<{
+    roleSlugs: string[]
+    sections: import('../types/student').EffectiveStudentPermissionsMap
+    healthFieldPermissions: import('../types/student').HealthFieldPermissionRule
+    disciplineCategories: import('../types/student').DisciplineCategoryRule[]
+  }> {
+    return apiGet('/school/student-access/my-permissions', studentId ? { studentId } : undefined)
+  },
+
+  async getStudentAccessAuditLogs(params: {
+    schoolId?: string
+    studentId?: string
+    userId?: string
+    action?: string
+    granted?: string
+    page?: number
+    limit?: number
+  } = {}): Promise<{ data: import('../types/student').StudentAccessAuditLogItem[]; total: number }> {
+    return apiGet('/school/student-access/audit-logs', params)
   },
 
   async addStudentTimelineEvent(
@@ -193,10 +379,19 @@ export const schoolService = {
     data: {
       imageBase64: string
       mimeType?: string
+      studentId?: string
     },
     onUploadProgress?: (percent: number) => void,
   ): Promise<{ url: string }> {
     return apiPost('/school/uploads/health-attachment', data, { onUploadProgress, timeoutMs: 120_000 })
+  },
+
+  async fetchHealthAttachmentBlob(studentId: string, url: string): Promise<Blob> {
+    const res = await api.get<Blob>(`/school/students/${encodeURIComponent(studentId)}/health/attachments/download`, {
+      params: { url },
+      responseType: 'blob',
+    })
+    return res.data
   },
 
   async getStudentStatus(id: string): Promise<import('../types/student').StudentStatusProfile> {
@@ -290,20 +485,78 @@ export const schoolService = {
     return apiPost<{ url: string }>('/school/uploads/student-photo', data, { onUploadProgress, timeoutMs: 120_000 })
   },
 
-  async createStudent(data: Omit<Student, 'id' | 'createdAt' | 'updatedAt' | 'parentName'>): Promise<Student> {
+  async createStudent(data: StudentRegistrationPayload): Promise<Student> {
     return apiPost<Student>('/school/students', data)
   },
 
-  async updateStudent(id: string, data: Partial<Student>): Promise<Student> {
+  async updateStudent(
+    id: string,
+    data: Partial<Student> & { parents?: StudentParentInput[] },
+  ): Promise<Student> {
     return apiPut<Student>(`/school/students/${id}`, data)
   },
 
-  async deleteStudent(id: string): Promise<void> {
-    await apiDelete(`/school/students/${id}`)
+  async deleteStudent(id: string, force = false): Promise<void> {
+    await apiDelete(`/school/students/${id}${force ? '?force=true' : ''}`)
   },
 
-  async getStaff(params: ListParams & { tenantId?: string; schoolId?: string } = {}): Promise<PaginatedResult<StaffMember>> {
+  async getRegistrationEnquiries(params: RegistrationSourceSearchParams = {}): Promise<PaginatedResult<Admission>> {
+    return apiGetPaginated<Admission>('/school/students/registration-sources/enquiries', params)
+  },
+
+  async getRegistrationAdmissions(params: RegistrationSourceSearchParams = {}): Promise<PaginatedResult<Admission>> {
+    return apiGetPaginated<Admission>('/school/students/registration-sources/admissions', params)
+  },
+
+  async checkStudentRegistrationMatches(
+    payload: StudentMatchCheckPayload,
+  ): Promise<StudentMatchCheckResult> {
+    return apiPost<StudentMatchCheckResult>('/school/students/check-matches', payload)
+  },
+
+  async linkStudentParent(
+    studentId: string,
+    payload: StudentParentInput,
+  ): Promise<import('../types/student').StudentProfile> {
+    return apiPost<import('../types/student').StudentProfile>(`/school/students/${studentId}/parents`, payload)
+  },
+
+  async updateStudentParentLink(
+    studentId: string,
+    linkId: string,
+    payload: { relationship?: string; isPrimary?: boolean; notes?: string },
+  ): Promise<import('../types/student').StudentProfile> {
+    return apiPatch<import('../types/student').StudentProfile>(
+      `/school/students/${studentId}/parents/${linkId}`,
+      payload,
+    )
+  },
+
+  async unlinkStudentParent(
+    studentId: string,
+    linkId: string,
+  ): Promise<import('../types/student').StudentProfile> {
+    return apiDelete<import('../types/student').StudentProfile>(
+      `/school/students/${studentId}/parents/${linkId}`,
+    )
+  },
+
+  async linkStudentEnquiry(
+    studentId: string,
+    payload: { admissionId?: string; enquiryId?: string },
+  ): Promise<import('../types/student').StudentProfile> {
+    return apiPost<import('../types/student').StudentProfile>(
+      `/school/students/${studentId}/link-enquiry`,
+      payload,
+    )
+  },
+
+  async getStaff(params: StaffFilterParams = {}): Promise<PaginatedResult<StaffMember>> {
     return apiGetPaginated<StaffMember>('/school/staff', params)
+  },
+
+  async getStaffFilterOptions(params: { tenantId?: string; schoolId?: string } = {}): Promise<HrFilterOptions> {
+    return apiGet<HrFilterOptions>('/school/staff/filter-options', params)
   },
 
   async createStaff(data: Omit<StaffMember, 'id' | 'createdAt' | 'updatedAt'>): Promise<StaffMember> {
@@ -380,6 +633,24 @@ export const schoolService = {
     )
   },
 
+  async bulkPromoteStudents(data: {
+    sourceClass: string
+    sourceSection?: string
+    sourceAcademicYear?: string
+    targetClass: string
+    targetSection: string
+    targetAcademicYear: string
+    reason?: string
+    studentIds?: string[]
+  }) {
+    return apiPost<{
+      totalMatched: number
+      promotedCount: number
+      failedCount: number
+      errors: Array<{ studentId: string; name: string; error: string }>
+    }>('/school/classes/promote', data)
+  },
+
   async getClassSubjects(params: {
     tenantId?: string
     schoolId?: string
@@ -391,12 +662,68 @@ export const schoolService = {
     return apiGet<import('../types/schoolClass').ClassSubjectAssignment[]>('/school/class-subjects', params)
   },
 
+  async getAcademicMappingSubjects(params: {
+    academicYear?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+  } = {}): Promise<import('../types/schoolClass').AcademicMappingSubjectsResponse> {
+    return apiGet('/school/academic-mapping/subjects', params)
+  },
+
+  async getAcademicMappingTeachers(params: {
+    subject?: string
+    subjectId?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+    academicYear?: string
+    campus?: string
+    roleFilter?: string
+  } = {}): Promise<import('../types/schoolClass').AcademicMappingTeachersResponse> {
+    return apiGet('/school/academic-mapping/teachers', params)
+  },
+
+  async getAcademicMappingStudents(params: {
+    academicYear?: string
+    classId?: string
+    className?: string
+    sectionId?: string
+    sectionName?: string
+    subject?: string
+  } = {}): Promise<Array<{ id: string; name: string; studentCode: string; admissionNumber: string; rollNumber?: string; class: string; section: string; academicYear?: string }>> {
+    return apiGet('/school/academic-mapping/students', params)
+  },
+
+  async updateStaffAcademicAssignments(
+    id: string,
+    data: {
+      teachingSubjects?: string[]
+      eligibleGrades?: string[]
+      eligibleSections?: string[]
+      academicYears?: string[]
+      academicRoles?: string[]
+      department?: string
+      campus?: string
+      classTeacherEligible?: boolean
+      coordinatorEligible?: boolean
+      lmsInstructorEligible?: boolean
+      substituteEligible?: boolean
+      status?: string
+    },
+  ): Promise<StaffMember> {
+    return apiPatch<StaffMember>(`/school/staff/${id}/academic-assignments`, data)
+  },
+
   async upsertClassSubject(data: {
     classId: string
     sectionId: string
     subject: string
     teacherId: string
     teacherName: string
+    coTeacherIds?: string[]
   }) {
     return apiPost<import('../types/schoolClass').ClassSubjectAssignment>('/school/class-subjects', data)
   },
@@ -405,13 +732,96 @@ export const schoolService = {
     await apiDelete(`/school/class-subjects/${id}`)
   },
 
-  async getParents(params: ListParams & { tenantId?: string; schoolId?: string } = {}): Promise<PaginatedResult<Parent>> {
+  async getParents(params: ParentFilterParams = {}): Promise<PaginatedResult<Parent>> {
     return apiGetPaginated<Parent>('/school/parents', params)
   },
 
   async getAllParents(tenantId?: string, schoolId?: string): Promise<Parent[]> {
     const res = await apiGetPaginated<Parent>('/school/parents', { tenantId, schoolId, limit: 100 })
     return res.data
+  },
+
+  async checkParentDuplicates(params: {
+    tenantId?: string
+    schoolId?: string
+    phone?: string
+    alternatePhone?: string
+    email?: string
+    excludeId?: string
+  }): Promise<{ matches: Parent[] }> {
+    return apiGet<{ matches: Parent[] }>('/school/parents/check-duplicate', params)
+  },
+
+  async getParentProfile(id: string): Promise<ParentProfileResponse> {
+    return apiGet<ParentProfileResponse>(`/school/parents/${id}/profile`)
+  },
+
+  async linkParentStudent(
+    parentId: string,
+    payload: { studentId: string; relationship?: string; isPrimary?: boolean; notes?: string },
+  ): Promise<ParentProfileResponse> {
+    return apiPost<ParentProfileResponse>(`/school/parents/${parentId}/students`, payload)
+  },
+
+  async updateParentChildRelationship(
+    parentId: string,
+    linkId: string,
+    payload: { relationship?: string; isPrimary?: boolean },
+  ): Promise<ParentProfileResponse> {
+    return apiPatch<ParentProfileResponse>(`/school/parents/${parentId}/students/${linkId}`, payload)
+  },
+
+  async unlinkParentStudent(parentId: string, linkId: string): Promise<ParentProfileResponse> {
+    return apiDelete<ParentProfileResponse>(`/school/parents/${parentId}/students/${linkId}`)
+  },
+
+  async detectFamilyMatches(payload: {
+    parentId?: string
+    parentFirstName?: string
+    parentLastName?: string
+    parentFullName?: string
+    phone?: string
+    alternatePhone?: string
+    email?: string
+    excludeParentId?: string
+  }): Promise<import('../types/parent').DetectFamilyMatchesResponse> {
+    return apiPost('/school/families/detect-matches', payload)
+  },
+
+  async getFamilyDashboard(params: {
+    page?: number
+    limit?: number
+    search?: string
+    status?: string
+    academicYear?: string
+    campus?: string
+    class?: string
+    section?: string
+    childrenCount?: string
+  } = {}): Promise<import('../types/parent').FamilyDashboardResponse> {
+    return apiGet('/school/families/dashboard', params)
+  },
+
+  async getFamilyDetail(id: string): Promise<import('../types/parent').FamilyDetailResponse> {
+    return apiGet(`/school/families/${id}`)
+  },
+
+  async linkFamilyMember(
+    familyId: string,
+    payload: { parentId?: string; studentId?: string; admissionId?: string; relationship?: string; isPrimary?: boolean },
+  ): Promise<import('../types/parent').FamilyDetailResponse> {
+    return apiPost(`/school/families/${familyId}/link-member`, payload)
+  },
+
+  async mergeFamilies(targetFamilyId: string, sourceFamilyId: string): Promise<import('../types/parent').FamilyDetailResponse> {
+    return apiPost(`/school/families/${targetFamilyId}/merge`, { sourceFamilyId })
+  },
+
+  async separateFamilyMember(
+    familyId: string,
+    payload: { parentId?: string; studentId?: string; admissionId?: string; familyName?: string },
+  ) {
+    return apiPost(`/school/families/${familyId}/separate`, payload)
   },
 
   async createParent(data: Omit<Parent, 'id' | 'createdAt' | 'updatedAt' | 'childrenNames'>): Promise<Parent> {
@@ -422,12 +832,128 @@ export const schoolService = {
     return apiPut<Parent>(`/school/parents/${id}`, data)
   },
 
-  async deleteParent(id: string): Promise<void> {
-    await apiDelete(`/school/parents/${id}`)
+  async deleteParent(id: string, force = false): Promise<void> {
+    await apiDelete(`/school/parents/${id}${force ? '?force=true' : ''}`)
   },
 
   async getAdmissions(params: AdmissionFilterParams = {}): Promise<PaginatedResult<Admission>> {
     return apiGetPaginated<Admission>('/school/admissions', params)
+  },
+
+  async getAdmission(id: string): Promise<Admission> {
+    return apiGet<Admission>(`/school/admissions/${id}`)
+  },
+
+  async getEnquiryOptions(params: {
+    tenantId?: string
+    schoolId?: string
+    academicYear?: string
+    includeHistoricalYear?: string
+    includeHistoricalClass?: string
+  } = {}): Promise<EnquiryFormOptions> {
+    return apiGet<EnquiryFormOptions>('/school/admissions/enquiry-options', params)
+  },
+
+  async getLocationCountries(params: {
+    tenantId?: string
+    schoolId?: string
+    search?: string
+    page?: number
+    limit?: number
+  } = {}): Promise<PaginatedResult<LocationOption>> {
+    return apiGetPaginated<LocationOption>('/school/locations/countries', params)
+  },
+
+  async getLocationStates(params: {
+    tenantId?: string
+    schoolId?: string
+    countryCode?: string
+    country?: string
+    search?: string
+    page?: number
+    limit?: number
+  } = {}): Promise<PaginatedResult<LocationOption> & { hasStates: boolean; countryCode: string }> {
+    return apiGet<PaginatedResult<LocationOption> & { hasStates: boolean; countryCode: string }>(
+      '/school/locations/states',
+      params,
+    )
+  },
+
+  async getLocationCities(params: {
+    tenantId?: string
+    schoolId?: string
+    countryCode?: string
+    country?: string
+    stateCode?: string
+    state?: string
+    search?: string
+    page?: number
+    limit?: number
+  } = {}): Promise<PaginatedResult<LocationOption>> {
+    return apiGetPaginated<LocationOption>('/school/locations/cities', params)
+  },
+
+  async createCustomLocation(data: {
+    tenantId?: string
+    schoolId?: string
+    type: 'country' | 'state' | 'city'
+    name: string
+    code?: string
+    countryCode?: string
+    countryName?: string
+    stateCode?: string
+    stateName?: string
+    requestGlobalApproval?: boolean
+  }): Promise<LocationOption> {
+    return apiPost<LocationOption>('/school/locations/custom', data)
+  },
+
+  async approveCustomLocation(id: string, approve = true): Promise<unknown> {
+    return apiPost(`/school/locations/custom/${id}/approve`, { approve })
+  },
+
+  async getPreviousSchools(params: {
+    tenantId?: string
+    schoolId?: string
+    search?: string
+    country?: string
+    countryCode?: string
+    state?: string
+    stateCode?: string
+    city?: string
+    scopeAllLocations?: boolean
+    page?: number
+    limit?: number
+  } = {}): Promise<PaginatedResult<PreviousSchoolRecord>> {
+    return apiGetPaginated<PreviousSchoolRecord>('/school/previous-schools', params)
+  },
+
+  async createPreviousSchool(data: {
+    tenantId?: string
+    schoolId?: string
+    name: string
+    country: string
+    countryCode?: string
+    state?: string
+    stateCode?: string
+    city: string
+    cityId?: string
+    locality?: string
+    board?: string
+    boards?: string[]
+  }): Promise<PreviousSchoolRecord> {
+    return apiPost<PreviousSchoolRecord>('/school/previous-schools', data)
+  },
+
+  async verifyPreviousSchool(
+    id: string,
+    status: 'verified' | 'rejected' = 'verified',
+    promoteGlobal = false,
+  ): Promise<PreviousSchoolRecord> {
+    return apiPatch<PreviousSchoolRecord>(`/school/previous-schools/${id}/verify`, {
+      status,
+      promoteGlobal,
+    })
   },
 
   async getAdmissionFilterOptions(params: { tenantId?: string; schoolId?: string } = {}): Promise<AdmissionFilterOptions> {
@@ -477,8 +1003,42 @@ export const schoolService = {
     return apiPost<EmbedSettings>(`/school/embed-settings/regenerate-key?tenantId=${tenantId ?? ''}&schoolId=${schoolId ?? ''}`)
   },
 
-  async getCampusTours(params: ListParams & { tenantId?: string; schoolId?: string; type?: string; status?: string } = {}): Promise<PaginatedResult<CampusTour>> {
+  async getCampusTours(params: ListParams & {
+    tenantId?: string
+    schoolId?: string
+    type?: string
+    status?: string
+    dateFrom?: string
+    dateTo?: string
+    campus?: string
+    assignedCreId?: string
+    guideId?: string
+    interestedGrade?: string
+    admissionStage?: string
+  } = {}): Promise<PaginatedResult<CampusTour>> {
     return apiGetPaginated<CampusTour>('/school/campus-tours', params)
+  },
+
+  async getCampusTourById(id: string): Promise<CampusTour> {
+    return apiGet<CampusTour>(`/school/campus-tours/${id}`)
+  },
+
+  async getCampusTourDashboard(params: {
+    dateFrom?: string
+    dateTo?: string
+    campus?: string
+    assignedCre?: string
+  } = {}): Promise<import('../types/campusTour').CampusTourDashboardResponse> {
+    return apiGet('/school/campus-tours/dashboard', params)
+  },
+
+  async getEligibleTourParticipants(params: {
+    search?: string
+    interestedGrade?: string
+    admissionStage?: string
+    assignedCre?: string
+  } = {}): Promise<import('../types/campusTour').EligibleTourParticipant[]> {
+    return apiGet('/school/campus-tours/eligible-participants', params)
   },
 
   async createCampusTour(data: CampusTourInput): Promise<CampusTour> {
@@ -497,6 +1057,14 @@ export const schoolService = {
     return apiPost<{ tour: CampusTour; admission: Admission }>(`/school/campus-tours/${tourId}/applicants`, { admissionId })
   },
 
+  async addCampusTourParticipants(
+    tourId: string,
+    participants: Array<{ participantId: string; admissionId?: string; parentId?: string; visitorCount?: number }>,
+    allowWaitlist = false,
+  ): Promise<{ tour: CampusTour; added: number }> {
+    return apiPost(`/school/campus-tours/${tourId}/applicants`, { participants, allowWaitlist })
+  },
+
   async addCampusTourApplicants(
     tourId: string,
     admissionIds: string[],
@@ -507,8 +1075,90 @@ export const schoolService = {
     )
   },
 
-  async removeCampusTourApplicant(tourId: string, admissionId: string): Promise<void> {
-    await apiDelete(`/school/campus-tours/${tourId}/applicants/${admissionId}`)
+  async updateCampusTourParticipantStatus(
+    tourId: string,
+    participantId: string,
+    data: {
+      status?: import('../types/campusTour').TourParticipantStatus
+      visitorCount?: number
+      actualVisitDate?: string
+      checkInTime?: string
+      checkOutTime?: string
+      creName?: string
+      parentFeedback?: string
+      interestLevel?: 'high' | 'medium' | 'low'
+      questionsConcerns?: string
+      visitNotes?: string
+      privateNotes?: string
+      nextFollowUpDate?: string
+      followUpRemarks?: string
+      followUpExecutiveId?: string
+      followUpExecutiveName?: string
+    },
+  ): Promise<{ tour: CampusTour; participant: import('../types/campusTour').CampusTourParticipant }> {
+    return apiPatch(`/school/campus-tours/${tourId}/participants/${participantId}`, data)
+  },
+
+  async removeCampusTourApplicant(tourId: string, participantId: string): Promise<void> {
+    await apiDelete(`/school/campus-tours/${tourId}/applicants/${participantId}`)
+  },
+
+  async getParentVisits(params: {
+    page?: number
+    limit?: number
+    search?: string
+    status?: string
+    purpose?: string
+    parentId?: string
+    familyId?: string
+    admissionId?: string
+    dateFrom?: string
+    dateTo?: string
+  } = {}): Promise<PaginatedResult<import('../types/parent').ParentVisitRecord>> {
+    return apiGetPaginated('/school/parent-visits', params)
+  },
+
+  async createParentVisit(data: {
+    parentId?: string
+    familyId?: string
+    admissionId?: string
+    enquiryId?: string
+    applicationNumber?: string
+    parentName?: string
+    studentName?: string
+    mobile?: string
+    email?: string
+    interestedClass?: string
+    visitDate: string
+    visitTime: string
+    endTime?: string
+    purpose: import('../types/parent').VisitPurpose
+    isWalkIn?: boolean
+    recordCompleted?: boolean
+    assignedCreId?: string
+    assignedCreName?: string
+    assignedStaffId?: string
+    assignedStaffName?: string
+    meetingLocation?: string
+    campus?: string
+    visitorCount?: number
+    additionalNotes?: string
+    feedback?: string
+    interestLevel?: 'high' | 'medium' | 'low'
+    nextFollowUpDate?: string
+  }): Promise<import('../types/parent').ParentVisitRecord> {
+    return apiPost('/school/parent-visits', data)
+  },
+
+  async updateParentVisit(
+    id: string,
+    data: Partial<import('../types/parent').ParentVisitRecord>,
+  ): Promise<import('../types/parent').ParentVisitRecord> {
+    return apiPatch(`/school/parent-visits/${id}`, data)
+  },
+
+  async deleteParentVisit(id: string): Promise<void> {
+    await apiDelete(`/school/parent-visits/${id}`)
   },
 
   async getSmtpSettings(tenantId?: string): Promise<SmtpSettings> {
@@ -538,7 +1188,7 @@ export const schoolService = {
     )
   },
 
-  async getApplications(params: ListParams & { tenantId?: string; schoolId?: string } = {}): Promise<PaginatedResult<Admission>> {
+  async getApplications(params: AdmissionFilterParams = {}): Promise<PaginatedResult<Admission>> {
     return apiGetPaginated<Admission>('/school/applications', params)
   },
 
@@ -571,7 +1221,10 @@ export const schoolService = {
       amount: number
       paymentDate?: string
       paymentType?: string
+      paymentMode?: string
       reference?: string
+      remarks?: string
+      paymentStatus?: 'pending' | 'paid'
     },
   ): Promise<Admission> {
     return apiPost<Admission>(`/school/applications/${id}/record-registration-fee`, data)
@@ -583,7 +1236,9 @@ export const schoolService = {
       amount: number
       paymentDate?: string
       paymentType?: string
+      paymentMode?: string
       reference?: string
+      remarks?: string
       issueVia?: string
       sendEmail?: boolean
     },
@@ -591,8 +1246,94 @@ export const schoolService = {
     return apiPost<ConfirmRegistrationFeeResult>(`/school/applications/${id}/confirm-registration-fee`, data)
   },
 
-  async sendApplicationLink(id: string): Promise<ConfirmRegistrationFeeResult> {
-    return apiPost<ConfirmRegistrationFeeResult>(`/school/applications/${id}/send-application-link`)
+  async getApplicationPreview(id: string): Promise<ApplicationPreviewData> {
+    return apiGet<ApplicationPreviewData>(`/school/applications/${id}/preview`)
+  },
+
+  async saveApplicationPreview(
+    id: string,
+    data: Record<string, unknown>,
+    reconfirm = false,
+  ): Promise<ApplicationPreviewData> {
+    return apiPost<ApplicationPreviewData>(`/school/applications/${id}/preview-save`, {
+      data,
+      reconfirm,
+    })
+  },
+
+  async sendApplicationLink(
+    id: string,
+    options?: { reconfirmed?: boolean; snapshotHash?: string },
+  ): Promise<ConfirmRegistrationFeeResult> {
+    return apiPost<ConfirmRegistrationFeeResult>(
+      `/school/applications/${id}/send-application-link`,
+      options ?? {},
+    )
+  },
+
+  async getApplicationDocuments(id: string): Promise<ApplicationDocumentsResponse> {
+    return apiGet<ApplicationDocumentsResponse>(`/school/applications/${id}/documents`)
+  },
+
+  async reviewApplicationDocument(
+    id: string,
+    docKey: string,
+    data: {
+      decision: 'verify' | 'reject' | 'request_reupload'
+      reason?: string
+      correctionInstructions?: string
+      remarks?: string
+    },
+  ): Promise<ReviewDocumentResult> {
+    return apiPatch<ReviewDocumentResult>(`/school/applications/${id}/documents/${docKey}/verify`, data)
+  },
+
+  async confirmDocumentVerification(
+    id: string,
+    data: { manualReviewConfirmed: boolean; remarks?: string },
+  ): Promise<ConfirmDocumentVerificationResult> {
+    return apiPost<ConfirmDocumentVerificationResult>(
+      `/school/applications/${id}/documents/confirm-verification`,
+      data,
+    )
+  },
+
+  async getTestPrerequisites(id: string): Promise<TestPrerequisitesResult> {
+    return apiGet<TestPrerequisitesResult>(`/school/applications/${id}/test-prerequisites`)
+  },
+
+  async scheduleAdmissionTest(
+    id: string,
+    data: ScheduleAdmissionTestPayload,
+  ): Promise<{ admission: Admission; emailSent?: boolean; emailError?: string; isDraft?: boolean }> {
+    return apiPost(`/school/applications/${id}/tests/schedule`, data)
+  },
+
+  async rescheduleAdmissionTest(
+    id: string,
+    data: ScheduleAdmissionTestPayload,
+  ): Promise<{ admission: Admission; emailSent?: boolean; emailError?: string }> {
+    return apiPatch(`/school/applications/${id}/tests/reschedule`, data)
+  },
+
+  async cancelAdmissionTest(
+    id: string,
+    data: { reason: string },
+  ): Promise<{ admission: Admission }> {
+    return apiPost(`/school/applications/${id}/tests/cancel`, data)
+  },
+
+  async publishTestResults(
+    id: string,
+    data: {
+      attendanceStatus?: 'present' | 'absent'
+      totalScore?: number
+      percentage?: number
+      resultStatus?: 'pass' | 'fail' | 'absent' | 'passed' | 'failed'
+      test?: Partial<Admission['test']>
+    },
+  ): Promise<{ admission: Admission }> {
+    return apiPost(`/school/applications/${id}/tests/publish-results`, data)
   },
 }
 
@@ -685,4 +1426,102 @@ export interface ConfirmRegistrationFeeResult {
   applicationLink: string
   emailSent: boolean
   emailError?: string
+  expiresAt?: string
+}
+
+export type PreviewFieldState =
+  | 'reconfirmed_by_cre'
+  | 'prefilled_from_enquiry'
+  | 'missing'
+  | 'to_be_completed_by_parent'
+
+export interface ApplicationPreviewRequiredDocument {
+  key: string
+  label: string
+  required: boolean
+  applicableGrades?: string[]
+  instructions?: string
+}
+
+export interface ApplicationPreviewData {
+  admissionId: string
+  enquiryId: string
+  applicationNumber?: string
+  status: string
+  school: {
+    name: string
+    logoUrl?: string
+    address?: string
+    phone?: string
+    email?: string
+  }
+  fields: ApplicationFormField[]
+  requiredDocuments: ApplicationPreviewRequiredDocument[]
+  prefill: Record<string, unknown>
+  fieldStates: Record<string, PreviewFieldState>
+  snapshotHash: string
+  previewReconfirmed: boolean
+  previewReconfirmedAt?: string
+  previewReconfirmedBy?: string
+  feeConfirmed: boolean
+  registrationFeeRequired: boolean
+  canSendLink: boolean
+  applicationLinkSentAt?: string
+  applicationTokenExpiresAt?: string
+}
+
+export interface ApplicationDocumentsResponse {
+  admissionId: string
+  applicationNumber?: string
+  status: string
+  verificationStatus: string
+  documentsVerificationMeta?: Admission['documentsVerificationMeta']
+  documents: import('../types/admission').AdmissionDocumentRecord[]
+  counts: import('../types/admission').AdmissionDocumentCounts
+}
+
+export interface ReviewDocumentResult {
+  documents: import('../types/admission').AdmissionDocumentRecord[]
+  counts: import('../types/admission').AdmissionDocumentCounts
+  verificationStatus?: string
+}
+
+export interface ConfirmDocumentVerificationResult {
+  admission: Admission
+  documents: import('../types/admission').AdmissionDocumentRecord[]
+  counts: import('../types/admission').AdmissionDocumentCounts
+}
+
+export interface TestPrerequisitesResult {
+  canSchedule: boolean
+  isExemptGrade: boolean
+  status: string
+  blockers: Array<{ code: string; label: string; resolved?: boolean }>
+  evaluators: Array<{
+    id: string
+    employeeId?: string
+    name: string
+    email?: string
+    department?: string
+    designation?: string
+  }>
+}
+
+export interface ScheduleAdmissionTestPayload {
+  isDraft?: boolean
+  testName?: string
+  testType?: string
+  testDate?: string
+  startTime?: string
+  endTime?: string
+  testMode?: 'offline' | 'online'
+  testCenter?: string
+  meetingLink?: string
+  evaluatorId?: string
+  evaluatorName?: string
+  maximumMarks?: number
+  instructions?: string
+  remarks?: string
+  rescheduleReason?: string
+  examSubjects?: Array<{ name: string; maxMarks?: number; isCustom?: boolean }>
 }

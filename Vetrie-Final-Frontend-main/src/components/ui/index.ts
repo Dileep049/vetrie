@@ -1,5 +1,8 @@
-export { Button, buttonVariants } from './Button'
+export { Button } from './Button'
+export { buttonVariants, badgeVariants } from './variants'
+export { getAvatarInitials, exportToCsv } from './uiUtils'
 export { Input } from './Input'
+export { Label, type LabelProps } from './Label'
 export { Textarea } from './Textarea'
 export {
   Select,
@@ -11,12 +14,14 @@ export {
   SelectItem,
   SelectSeparator,
 } from './Select'
+export { SearchableCombobox } from './SearchableCombobox'
+export type { SearchableComboboxOption, SearchableComboboxProps } from './SearchableCombobox'
 export { Checkbox } from './Checkbox'
 export { Switch } from './Switch'
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent } from './Card'
-export { Badge, badgeVariants } from './Badge'
+export { Badge } from './Badge'
 export { Avatar, AvatarImage, AvatarFallback } from './Avatar'
-export { UserAvatar, getAvatarInitials } from './UserAvatar'
+export { UserAvatar } from './UserAvatar'
 export type { UserAvatarProps, UserAvatarSize } from './UserAvatar'
 export {
   Dialog,
@@ -58,6 +63,7 @@ export {
   DropdownMenuRadioGroup,
 } from './Dropdown'
 export { DataTable, RowActionsMenu, TableRowActions } from './DataTable'
+export { AdvancedSearch, type AdvancedSearchField, type AdvancedSearchProps } from './AdvancedSearch'
 export { MobileFilters } from './MobileFilters'
 export { AnimatedCounter } from './AnimatedCounter'
 export { EditProfileButton } from './EditProfileButton'

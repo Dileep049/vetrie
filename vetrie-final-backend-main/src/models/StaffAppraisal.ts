@@ -88,7 +88,6 @@ const schema = defineSchoolScopedSchema(
     recordedAt: { type: String, required: true },
   },
   'staff_appraisals',
-  [{ staffId: 1 }, { cycle: 1 }],
 )
 
 schema.index({ schoolId: 1, staffId: 1, cycle: 1 }, { unique: true })

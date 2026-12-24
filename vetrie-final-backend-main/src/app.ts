@@ -47,9 +47,14 @@ export function createApp() {
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   }))
 
-  const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim())
+  const allowedOrigins = [
+    ...new Set([
+      ...env.CORS_ORIGIN.split(',').map((o) => normalizeOrigin(o.trim())),
+      normalizeOrigin(env.FRONTEND_URL),
+    ].filter(Boolean)),
+  ]
 
-  // App CORS (credentials) for VETRIE frontend
+  // App CORS (credentials) for Vetriea Eduverse frontend
   app.use((req, res, next) => {
     if (req.path.startsWith(`${env.API_PREFIX}/public`)) {
       next()
@@ -57,7 +62,12 @@ export function createApp() {
     }
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin) {
+          callback(null, true)
+          return
+        }
+        const normalized = normalizeOrigin(origin)
+        if (allowedOrigins.includes(normalized)) {
           callback(null, true)
           return
         }
@@ -106,7 +116,7 @@ export function createApp() {
       }
     },
     credentials: false,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-Embed-Key'],
   }))
 
@@ -128,8 +138,24 @@ export function createApp() {
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
     },
   })
-  app.use(`${env.API_PREFIX}/uploads`, uploadsStatic)
-  app.use('/uploads', uploadsStatic)
+  const guardPrivateUploads: express.RequestHandler = (req, res, next) => {
+    const cleanPath = req.path.replace(/^\/+/, '')
+    if (
+      cleanPath.startsWith('student-documents/') ||
+      cleanPath.startsWith('health-attachments/') ||
+      cleanPath.startsWith('admission-documents/')
+    ) {
+      res.status(403).json({
+        success: false,
+        message: 'Direct unauthenticated access to protected student documents or health files is prohibited. Use the authorized download endpoint.',
+        code: 'PROTECTED_RESOURCE',
+      })
+      return
+    }
+    next()
+  }
+  app.use(`${env.API_PREFIX}/uploads`, guardPrivateUploads, uploadsStatic)
+  app.use('/uploads', guardPrivateUploads, uploadsStatic)
 
   app.use(env.API_PREFIX, (req, res, next) => {
     if (!req.path.startsWith('/uploads')) {

@@ -43,7 +43,6 @@ const subscriptionSchema = defineSchoolScopedSchema(
     nextBillingDate: String,
   },
   'subscriptions',
-  [{ status: 1 }, { planId: 1 }],
 )
 
 export const SubscriptionModel = model<ISubscription>('Subscription', subscriptionSchema)

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Trash2 } from 'lucide-react'
-import { useStudentHub } from './StudentHubContext'
+import { useStudentHub } from './hubContext'
 import { useStudentFinance, useStudentFinanceMutations } from '../../hooks/useSchool'
-import { Section, Field, formatDate } from './shared'
+import { formatCurrency, formatDate } from '@/features/super-admin/utils/formatters'
+import { Section, Field } from './shared'
 import { FeePaymentStatusBadge } from '@/features/finance/components/StatusBadges'
-import { formatCurrency } from '@/features/super-admin/utils/formatters'
 import {
   STUDENT_REFUND_STATUS_LABELS,
   STUDENT_SCHOLARSHIP_TYPE_LABELS,
@@ -20,8 +20,11 @@ import {
 const SCHOLARSHIP_TYPES: StudentScholarshipType[] = ['merit', 'need_based', 'sports', 'other']
 
 export function StudentFinanceTab() {
-  const { studentId, canUpdate, readOnly } = useStudentHub()
-  const { data: finance, isLoading, isError, refetch } = useStudentFinance(studentId)
+  const { studentId, canUpdate, canSection, readOnly } = useStudentHub()
+  const canViewFinance = canSection('finance', 'view')
+  const { data: finance, isLoading, isError, refetch } = useStudentFinance(
+    canViewFinance ? studentId : null,
+  )
   const {
     linkFeePlan,
     saveScholarship,
@@ -39,7 +42,17 @@ export function StudentFinanceTab() {
   const [refundReason, setRefundReason] = useState('')
   const [refundPaymentId, setRefundPaymentId] = useState('')
 
-  const canManage = Boolean(finance?.canManageFinance && canUpdate && !readOnly)
+  const canManage = Boolean(
+    finance?.canManageFinance && canSection('finance', 'edit') && canUpdate && !readOnly,
+  )
+
+  if (!canViewFinance) {
+    return (
+      <p className="text-sm text-[var(--color-muted)]">
+        You do not have permission to view finance information for this student.
+      </p>
+    )
+  }
 
   if (isLoading) {
     return <p className="text-sm text-[var(--color-muted)]">Loading finance…</p>

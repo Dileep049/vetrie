@@ -15,7 +15,7 @@ import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordMo
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAppBranding } from '@/features/setup/hooks/useSchoolBranding'
 import type { SchoolBranding } from '@/features/setup/types'
-import { useTheme } from '@/contexts/ThemeProvider'
+import { useTheme } from '@/contexts/ThemeContext'
 import { ROLE_LABELS } from '@/constants/roles'
 import type { UserRole } from '@/types/auth'
 import {
@@ -141,7 +141,7 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
                   e.currentTarget.src = authCampusPhoto
                 }
               }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_46%] opacity-100"
+              className="vetriea-banner-motion pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_46%] opacity-100"
             />
             <div
               aria-hidden="true"

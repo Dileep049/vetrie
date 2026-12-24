@@ -3,7 +3,13 @@ import { ArrowRight, Briefcase, Eye, Pencil, Trash2, UserPlus } from 'lucide-rea
 import type { TableColumn } from '@/types/common'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
-import { useHrRequisitionMutations, useHrRequisitions } from '@/features/hrms/hooks/useHrRequisitions'
+import {
+  useHrRequisitionFilterOptions,
+  useHrRequisitionMutations,
+  useHrRequisitions,
+} from '@/features/hrms/hooks/useHrRequisitions'
+import { hrRequisitionService } from '@/features/hrms/services/hrRequisitionService'
+import { buildHrSearchFields } from '@/constants/searchFieldConfigs'
 import { HrRequisitionFormDialog } from '@/features/hrms/components/HrRequisitionFormDialog'
 import { HrStageActionDialog } from '@/features/hrms/components/HrStageActionDialog'
 import { HrStatusBadge } from '@/features/hrms/components/HrStatusBadge'
@@ -21,7 +27,8 @@ import {
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { formatDate } from '@/features/super-admin/utils/formatters'
 import {
-  Button, Card, CardContent, ConfirmDialog, DataTable, DropdownMenuItem, RowActionsMenu,
+  AdvancedSearch,
+  Button, Card, CardContent, ConfirmDialog, DataTable, DropdownMenuItem, exportToCsv, RowActionsMenu,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui'
 
@@ -46,7 +53,9 @@ export default function HrPipelinePage() {
   const actorName = user ? `${user.firstName} ${user.lastName}`.trim() : 'User'
 
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [searchBy, setSearchBy] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('active')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HrRequisition | null>(null)
@@ -55,17 +64,59 @@ export default function HrPipelinePage() {
   const [stageTarget, setStageTarget] = useState<HrRequisition | null>(null)
   const [stageAction, setStageAction] = useState<HrStageAction | null>(null)
 
-  const apiStatus = statusFilter === 'active' || statusFilter === 'all' ? undefined : statusFilter
-  const { data, isLoading, isError, refetch } = useHrRequisitions({
-    ...scope, page, limit: 50, search, sortBy: 'updatedAt', sortOrder: 'desc', status: apiStatus,
-  })
+  const apiStatus = statusFilter === 'all' ? undefined : statusFilter
+  const queryParams = {
+    ...scope,
+    page,
+    limit: 50,
+    search: appliedSearch || undefined,
+    searchBy: appliedSearch ? searchBy : undefined,
+    sortBy: 'updatedAt',
+    sortOrder: 'desc' as const,
+    status: apiStatus,
+  }
+  const { data: hrFilterOptions } = useHrRequisitionFilterOptions(scope)
+  const { data, isLoading, isFetching, isError, refetch } = useHrRequisitions(queryParams)
   const { create, update, remove, stage } = useHrRequisitionMutations()
+
+  const searchFields = useMemo(
+    () =>
+      buildHrSearchFields(hrFilterOptions, {
+        idValue: 'requisitionNumber',
+        idLabel: 'Requisition / Emp. ID',
+        idPlaceholder: 'Enter Requisition or Employee ID',
+        employeeTypeOptions: [
+          { value: 'teaching', label: 'Teaching' },
+          { value: 'non_teaching', label: 'Non-Teaching' },
+          { value: 'admin', label: 'Administration' },
+        ],
+        statusOptions: STATUS_OPTIONS.filter((o) => o.value !== 'active' && o.value !== 'all'),
+      }),
+    [hrFilterOptions],
+  )
+
+  const handleSearchByChange = (nextBy: string) => {
+    setSearchBy(nextBy)
+    setSearchInput('')
+    setAppliedSearch('')
+    setPage(1)
+  }
+
+  const handleReset = () => {
+    setSearchBy('all')
+    setSearchInput('')
+    setAppliedSearch('')
+    setStatusFilter('active')
+    setPage(1)
+  }
 
   const rows = useMemo(() => {
     const list = data?.data ?? []
     if (statusFilter === 'active') return list.filter((r) => ACTIVE.has(r.status))
     return list
   }, [data?.data, statusFilter])
+
+  const activeFilterCount = (appliedSearch ? 1 : 0) + (statusFilter !== 'active' ? 1 : 0)
 
   const role = user?.role ?? ''
   const canRaise = canRaiseHrRequisition(role)
@@ -75,6 +126,7 @@ export default function HrPipelinePage() {
   const columns: TableColumn<HrRequisition>[] = [
     {
       id: 'req', header: 'Requisition',
+      exportValue: (row) => `${row.designation} (${row.requisitionNumber} · ${row.department})`,
       cell: (row) => (
         <button type="button" className="text-left" onClick={() => setViewing(row)}>
           <p className="font-medium">{row.designation}</p>
@@ -82,10 +134,10 @@ export default function HrPipelinePage() {
         </button>
       ),
     },
-    { id: 'raised', header: 'Raised by', cell: (row) => <span className="text-sm">{row.raisedByName}</span> },
-    { id: 'candidate', header: 'Candidate', cell: (row) => <span className="text-sm">{row.selectedCandidateName || '—'}</span> },
-    { id: 'status', header: 'Stage', cell: (row) => <HrStatusBadge status={row.status} /> },
-    { id: 'updated', header: 'Updated', cell: (row) => <span className="text-sm text-[var(--color-muted)]">{formatDate(row.updatedAt)}</span> },
+    { id: 'raised', header: 'Raised by', exportValue: (row) => row.raisedByName, cell: (row) => <span className="text-sm">{row.raisedByName}</span> },
+    { id: 'candidate', header: 'Candidate', exportValue: (row) => row.selectedCandidateName || '—', cell: (row) => <span className="text-sm">{row.selectedCandidateName || '—'}</span> },
+    { id: 'status', header: 'Stage', exportValue: (row) => row.status, cell: (row) => <HrStatusBadge status={row.status} /> },
+    { id: 'updated', header: 'Updated', exportValue: (row) => formatDate(row.updatedAt), cell: (row) => <span className="text-sm text-[var(--color-muted)]">{formatDate(row.updatedAt)}</span> },
   ]
 
   return (
@@ -120,17 +172,43 @@ export default function HrPipelinePage() {
             isLoading={isLoading}
             isError={isError}
             onRetry={refetch}
-            searchPlaceholder="Search designation / requisition / candidate…"
-            searchValue={search}
-            onSearch={(v) => { setSearch(v); setPage(1) }}
             page={page}
             totalPages={data?.meta.totalPages ?? 1}
             onPageChange={setPage}
             exportFilename="hr-pipeline"
-            activeFilterCount={statusFilter !== 'active' && statusFilter !== 'all' ? 1 : 0}
+            onExport={async () => {
+              const res = await hrRequisitionService.list({ ...queryParams, page: 1, limit: 5000, export: true })
+              const exported = statusFilter === 'active' ? res.data.filter((r) => ACTIVE.has(r.status)) : res.data
+              exportToCsv(exported, columns, 'hr-pipeline')
+            }}
+            activeFilterCount={activeFilterCount}
+            emptyTitle={activeFilterCount > 0 ? 'No matching records found' : 'No requisitions found'}
+            emptyDescription={activeFilterCount > 0 ? 'Try changing your search field or resetting filters.' : 'Raise a staff requisition to start hiring.'}
+            advancedSearch={
+              <AdvancedSearch
+                fields={searchFields}
+                searchBy={searchBy}
+                searchValue={searchInput}
+                onSearchByChange={handleSearchByChange}
+                onSearchValueChange={(val) => {
+                  setSearchInput(val)
+                  const activeType = searchFields.find((f) => f.value === searchBy)?.inputType
+                  if (activeType === 'select' || activeType === 'date' || val === '') {
+                    setAppliedSearch(val)
+                    setPage(1)
+                  }
+                }}
+                onSearch={() => {
+                  setAppliedSearch(searchInput.trim())
+                  setPage(1)
+                }}
+                onReset={handleReset}
+                isFetching={isFetching}
+              />
+            }
             toolbar={(
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[240px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[180px] h-10 rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {STATUS_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>

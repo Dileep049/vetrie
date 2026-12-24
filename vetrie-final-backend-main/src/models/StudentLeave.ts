@@ -65,7 +65,7 @@ const studentLeaveSchema = defineSchoolScopedSchema(
     approvalHistory: { type: [Object], default: [] },
   },
   'student_leave_requests',
-  [{ studentId: 1, startDate: -1 }, { status: 1 }],
+  [{ studentId: 1, startDate: -1 }],
 )
 
 export const StudentLeaveModel = model<IStudentLeave>('StudentLeave', studentLeaveSchema)

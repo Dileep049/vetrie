@@ -235,7 +235,7 @@ export default function TimetablePage() {
     limit: 1000,
   })
 
-  const allVersionSlots = fullVersionData?.data ?? []
+  const allVersionSlots = useMemo(() => fullVersionData?.data ?? [], [fullVersionData?.data])
 
   const classGridSlots = useMemo(
     () =>

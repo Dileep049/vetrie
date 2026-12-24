@@ -49,7 +49,6 @@ const assignmentSchema = defineSchoolScopedSchema(
     attachmentUrl: String,
   },
   'assignments',
-  [{ dueDate: 1 }],
 )
 
 export const AssignmentModel = model<IAssignment>('Assignment', assignmentSchema)

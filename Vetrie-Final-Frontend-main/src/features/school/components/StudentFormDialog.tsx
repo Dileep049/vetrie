@@ -3,11 +3,20 @@ import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
-import { Plus, Trash2 } from 'lucide-react'
-import type { Student, StudentStatus } from '../types/student'
+import { Info, Plus, Trash2 } from 'lucide-react'
+import type {
+  RegistrationSourcePayload,
+  Student,
+  StudentParentLinkItem,
+  StudentStatus,
+} from '../types/student'
 import { STUDENT_STATUS_LABELS } from '../types/student'
 import type { Parent } from '../types/parent'
 import { schoolService } from '../services/schoolService'
+import {
+  StudentParentManager,
+  type StudentParentDraft,
+} from './StudentParentManager'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import { IMAGE_INPUT_ACCEPT, readImageFileAsDataUrl } from '@/utils/fileToDataUrl'
 import {
@@ -92,22 +101,43 @@ interface StudentFormDialogProps {
   tenantId?: string
   schoolId?: string
   canEditSensitive?: boolean
-  onSubmit: (data: StudentFormData) => void
+  initialValues?: Partial<StudentFormData>
+  initialParents?: StudentParentDraft[]
+  initialLinkedParents?: StudentParentLinkItem[]
+  registrationSource?: RegistrationSourcePayload
+  prefillBanner?: string | null
+  draftKey?: number
+  onSubmit: (data: StudentFormData, linkedParents: StudentParentDraft[]) => void
   isLoading?: boolean
 }
 
 export function StudentFormDialog({
-  open, onOpenChange, student, parents, canEditSensitive, onSubmit, isLoading,
+  open,
+  onOpenChange,
+  student,
+  parents,
+  tenantId,
+  schoolId,
+  canEditSensitive,
+  initialValues,
+  initialParents,
+  initialLinkedParents,
+  prefillBanner,
+  draftKey = 0,
+  onSubmit,
+  isLoading,
 }: StudentFormDialogProps) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [photoProgress, setPhotoProgress] = useState(0)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
+  const [linkedParents, setLinkedParents] = useState<StudentParentDraft[]>([])
+  const [parentValidationError, setParentValidationError] = useState<string | null>(null)
   const { register, handleSubmit, reset, setValue, watch, control, formState: { errors } } = useForm<StudentFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       firstName: '', lastName: '', admissionNumber: '', rollNumber: '',
-      gender: 'male', class: '1', section: 'A', status: 'active',
+      gender: 'male', class: '1', section: 'A', academicYear: '', status: 'active',
       address: '', city: 'Bangalore', state: 'Karnataka', pincode: '',
       enrollmentDate: new Date().toISOString().split('T')[0],
       dateOfBirth: '',
@@ -124,10 +154,13 @@ export function StudentFormDialog({
 
   const gender = watch('gender')
   const status = watch('status')
-  const parentId = watch('parentId')
   const hostelRequired = watch('hostelRequired')
   const transportRequired = watch('transportRequired')
   const photographUrl = watch('photographUrl')
+  const watchedAddress = watch('address')
+  const watchedCity = watch('city')
+  const watchedState = watch('state')
+  const watchedPincode = watch('pincode')
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -158,6 +191,8 @@ export function StudentFormDialog({
   }
 
   useEffect(() => {
+    if (!open) return
+    setParentValidationError(null)
     if (student) {
       reset({
         firstName: student.firstName,
@@ -214,20 +249,142 @@ export function StudentFormDialog({
         status: student.status,
         enrollmentDate: student.enrollmentDate.split('T')[0],
       })
+
+      if (initialLinkedParents && initialLinkedParents.length > 0) {
+        setLinkedParents(
+          initialLinkedParents.map((lp) => ({
+            key: `existing-${lp.parentId}`,
+            linkId: lp.linkId,
+            parentId: lp.parentId,
+            existingParent: {
+              id: lp.parentId,
+              firstName: lp.firstName,
+              lastName: lp.lastName,
+              phone: lp.phone,
+              email: lp.email,
+              relation: lp.relationship,
+              occupation: lp.occupation,
+            },
+            relationship: lp.relationship || 'guardian',
+            isPrimary: lp.isPrimary,
+          })),
+        )
+      } else if (student.parentId) {
+        const match: Parent | undefined = parents.find((p) => p.id === student.parentId)
+        setLinkedParents([
+          {
+            key: `existing-${student.parentId}`,
+            parentId: student.parentId,
+            existingParent: match ?? {
+              id: student.parentId,
+              firstName: student.parentName || 'Parent',
+              lastName: '',
+              phone: student.guardianPhone || '',
+              email: '',
+              relation: 'guardian',
+            },
+            relationship:
+              (student.guardianRelation as Parent['relation']) ||
+              match?.relation ||
+              'guardian',
+            isPrimary: true,
+          },
+        ])
+      } else {
+        setLinkedParents([])
+      }
+      if (!initialLinkedParents) {
+        let active = true
+        void schoolService
+          .getStudentProfile(student.id)
+          .then((profile) => {
+            if (!active || !profile.parents?.length) return
+            setLinkedParents(
+              profile.parents.map((lp) => ({
+                key: `existing-${lp.parentId}`,
+                linkId: lp.linkId,
+                parentId: lp.parentId,
+                existingParent: {
+                  id: lp.parentId,
+                  firstName: lp.firstName,
+                  lastName: lp.lastName,
+                  phone: lp.phone,
+                  email: lp.email,
+                  relation: lp.relationship,
+                  occupation: lp.occupation,
+                },
+                relationship: lp.relationship || 'guardian',
+                isPrimary: lp.isPrimary,
+              })),
+            )
+          })
+          .catch(() => undefined)
+        return () => {
+          active = false
+        }
+      }
     } else {
       reset({
-        firstName: '', lastName: '', admissionNumber: '', rollNumber: '', studentCode: '',
-        gender: 'male', class: '1', section: 'A', status: 'active',
-        address: '', city: 'Bangalore', state: 'Karnataka', pincode: '',
+        firstName: '',
+        lastName: '',
+        admissionNumber: '',
+        rollNumber: '',
+        studentCode: '',
+        email: '',
+        phone: '',
+        gender: 'male',
+        class: '1',
+        section: 'A',
+        academicYear: '2026-2027',
+        status: 'active',
+        address: '',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        pincode: '',
         enrollmentDate: new Date().toISOString().split('T')[0],
         dateOfBirth: '',
-        parentId: parents[0]?.id ?? '',
+        parentId: '',
+        guardianName: '',
+        guardianPhone: '',
+        guardianRelation: '',
         hostelRequired: false,
         transportRequired: false,
         emergencyContacts: [{ name: '', phone: '', relation: '', email: '' }],
+        ...initialValues,
       })
+      setLinkedParents(initialParents ?? [])
     }
-  }, [student, open, parents, reset])
+    // Intentionally omit `parents` so refetching parents mid-form never resets entered student fields.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [student?.id, open, draftKey, reset])
+
+  const handleParentListChange = (next: StudentParentDraft[]) => {
+    setLinkedParents(next)
+    if (next.length > 0) setParentValidationError(null)
+    const primary = next.find((p) => p.isPrimary) ?? next[0]
+    setValue('parentId', primary?.parentId ?? '')
+    if (primary) {
+      const fullName = primary.existingParent
+        ? `${primary.existingParent.firstName ?? ''} ${primary.existingParent.lastName ?? ''}`.trim()
+        : primary.newParent?.fullName ?? ''
+      setValue('guardianName', fullName)
+      setValue('guardianPhone', primary.existingParent?.phone || primary.newParent?.phone || '')
+      setValue('guardianRelation', primary.relationship)
+    } else {
+      setValue('guardianName', '')
+      setValue('guardianPhone', '')
+      setValue('guardianRelation', '')
+    }
+  }
+
+  const handleFormSubmit = (data: StudentFormData) => {
+    if (linkedParents.length === 0) {
+      setParentValidationError('At least one valid parent or guardian is required before completing student registration.')
+      return
+    }
+    setParentValidationError(null)
+    onSubmit(data, linkedParents)
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -240,7 +397,13 @@ export function StudentFormDialog({
               : 'Register a new student profile with academic, guardian, and contact details.'}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+          {prefillBanner && (
+            <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50/80 px-3.5 py-2.5 text-xs font-medium text-teal-900">
+              <Info className="h-4 w-4 shrink-0 text-teal-700" />
+              <span>{prefillBanner}</span>
+            </div>
+          )}
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">Personal Details</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="First Name" error={errors.firstName?.message} {...register('firstName')} required />
@@ -327,23 +490,27 @@ export function StudentFormDialog({
           <p className="text-xs text-[var(--color-muted)]">
             Program, subjects, electives, and timetable are managed in the student hub → Academic Enrollment tab.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Class" error={errors.class?.message} {...register('class')} required />
             <Input label="Section" error={errors.section?.message} {...register('section')} required />
+            <Input label="Academic Year" placeholder="2026-2027" {...register('academicYear')} />
           </div>
 
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] pt-2">Parent / Emergency</p>
-          <div>
-            <Select value={parentId ?? ''} onValueChange={(v) => setValue('parentId', v)}>
-              <SelectTrigger label="Parent / Guardian"><SelectValue placeholder="Select parent" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">None</SelectItem>
-                {parents.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.firstName} {p.lastName}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] pt-2">Parent / Guardian Linkage</p>
+          <StudentParentManager
+            value={linkedParents}
+            onChange={handleParentListChange}
+            tenantId={tenantId}
+            schoolId={schoolId}
+            studentAddress={{
+              address: watchedAddress,
+              city: watchedCity,
+              state: watchedState,
+              pincode: watchedPincode,
+            }}
+            error={parentValidationError}
+          />
+          <input type="hidden" {...register('parentId')} />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Input label="Guardian name" {...register('guardianName')} />
             <Input label="Guardian phone" {...register('guardianPhone')} />

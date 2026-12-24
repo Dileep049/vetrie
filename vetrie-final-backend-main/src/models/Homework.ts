@@ -37,7 +37,6 @@ const homeworkSchema = defineSchoolScopedSchema(
     totalStudents: { type: Number, default: 0 },
   },
   'homework',
-  [{ dueDate: 1 }],
 )
 
 export const HomeworkModel = model<IHomework>('Homework', homeworkSchema)

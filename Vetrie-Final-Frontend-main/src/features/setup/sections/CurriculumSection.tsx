@@ -13,11 +13,11 @@ import {
   useStaffOptions,
   useSubjects,
 } from '../hooks/useSetupData'
-import { ChipToggleGroup, Field, NativeSelect, Panel, PrerequisiteNotice, StaffSelect, StepIntro, TextInput } from '../components/fields'
+import { ChipToggleGroup, Field, NativeSelect, Panel, PrerequisiteNotice, SectionErrorState, StaffSelect, StepIntro, TextInput } from '../components/fields'
 import { CustomFieldsRenderer } from '../components/CustomFieldsRenderer'
 import { BulkImportModal, type BulkColumnDef } from '../components/BulkImportModal'
 import { QuickCreateStaffDialog } from '../components/QuickCreateStaffDialog'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { isTemp, syncCollection, tempId } from '../utils/setupUtils'
 import type { Department, Division, PaperComponent, Subject, SubjectRequirementType } from '../types'
 
@@ -133,7 +133,7 @@ export function CurriculumSection() {
         : undefined,
     [departmentsQ.data, subjectsQ.data],
   )
-  const { draft, setDraft, dirty, reload } = useDraft(source, 'curriculum')
+  const { draft, setDraft, dirty, reload, discard } = useDraft(source, 'curriculum')
   const run = useSaveRunner(reload)
 
   useSectionController(
@@ -177,6 +177,7 @@ export function CurriculumSection() {
       }, 'Curriculum saved'),
     dirty,
     draft,
+    discard,
   )
 
   const capacity = useMemo(() => {
@@ -205,6 +206,20 @@ export function CurriculumSection() {
       .filter(Boolean)
     return [...new Set([...DEFAULT_OPTION_GROUPS, ...existing])]
   }, [draftSubjects])
+
+  if (departmentsQ.isError || subjectsQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load curriculum"
+        error={departmentsQ.error ?? subjectsQ.error}
+        isRetrying={departmentsQ.isFetching || subjectsQ.isFetching}
+        onRetry={() => {
+          void departmentsQ.refetch()
+          void subjectsQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
 

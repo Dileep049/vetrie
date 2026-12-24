@@ -9,10 +9,17 @@ import {
   type StudentStatusAction,
 } from '../models/Student.js'
 import type { StudentTimelineEventType } from '../models/StudentTimelineEvent.js'
+import { StudentSubjectEnrollmentModel } from '../models/StudentSubjectEnrollment.js'
+import { GradebookMembershipModel } from '../models/GradebookMembership.js'
 import { AppError } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { studentAuthService } from './studentAuth.service.js'
 import { createStudentTimelineEvent } from './studentTimeline.service.js'
+import {
+  invalidateStudentSyncCaches,
+  resolveClassTeacher,
+  synchronizeAcademicEnrollment,
+} from './studentSynchronization.service.js'
 
 const STATUS_ACTIONS = new Set<StudentStatusAction>([
   'transfer',
@@ -162,6 +169,12 @@ export const studentStatusService = {
       $set.class = toClass
       $set.section = toSection
       if (body.toBatch !== undefined) $set.batch = String(body.toBatch || '').trim() || undefined
+      const resolvedTeacher = await resolveClassTeacher(
+        { tenantId: student.tenantId, schoolId: student.schoolId },
+        { academicYear: student.academicYear, className: toClass, sectionName: toSection },
+      )
+      $set.classTeacherId = resolvedTeacher.teacherId || undefined
+      $set.classTeacherName = resolvedTeacher.teacherName || undefined
     }
 
     if (action === 'withdrawal') {
@@ -209,6 +222,54 @@ export const studentStatusService = {
     }
 
     await StudentModel.updateOne({ id: studentId, ...tenantFilter }, updateOp)
+
+    if (action === 'campus_transfer') {
+      const toClass = String(body.toClass || student.class || '').trim()
+      const toSection = String(body.toSection || student.section || '').trim()
+      if (toClass && toSection) {
+        try {
+          await synchronizeAcademicEnrollment(req, studentId, {
+            class: toClass,
+            section: toSection,
+            academicYear: student.academicYear,
+            ...(body.toBatch !== undefined ? { batch: body.toBatch } : {}),
+            changeType: 'transfer',
+            reason: reason || `Campus transfer to ${metadata.toCampus || 'new campus'}`,
+          })
+        } catch {
+          // Allow campus transfer status update even when destination class subjects are not yet configured
+        }
+      }
+    }
+
+    if (['transfer', 'withdrawal', 'dropout', 'graduation'].includes(action)) {
+      const archivedStatus = action === 'graduation' ? 'completed' : 'ended'
+      const nowIso = new Date().toISOString()
+      await Promise.all([
+        StudentSubjectEnrollmentModel.updateMany(
+          { studentId, schoolId: student.schoolId, status: 'active' },
+          { $set: { status: archivedStatus, endedAt: nowIso, endedReason: `status_${action}` } },
+        ),
+        GradebookMembershipModel.updateMany(
+          { studentId, schoolId: student.schoolId, status: 'active' },
+          { $set: { status: 'archived' } },
+        ),
+      ])
+    } else if (action === 'reactivate') {
+      const nowIso = new Date().toISOString()
+      await Promise.all([
+        StudentSubjectEnrollmentModel.updateMany(
+          { studentId, schoolId: student.schoolId, endedReason: { $regex: /^status_/ } },
+          { $set: { status: 'active', updatedAt: nowIso }, $unset: { endedAt: '', endedReason: '' } },
+        ),
+        GradebookMembershipModel.updateMany(
+          { studentId, schoolId: student.schoolId, status: 'archived' },
+          { $set: { status: 'active', updatedAt: nowIso } },
+        ),
+      ])
+    }
+
+    await invalidateStudentSyncCaches()
 
     const descriptionParts = [
       reason,

@@ -45,10 +45,21 @@ function sanitizeUser(user: {
   parentId?: string
   isSetupCompleted?: boolean
   permissions: string[]
+  isAccountsAuthorized?: boolean
   isActive: boolean
   lastLogin?: string
   createdAt: string
 }) {
+  const perms = Array.isArray(user.permissions) ? user.permissions.map((p) => String(p).toLowerCase()) : []
+  const roleLower = String(user.role || '').toLowerCase()
+  const isAccountsRole = roleLower === 'accounts' || roleLower === 'accountant'
+  const hasExplicitFinancePerm = perms.some((p) =>
+    ['accounts.manage', 'fees.manage', 'accounts.record_fee', 'fees.record_payment'].includes(p),
+  )
+  const canEditFees = isAccountsRole
+    ? true
+    : user.isAccountsAuthorized === true || hasExplicitFinancePerm
+
   return {
     id: user.id,
     email: user.email,
@@ -75,6 +86,8 @@ function sanitizeUser(user: {
     parentId: user.parentId,
     isSetupCompleted: user.isSetupCompleted,
     permissions: user.permissions,
+    isAccountsAuthorized: canEditFees,
+    canEditFees,
     isActive: user.isActive,
     lastLogin: user.lastLogin,
     createdAt: user.createdAt,

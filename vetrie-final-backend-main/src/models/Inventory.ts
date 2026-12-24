@@ -35,7 +35,6 @@ const inventorySchema = defineSchoolScopedSchema(
     lastRestocked: String,
   },
   'inventory_items',
-  [{ status: 1 }],
 )
 
 export const InventoryModel = model<IInventoryItem>('InventoryItem', inventorySchema)

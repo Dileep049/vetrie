@@ -1,6 +1,7 @@
 import { Download, X } from 'lucide-react'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { Button } from '@/components/ui'
+import { APP_NAME } from '@/constants/app'
 
 export function InstallPrompt() {
   const { canInstall, install, dismiss } = usePwaInstall()
@@ -17,7 +18,7 @@ export function InstallPrompt() {
           <Download className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm text-[var(--color-foreground)]">Install Vetriea Eduverse</p>
+          <p className="font-semibold text-sm text-[var(--color-foreground)]">Install {APP_NAME}</p>
           <p className="text-xs text-[var(--color-muted-foreground)] mt-0.5">
             Add to your home screen for quick access and offline support.
           </p>

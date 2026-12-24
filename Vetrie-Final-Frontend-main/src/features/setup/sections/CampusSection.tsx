@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { Building2, FlaskConical, Plus, Trash2 } from 'lucide-react'
 import { Button, PageLoader } from '@/components/ui'
 import { useBlocks, useCatalogList, useDivisions, useGrades, useRooms } from '../hooks/useSetupData'
-import { Field, NativeSelect, Panel, PrerequisiteNotice, Stat, StepIntro, TextInput } from '../components/fields'
+import { Field, NativeSelect, Panel, PrerequisiteNotice, SectionErrorState, Stat, StepIntro, TextInput } from '../components/fields'
 import { CustomFieldsRenderer } from '../components/CustomFieldsRenderer'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { floorLabel, isTemp, roomNumber, syncCollection, tempId } from '../utils/setupUtils'
 import type { Building, CampusBlock, Room } from '../types'
 
@@ -43,7 +43,7 @@ export function CampusSection() {
     () => (blocksQ.data && roomsQ.data ? { blocks: blocksQ.data, rooms: roomsQ.data } : undefined),
     [blocksQ.data, roomsQ.data],
   )
-  const { draft, setDraft, dirty, reload } = useDraft(source, 'campus')
+  const { draft, setDraft, dirty, reload, discard } = useDraft(source, 'campus')
   const run = useSaveRunner(reload)
 
   const duplicateResourceCodes = useMemo(() => {
@@ -93,6 +93,7 @@ export function CampusSection() {
       }, 'Campus & additional resources saved'),
     dirty,
     draft,
+    discard,
   )
 
   const stats = useMemo(() => {
@@ -119,6 +120,20 @@ export function CampusSection() {
     })
     return [...map.values()]
   }, [specialPresets])
+
+  if (blocksQ.isError || roomsQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load campus & rooms"
+        error={blocksQ.error ?? roomsQ.error}
+        isRetrying={blocksQ.isFetching || roomsQ.isFetching}
+        onRetry={() => {
+          void blocksQ.refetch()
+          void roomsQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft || !stats) return <PageLoader />
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { MapPin } from 'lucide-react'
 import type { Admission } from '@/features/school/types/admission'
@@ -71,16 +71,19 @@ export function AssignCampusVisitDialog({
   )
 
   const admissionKey = admissions.map((a) => a.id).sort().join(',')
+  const { tenantId, schoolId } = scope
+  const firstApplicantRef = useRef('')
+  firstApplicantRef.current = admissions[0]?.applicantFirstName ?? ''
 
   useEffect(() => {
-    if (!open || admissions.length === 0) return
+    if (!open || count === 0) return
     setMode('new')
     setSelectedTourId('')
     setType(multi ? 'group' : 'individual')
     setTitle(
       multi
         ? `Group campus tour (${count})`
-        : `Campus visit — ${admissions[0].applicantFirstName}`,
+        : `Campus visit — ${firstApplicantRef.current}`,
     )
     setVisitDate('')
     setVisitTime('10:00')
@@ -90,11 +93,11 @@ export function AssignCampusVisitDialog({
     setNotes('')
     setLoadingTours(true)
     schoolService
-      .getCampusTours({ ...scope, limit: 50, status: 'scheduled', sortBy: 'visitDate', sortOrder: 'asc' })
+      .getCampusTours({ tenantId, schoolId, limit: 50, status: 'scheduled', sortBy: 'visitDate', sortOrder: 'asc' })
       .then((res) => setTours(res.data))
       .catch((err: Error) => toast.error(err.message))
       .finally(() => setLoadingTours(false))
-  }, [open, admissionKey, multi, count, scope.tenantId, scope.schoolId])
+  }, [open, admissionKey, multi, count, tenantId, schoolId])
 
   const submit = async () => {
     if (admissions.length === 0) return

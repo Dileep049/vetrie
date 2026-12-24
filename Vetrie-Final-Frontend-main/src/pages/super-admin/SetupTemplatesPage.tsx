@@ -6,7 +6,8 @@ import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { useAllTenants } from '@/features/super-admin/hooks/useSuperAdmin'
 import { useSetupTemplateMutations, useSetupTemplates } from '@/features/setup/hooks/useSetupData'
 import { Field, NativeSelect, TextInput, inputClass } from '@/features/setup/components/fields'
-import { StepConfigEditor, completeSteps, stepConfigProblems } from '@/features/setup/components/StepConfigEditor'
+import { StepConfigEditor } from '@/features/setup/components/StepConfigEditor'
+import { completeSteps, stepConfigProblems } from '@/features/setup/utils/stepConfig'
 import { CATALOG_PRESETS, type SetupStepConfig, type SetupTemplate } from '@/features/setup/types'
 
 interface TemplateForm {

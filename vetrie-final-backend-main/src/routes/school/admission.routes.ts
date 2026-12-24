@@ -14,6 +14,14 @@ router.get('/filter-options', async (req: AuthRequest, res: Response, next: Next
   }
 })
 
+router.get('/enquiry-options', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    sendSuccess(res, await admissionService.getEnquiryOptions(req, req.query as Record<string, unknown>))
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.use(createEntityRouter(admissionService))
 
 export default router

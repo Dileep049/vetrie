@@ -121,7 +121,6 @@ const schoolSchema = defineTenantScopedSchema(
     isSetupCompleted: { type: Boolean, default: false, index: true },
   },
   'schools',
-  [{ code: 1 }, { status: 1 }, { embedPublicKey: 1 }],
 )
 
 export const SchoolModel = model<ISchool>('School', schoolSchema)

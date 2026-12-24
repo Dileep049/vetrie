@@ -9,6 +9,7 @@ import type {
   VerificationStatus,
 } from '../types/admission'
 import { DEFAULT_TEST_SUBJECTS } from '../types/admission'
+import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
   Button, Input, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
@@ -26,10 +27,12 @@ const ACTION_TITLES: Record<StageAction, string> = {
   confirm_registration_fee: 'Confirm Registration Fee',
   send_application_link: 'Email Application Link',
   issue_application: 'Issue Application Form',
-  submit_application: 'Record Application Submission',
   verify_data: 'Verify Documents & Data',
   schedule_test: 'Schedule Admission Test',
+  reschedule_test: 'Reschedule Admission Test',
+  cancel_test: 'Cancel Admission Test',
   record_test_scores: 'Record Entrance Test Scores',
+  skip_test_to_interview: 'Schedule Interview',
   schedule_interview: 'Schedule Interview',
   record_interview: 'Record Interview Assessment',
   prepare_merit: 'Prepare Merit Evaluation',
@@ -95,6 +98,7 @@ interface StageActionDialogProps {
 export function StageActionDialog({
   open, onOpenChange, admission, action, isLoading, defaultCreName, meritWeights, onConfirm,
 }: StageActionDialogProps) {
+  const { canEditFees } = usePermissions()
   const [creAssigned, setCreAssigned] = useState('')
   const [counsellorAssigned, setCounsellorAssigned] = useState('')
 
@@ -135,18 +139,6 @@ export function StageActionDialog({
   // Application
   const [applicationIssuedVia, setApplicationIssuedVia] = useState<'email' | 'whatsapp' | 'print' | 'link'>('email')
   const [applicationDeadline, setApplicationDeadline] = useState('')
-  const [docPhoto, setDocPhoto] = useState(false)
-  const [docAcademic, setDocAcademic] = useState(false)
-  const [docTc, setDocTc] = useState(false)
-  const [docId, setDocId] = useState(false)
-  const [docAddress, setDocAddress] = useState(false)
-  const [docBirth, setDocBirth] = useState(false)
-  const [applicationAcknowledged, setApplicationAcknowledged] = useState(true)
-  const [applicationBloodGroup, setApplicationBloodGroup] = useState('')
-  const [applicationNationality, setApplicationNationality] = useState('')
-  const [applicationMotherTongue, setApplicationMotherTongue] = useState('')
-  const [applicationAadhaarNumber, setApplicationAadhaarNumber] = useState('')
-  const [applicationFormErrors, setApplicationFormErrors] = useState<string[]>([])
 
   // Verification
   const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>('verified')
@@ -226,11 +218,6 @@ export function StageActionDialog({
     setContactNotes('')
     setCounsellingNotes(admission.counselling?.notes ?? '')
     setCampusVisitAttendees(admission.campusVisitAttendees ?? '')
-    setApplicationBloodGroup(admission.bloodGroup ?? '')
-    setApplicationNationality(admission.nationality ?? '')
-    setApplicationMotherTongue(admission.motherTongue ?? '')
-    setApplicationAadhaarNumber(admission.aadhaarNumber ?? '')
-    setApplicationFormErrors([])
     setAcademicSubjectsEntered(admission.verification?.academicSubjectsEntered ?? '')
     setTopics(admission.counselling?.topicsDiscussed ?? ['Program details', 'Fee structure'])
     setInterviewerEmail(admission.interview?.interviewerEmail ?? '')
@@ -498,24 +485,6 @@ export function StageActionDialog({
           applicationLinkShared: applicationIssuedVia === 'link' || applicationIssuedVia === 'email' || applicationIssuedVia === 'whatsapp',
         }
       }
-      case 'submit_application':
-        return {
-          status: 'application_submitted',
-          applicationSubmittedAt: now,
-          applicationAcknowledged,
-          bloodGroup: applicationBloodGroup.trim(),
-          nationality: applicationNationality.trim(),
-          motherTongue: applicationMotherTongue.trim(),
-          aadhaarNumber: applicationAadhaarNumber.trim(),
-          documentsReceived: {
-            photograph: docPhoto,
-            academicRecords: docAcademic,
-            transferCertificate: docTc,
-            identityProof: docId,
-            addressProof: docAddress,
-            birthCertificate: docBirth,
-          },
-        }
       case 'verify_data':
         return {
           status: verificationStatus === 'verified' ? 'verification' : 'application_submitted',
@@ -595,6 +564,11 @@ export function StageActionDialog({
           },
         }
       }
+      case 'cancel_test':
+        return {
+          remarks: remarks.trim() || undefined,
+        }
+      case 'skip_test_to_interview':
       case 'schedule_interview':
         return {
           status: 'interview_scheduled',
@@ -699,25 +673,7 @@ export function StageActionDialog({
     }
   }
 
-  const validateApplicationForm = () => {
-    const errors: string[] = []
-    if (!applicationBloodGroup.trim()) errors.push('Blood group is required')
-    if (!applicationNationality.trim()) errors.push('Nationality is required')
-    if (!applicationMotherTongue.trim()) errors.push('Mother tongue is required')
-    if (!applicationAadhaarNumber.trim()) errors.push('Aadhaar number is required')
-    else if (!/^\d{12}$/.test(applicationAadhaarNumber.trim())) errors.push('Aadhaar must be 12 digits')
-    return errors
-  }
-
   const handleSave = () => {
-    if (action === 'submit_application') {
-      const errors = validateApplicationForm()
-      if (errors.length > 0) {
-        setApplicationFormErrors(errors)
-        return
-      }
-    }
-    setApplicationFormErrors([])
     onConfirm(buildPatch())
   }
 
@@ -840,11 +796,16 @@ export function StageActionDialog({
 
           {(action === 'record_registration_fee' || action === 'confirm_registration_fee') && (
             <>
-              <Input label="Registration Fee Amount" type="number" value={registrationFeeAmount} onChange={(e) => setRegistrationFeeAmount(e.target.value)} />
-              <Input label="Payment Date" type="date" value={registrationFeeDate} onChange={(e) => setRegistrationFeeDate(e.target.value)} />
+              {!canEditFees && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                  Fee details are managed by the Accounts Team. You have view-only access.
+                </div>
+              )}
+              <Input label="Registration Fee Amount" type="number" disabled={!canEditFees} value={registrationFeeAmount} onChange={(e) => setRegistrationFeeAmount(e.target.value)} />
+              <Input label="Payment Date" type="date" disabled={!canEditFees} value={registrationFeeDate} onChange={(e) => setRegistrationFeeDate(e.target.value)} />
               <div>
                 <label className="block text-sm font-medium mb-1.5">Payment Mode</label>
-                <Select value={registrationFeeMode} onValueChange={setRegistrationFeeMode}>
+                <Select disabled={!canEditFees} value={registrationFeeMode} onValueChange={setRegistrationFeeMode}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="upi">UPI</SelectItem>
@@ -855,11 +816,11 @@ export function StageActionDialog({
                   </SelectContent>
                 </Select>
               </div>
-              <Input label="Reference / Receipt No." value={registrationFeeReference} onChange={(e) => setRegistrationFeeReference(e.target.value)} />
+              <Input label="Reference / Receipt No." disabled={!canEditFees} value={registrationFeeReference} onChange={(e) => setRegistrationFeeReference(e.target.value)} />
               {action === 'confirm_registration_fee' && (
                 <div>
                   <label className="block text-sm font-medium mb-1.5">Issue Application Via</label>
-                  <Select value={applicationIssuedVia} onValueChange={(v) => setApplicationIssuedVia(v as typeof applicationIssuedVia)}>
+                  <Select disabled={!canEditFees} value={applicationIssuedVia} onValueChange={(v) => setApplicationIssuedVia(v as typeof applicationIssuedVia)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="email">Email (uses tenant SMTP)</SelectItem>
@@ -894,35 +855,6 @@ export function StageActionDialog({
                 </Select>
               </div>
               <Input label="Application Deadline" type="date" value={applicationDeadline} onChange={(e) => setApplicationDeadline(e.target.value)} />
-            </>
-          )}
-
-          {action === 'submit_application' && (
-            <>
-              <p className="text-sm font-medium">Application Form Details</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input label="Blood Group" value={applicationBloodGroup} onChange={(e) => setApplicationBloodGroup(e.target.value)} required placeholder="e.g. B+" />
-                <Input label="Nationality" value={applicationNationality} onChange={(e) => setApplicationNationality(e.target.value)} required />
-                <Input label="Mother Tongue" value={applicationMotherTongue} onChange={(e) => setApplicationMotherTongue(e.target.value)} required />
-                <Input label="Aadhaar Number" value={applicationAadhaarNumber} onChange={(e) => setApplicationAadhaarNumber(e.target.value)} required placeholder="12-digit number" />
-              </div>
-              {applicationFormErrors.length > 0 && (
-                <ul className="rounded-lg border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 px-3 py-2 text-sm text-[var(--color-danger)] space-y-1">
-                  {applicationFormErrors.map((error) => (
-                    <li key={error}>{error}</li>
-                  ))}
-                </ul>
-              )}
-              <p className="text-sm font-medium pt-1">Mandatory Documents Received</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <Checkbox label="Photograph" checked={docPhoto} onCheckedChange={(c) => setDocPhoto(!!c)} />
-                <Checkbox label="Academic records" checked={docAcademic} onCheckedChange={(c) => setDocAcademic(!!c)} />
-                <Checkbox label="Transfer certificate" checked={docTc} onCheckedChange={(c) => setDocTc(!!c)} />
-                <Checkbox label="Identity proof" checked={docId} onCheckedChange={(c) => setDocId(!!c)} />
-                <Checkbox label="Address proof" checked={docAddress} onCheckedChange={(c) => setDocAddress(!!c)} />
-                <Checkbox label="Birth certificate" checked={docBirth} onCheckedChange={(c) => setDocBirth(!!c)} />
-              </div>
-              <Checkbox label="Acknowledge receipt to parent" checked={applicationAcknowledged} onCheckedChange={(c) => setApplicationAcknowledged(!!c)} />
             </>
           )}
 
@@ -1129,7 +1061,7 @@ export function StageActionDialog({
             </>
           )}
 
-          {action === 'schedule_interview' && (
+          {(action === 'schedule_interview' || action === 'skip_test_to_interview') && (
             <>
               <Input label="Interview Date" type="date" value={interviewDate} onChange={(e) => setInterviewDate(e.target.value)} required />
               <Input label="Interview Time" type="time" value={interviewTime} onChange={(e) => setInterviewTime(e.target.value)} />
@@ -1234,13 +1166,18 @@ export function StageActionDialog({
 
           {(action === 'mark_fee_pending' || action === 'confirm_fee') && (
             <>
-              <Input label="First Installment Amount" type="number" value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} />
+              {!canEditFees && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                  Fee details are managed by the Accounts Team. You have view-only access.
+                </div>
+              )}
+              <Input label="First Installment Amount" type="number" disabled={!canEditFees} value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} />
               {action === 'confirm_fee' && (
                 <>
-                  <Input label="Payment Date" type="date" value={feePaidDate} onChange={(e) => setFeePaidDate(e.target.value)} />
+                  <Input label="Payment Date" type="date" disabled={!canEditFees} value={feePaidDate} onChange={(e) => setFeePaidDate(e.target.value)} />
                   <div>
                     <label className="block text-sm font-medium mb-1.5">Payment Mode</label>
-                    <Select value={feePaymentMode} onValueChange={setFeePaymentMode}>
+                    <Select disabled={!canEditFees} value={feePaymentMode} onValueChange={setFeePaymentMode}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="upi">UPI</SelectItem>
@@ -1251,7 +1188,7 @@ export function StageActionDialog({
                       </SelectContent>
                     </Select>
                   </div>
-                  <Input label="Payment Reference" value={feePaymentReference} onChange={(e) => setFeePaymentReference(e.target.value)} />
+                  <Input label="Payment Reference" disabled={!canEditFees} value={feePaymentReference} onChange={(e) => setFeePaymentReference(e.target.value)} />
                   <Input label="Allocate Class" value={allocatedClass} onChange={(e) => setAllocatedClass(e.target.value)} />
                   <Input label="Section" value={allocatedSection} onChange={(e) => setAllocatedSection(e.target.value)} />
                   <Input label="Batch" value={allocatedBatch} onChange={(e) => setAllocatedBatch(e.target.value)} />
@@ -1264,8 +1201,13 @@ export function StageActionDialog({
             </>
           )}
 
-          {(action === 'reject' || action === 'close' || action === 'waitlist') && (
-            <Textarea label="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} required />
+          {(action === 'reject' || action === 'close' || action === 'waitlist' || action === 'cancel_test') && (
+            <Textarea
+              label={action === 'cancel_test' ? 'Cancellation Reason' : 'Remarks'}
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              required
+            />
           )}
         </div>
 
@@ -1274,8 +1216,14 @@ export function StageActionDialog({
           <Button
             type="button"
             isLoading={isLoading}
-            variant={action === 'reject' || action === 'close' ? 'destructive' : 'default'}
+            variant={action === 'reject' || action === 'close' || action === 'cancel_test' ? 'destructive' : 'default'}
             disabled={
+              ((action === 'record_registration_fee' ||
+                action === 'confirm_registration_fee' ||
+                action === 'mark_fee_pending' ||
+                action === 'confirm_fee') &&
+                !canEditFees) ||
+              (action === 'cancel_test' && !remarks.trim()) ||
               (action === 'schedule_test' &&
                 (selectedExamSubjectNames().length === 0 || hasInvalidSubjectAllocations())) ||
               (action === 'record_test_scores' &&

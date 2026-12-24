@@ -20,6 +20,9 @@ logs/
 # Archives
 *.zip
 
+# Build / deploy caches
+.vercel/
+
 # OS & editor files
 .DS_Store
 .vscode/*

@@ -39,6 +39,15 @@ export interface IStaff {
   systemRole?: string
   designationCategory?: string
   academicRoles?: string[]
+  teachingSubjects?: string[]
+  eligibleGrades?: string[]
+  eligibleSections?: string[]
+  classTeacherEligible?: boolean
+  coordinatorEligible?: boolean
+  lmsInstructorEligible?: boolean
+  substituteEligible?: boolean
+  academicYears?: string[]
+  campus?: string
   lifecyclePhase?: StaffLifecyclePhase
   inductionDate?: string
   inductionTopics?: string
@@ -127,6 +136,15 @@ const staffSchema = defineSchoolScopedSchema(
     systemRole: String,
     designationCategory: String,
     academicRoles: { type: [String], default: [] },
+    teachingSubjects: { type: [String], default: [] },
+    eligibleGrades: { type: [String], default: [] },
+    eligibleSections: { type: [String], default: [] },
+    classTeacherEligible: Boolean,
+    coordinatorEligible: Boolean,
+    lmsInstructorEligible: Boolean,
+    substituteEligible: Boolean,
+    academicYears: { type: [String], default: [] },
+    campus: String,
     lifecyclePhase: { type: String, default: 'lifecycle', index: true },
     inductionDate: String,
     inductionTopics: String,
@@ -192,7 +210,7 @@ const staffSchema = defineSchoolScopedSchema(
     reportingManagerName: String,
   },
   'staff',
-  [{ status: 1 }, { department: 1 }, { lifecyclePhase: 1 }],
+  [{ department: 1 }],
 )
 
 export const StaffModel = model<IStaff>('Staff', staffSchema)

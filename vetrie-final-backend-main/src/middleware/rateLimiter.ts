@@ -17,6 +17,7 @@ let _globalLimiter: RateLimitRequestHandler | null = null
 let _authLimiter: RateLimitRequestHandler | null = null
 let _apiLimiter: RateLimitRequestHandler | null = null
 let _publicEnquiryLimiter: RateLimitRequestHandler | null = null
+let _publicApplicationLimiter: RateLimitRequestHandler | null = null
 
 export function getGlobalLimiter(): RateLimitRequestHandler {
   if (!_globalLimiter) {
@@ -102,6 +103,26 @@ export function getPublicEnquiryLimiter(): RateLimitRequestHandler {
     })
   }
   return _publicEnquiryLimiter
+}
+
+export function getPublicApplicationLimiter(): RateLimitRequestHandler {
+  if (!_publicApplicationLimiter) {
+    _publicApplicationLimiter = rateLimit({
+      windowMs: env.RATE_LIMIT_WINDOW_MS,
+      max: 60,
+      standardHeaders: true,
+      legacyHeaders: false,
+      store: createStore('public-application'),
+      keyGenerator: (req) => {
+        const token = typeof req.params?.token === 'string' && req.params.token
+          ? req.params.token
+          : 'no-token'
+        return `${req.ip ?? 'ip'}:${token}`
+      },
+      message: { success: false, data: null, message: 'Too many application requests. Please wait a moment and try again.' },
+    })
+  }
+  return _publicApplicationLimiter
 }
 
 /** @deprecated Use getGlobalLimiter() — kept for any direct imports */

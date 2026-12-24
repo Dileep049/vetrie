@@ -9,7 +9,17 @@ import { SchoolModel } from '../models/School.js'
 import { User } from '../models/User.js'
 import { Role } from '../models/Role.js'
 import { withTimestamps } from '../models/base.js'
-import { AppError, parseListQuery, paginate, searchFilter, sortItems } from '../utils/response.js'
+import { AppError, parseListQuery, paginate, sortItems } from '../utils/response.js'
+import {
+  matchesDateExact,
+  matchesEmployeeType,
+  matchesIdExact,
+  matchesPhone,
+  matchesSelectExact,
+  matchesTextPartial,
+  resolveAllowlistedSearchBy,
+} from '../utils/fieldSearch.js'
+import { getHrFilterOptions } from './hrFilterOptions.service.js'
 import { cacheDelPattern } from '../config/redis.js'
 import { logger } from '../config/logger.js'
 import { env } from '../config/env.js'
@@ -215,18 +225,106 @@ function assertCanPerformAction(req: AuthRequest, action: string) {
   }
 }
 
+const HR_PIPELINE_SEARCH_FIELDS = new Set([
+  'all',
+  'requisitionNumber',
+  'employeeId',
+  'staffName',
+  'department',
+  'designation',
+  'phone',
+  'email',
+  'employeeType',
+  'joiningDate',
+  'status',
+])
+
 export const hrRequisitionService = {
+  async getFilterOptions(req: AuthRequest) {
+    return getHrFilterOptions(req)
+  },
+
   async list(req: AuthRequest) {
     const tenantFilter = buildTenantFilter(req)
-    const { page, limit, search, sortBy, sortOrder, status, extra } = parseListQuery(req.query as Record<string, unknown>)
+    const { page, limit, search, searchBy: rawSearchBy, sortBy, sortOrder, status, extra } = parseListQuery(
+      req.query as Record<string, unknown>,
+    )
     const filter: Record<string, unknown> = { ...tenantFilter }
-    if (status) filter.status = status
+    if (status === 'active') {
+      filter.status = {
+        $in: [
+          'hod_raised',
+          'principal_review',
+          'hr_initiated',
+          'job_posted',
+          'screening',
+          'interview',
+          'final_selection',
+          'offer_released',
+          'offer_accepted',
+          'onboarding',
+          'on_hold',
+        ],
+      }
+    } else if (status) {
+      filter.status = status
+    }
     if (extra.department) filter.department = extra.department
 
-    let items = await HrRequisitionModel.find(filter).lean()
-    items = searchFilter(items as unknown as Record<string, unknown>[], search, SEARCH_KEYS) as typeof items
+    let items = (await HrRequisitionModel.find(filter).lean()) as unknown as Record<string, unknown>[]
+    if (search) {
+      const q = search.toLowerCase()
+      const searchBy = resolveAllowlistedSearchBy(rawSearchBy ?? req.query.searchBy, HR_PIPELINE_SEARCH_FIELDS)
+      items = items.filter((r) => {
+        const candidates = Array.isArray(r.candidates) ? (r.candidates as Array<Record<string, unknown>>) : []
+        switch (searchBy) {
+          case 'requisitionNumber':
+          case 'employeeId':
+            return matchesIdExact(r.requisitionNumber, q) || matchesIdExact(r.employeeId, q)
+          case 'staffName':
+            return (
+              matchesTextPartial(r.selectedCandidateName, q) ||
+              matchesTextPartial(r.raisedByName, q) ||
+              matchesTextPartial(r.recruiterName, q) ||
+              candidates.some((c) => matchesTextPartial(c.name, q))
+            )
+          case 'department':
+            return matchesSelectExact(r.department, q)
+          case 'designation':
+            return matchesSelectExact(r.designation, q)
+          case 'phone':
+            return candidates.some((c) => matchesPhone(c.phone, q))
+          case 'email':
+            return matchesTextPartial(r.offerEmailTo, q) || candidates.some((c) => matchesTextPartial(c.email, q))
+          case 'employeeType':
+            return matchesEmployeeType(undefined, r.employmentType, undefined, q)
+          case 'joiningDate':
+            return (
+              matchesDateExact(r.offerJoiningDate, q) ||
+              matchesDateExact(r.onboardingDate, q) ||
+              matchesDateExact(r.requiredByDate, q)
+            )
+          case 'status':
+            return matchesSelectExact(r.status, q)
+          default:
+            return (
+              matchesTextPartial(r.requisitionNumber, q) ||
+              matchesTextPartial(r.employeeId, q) ||
+              matchesTextPartial(r.department, q) ||
+              matchesTextPartial(r.designation, q) ||
+              matchesTextPartial(r.raisedByName, q) ||
+              matchesTextPartial(r.selectedCandidateName, q) ||
+              matchesTextPartial(r.recruiterName, q) ||
+              matchesTextPartial(r.offerEmailTo, q) ||
+              candidates.some(
+                (c) => matchesTextPartial(c.name, q) || matchesPhone(c.phone, q) || matchesTextPartial(c.email, q),
+              )
+            )
+        }
+      })
+    }
     const order: 'asc' | 'desc' = sortOrder === 'asc' ? 'asc' : 'desc'
-    const sorted = sortItems(items as unknown as Record<string, unknown>[], sortBy, order)
+    const sorted = sortItems(items, sortBy, order)
     return paginate(sorted, page, limit)
   },
 

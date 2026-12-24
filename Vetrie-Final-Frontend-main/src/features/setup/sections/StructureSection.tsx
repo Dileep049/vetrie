@@ -15,13 +15,13 @@ import {
   useStaffOptions,
 } from '../hooks/useSetupData'
 import { resourceService, setupService } from '../services/setupService'
-import { Field, NativeSelect, Panel, PrerequisiteNotice, StaffSelect, StepIntro, TextInput } from '../components/fields'
+import { Field, NativeSelect, Panel, PrerequisiteNotice, SectionErrorState, StaffSelect, StepIntro, TextInput } from '../components/fields'
 import { CustomFieldsRenderer } from '../components/CustomFieldsRenderer'
 import { BulkImportModal, type BulkColumnDef } from '../components/BulkImportModal'
 import { QuickCreateStaffDialog } from '../components/QuickCreateStaffDialog'
-import { useDraft, useSaveRunner, useSectionController } from '../components/SectionController'
+import { useDraft, useSaveRunner, useSectionController } from '../components/sectionControllerHooks'
 import { isTemp, sectionShortName, staffName, syncCollection, tempId } from '../utils/setupUtils'
-import { gradesForKind } from './ProfileSection'
+import { gradesForKind } from '../utils/divisionUtils'
 import type { CapacityMode, CatalogItem, Division, Grade, Section } from '../types'
 
 interface StructureDraft {
@@ -137,7 +137,7 @@ export function StructureSection() {
     }
   }, [profileQ.data, divisionsQ.data, gradesQ.data, catalogQ.data, divisions])
 
-  const { draft, setDraft, dirty, reload } = useDraft(source, 'structure')
+  const { draft, setDraft, dirty, reload, discard } = useDraft(source, 'structure')
   const run = useSaveRunner(reload)
   const hasUnsaved = !!draft?.grades.some((g) => isTemp(g.id))
 
@@ -234,7 +234,24 @@ export function StructureSection() {
       }, 'Structure saved & HR Teaching Staff synced'),
     dirty || hasUnsaved,
     draft,
+    discard,
   )
+
+  if (profileQ.isError || divisionsQ.isError || gradesQ.isError || catalogQ.isError) {
+    return (
+      <SectionErrorState
+        title="Could not load school structure"
+        error={profileQ.error ?? divisionsQ.error ?? gradesQ.error ?? catalogQ.error}
+        isRetrying={profileQ.isFetching || divisionsQ.isFetching || gradesQ.isFetching || catalogQ.isFetching}
+        onRetry={() => {
+          void profileQ.refetch()
+          void divisionsQ.refetch()
+          void gradesQ.refetch()
+          void catalogQ.refetch()
+        }}
+      />
+    )
+  }
 
   if (!draft) return <PageLoader />
 

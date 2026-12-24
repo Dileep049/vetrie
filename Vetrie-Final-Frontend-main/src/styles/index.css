@@ -132,6 +132,26 @@ body {
   }
 }
 
+/* Shared continuous GPU-accelerated pan + subtle zoom animation for campus banner images */
+@keyframes vetrieaCampusBannerMotion {
+  0% {
+    transform: translate3d(-2.8%, 0, 0) scale(1.09);
+  }
+  50% {
+    transform: translate3d(2.8%, 0, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-2.8%, 0, 0) scale(1.09);
+  }
+}
+
+.vetriea-banner-motion {
+  animation: vetrieaCampusBannerMotion 8s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
@@ -174,8 +194,10 @@ body {
     scroll-behavior: auto;
   }
   .skeleton-shimmer,
-  .animate-fade-up {
-    animation: none;
+  .animate-fade-up,
+  .vetriea-banner-motion {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

@@ -20,16 +20,27 @@ export function MonthCalendar({
 }: MonthCalendarProps) {
   const monthLabel = new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' })
 
-  const eventDates = useMemo(() => {
-    const set = new Set<string>()
+  const eventCategoriesByDate = useMemo(() => {
+    const map = new Map<string, Set<'event' | 'meeting' | 'holiday'>>()
     events.forEach((e) => {
-      const start = new Date(e.startDate)
-      const end = new Date(e.endDate)
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        set.add(d.toISOString().split('T')[0])
+      const cat: 'event' | 'meeting' | 'holiday' =
+        e.category ?? (e.type === 'holiday' ? 'holiday' : e.type === 'meeting' ? 'meeting' : 'event')
+      const startStr = String(e.startDate || '').slice(0, 10)
+      const endStr = String(e.endDate || startStr).slice(0, 10)
+      const [sy, sm, sd] = startStr.split('-').map(Number)
+      const [ey, em, ed] = endStr.split('-').map(Number)
+      if (!sy || !sm || !sd || !ey || !em || !ed) return
+      const startUtc = Date.UTC(sy, sm - 1, sd)
+      const endUtc = Date.UTC(ey, em - 1, ed)
+      for (let t = startUtc; t <= endUtc; t += 86_400_000) {
+        const dt = new Date(t)
+        const dKey = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+        const s = map.get(dKey) ?? new Set()
+        s.add(cat)
+        map.set(dKey, s)
       }
     })
-    return set
+    return map
   }, [events])
 
   const days = useMemo(() => {
@@ -71,7 +82,7 @@ export function MonthCalendar({
           if (!date) return <div key={`pad-${i}`} />
           const isSelected = date === selectedDate
           const isToday = date === today
-          const hasEvent = eventDates.has(date)
+          const cats = eventCategoriesByDate.get(date)
           const dayNum = parseInt(date.split('-')[2], 10)
 
           return (
@@ -80,16 +91,24 @@ export function MonthCalendar({
               type="button"
               onClick={() => onSelectDate(date)}
               className={`
-                relative flex flex-col items-center justify-center rounded-lg p-2 text-sm transition-colors
+                relative flex flex-col items-center justify-center rounded-lg p-2 text-sm transition-colors cursor-pointer
                 ${isSelected ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[var(--color-muted)]/10'}
                 ${isToday && !isSelected ? 'ring-2 ring-[var(--color-primary)] ring-offset-1' : ''}
               `}
             >
               {dayNum}
-              {hasEvent && (
-                <span
-                  className={`absolute bottom-1 h-1 w-1 rounded-full ${isSelected ? 'bg-white' : 'bg-[var(--color-primary)]'}`}
-                />
+              {cats && cats.size > 0 && (
+                <span className="absolute bottom-1 flex items-center gap-0.5">
+                  {cats.has('event') && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-teal-600'}`} />
+                  )}
+                  {cats.has('meeting') && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-blue-100' : 'bg-blue-600'}`} />
+                  )}
+                  {cats.has('holiday') && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-orange-100' : 'bg-orange-600'}`} />
+                  )}
+                </span>
               )}
             </button>
           )

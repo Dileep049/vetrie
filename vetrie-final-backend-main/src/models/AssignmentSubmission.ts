@@ -44,7 +44,6 @@ const schema = defineSchoolScopedSchema(
     gradedAt: String,
   },
   'assignment_submissions',
-  [{ assignmentId: 1, studentId: 1 }],
 )
 
 schema.index({ assignmentId: 1, studentId: 1 }, { unique: true })

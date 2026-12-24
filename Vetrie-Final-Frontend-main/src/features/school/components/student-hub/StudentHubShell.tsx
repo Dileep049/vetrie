@@ -1,25 +1,13 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useStudentProfile } from '../../hooks/useSchool'
+import type { StudentAccessActions, StudentProfileSectionKey } from '../../types/student'
 import { StudentStatusBadge } from '../StatusBadges'
 import { StudentHubProvider } from './StudentHubContext'
+import { STUDENT_HUB_TABS } from './studentHubTabs'
 import { Button, EditProfileButton, UserAvatar } from '@/components/ui'
 import { cn } from '@/utils/cn'
-
-export const STUDENT_HUB_TABS = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'enrollment', label: 'Academic Enrollment' },
-  { id: 'documents', label: 'Documents' },
-  { id: 'tracking', label: 'Academic Tracking' },
-  { id: 'communication', label: 'Communication' },
-  { id: 'discipline', label: 'Discipline & Behaviour' },
-  { id: 'health', label: 'Health' },
-  { id: 'finance', label: 'Finance' },
-  { id: 'status', label: 'Status' },
-] as const
-
-export type StudentHubTabId = typeof STUDENT_HUB_TABS[number]['id']
 
 interface Props {
   studentId: string
@@ -48,9 +36,30 @@ export function StudentHubShell({
 
   const { data, isLoading, isError, refetch } = useStudentProfile(studentId)
   const student = data?.student
+  const sectionPermissions = data?.sectionPermissions
+
+  const canSection = useCallback(
+    (section: StudentProfileSectionKey, action: keyof StudentAccessActions = 'view') => {
+      if (!sectionPermissions) {
+        if (action === 'edit' || action === 'create' || action === 'delete') {
+          return Boolean(canUpdate && !readOnly)
+        }
+        return true
+      }
+      return Boolean(sectionPermissions[section]?.actions?.[action])
+    },
+    [sectionPermissions, canUpdate, readOnly],
+  )
+
+  const visibleTabs = useMemo(() => {
+    if (!sectionPermissions) return STUDENT_HUB_TABS
+    return STUDENT_HUB_TABS.filter((t) => canSection(t.section, 'view'))
+  }, [sectionPermissions, canSection])
 
   const hubValue = useMemo(() => {
-    const canViewEmergencyHealth = Boolean(data?.canViewEmergencyHealth)
+    const canViewEmergencyHealth = Boolean(
+      data?.canViewEmergencyHealth || data?.healthFieldPermissions?.emergencyMedical,
+    )
     const canViewFullHealth = Boolean(data?.canViewFullHealth)
     const canManageHealth = Boolean(data?.canManageHealth) && canUpdate && !readOnly
     return {
@@ -65,11 +74,13 @@ export function StudentHubShell({
       canViewEmergencyHealth,
       canViewFullHealth,
       canManageHealth,
+      sectionPermissions,
+      canSection,
       readOnly,
     }
   }, [
     studentId, basePath, data, isLoading, isError, refetch,
-    canUpdate, canManageSensitive, readOnly,
+    canUpdate, canManageSensitive, sectionPermissions, canSection, readOnly,
   ])
 
   useEffect(() => {
@@ -113,13 +124,13 @@ export function StudentHubShell({
                 </span>
               )}
             </div>
-            {canUpdate && !readOnly && onEdit && student && (
+            {canUpdate && !readOnly && canSection('personal', 'edit') && onEdit && student && (
               <EditProfileButton size="sm" onClick={onEdit} />
             )}
           </div>
 
           <nav className="mt-4 flex gap-1.5 overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-1">
-            {STUDENT_HUB_TABS.map((item) => (
+            {visibleTabs.map((item) => (
               <NavLink
                 key={item.id}
                 to={`${basePath}/${item.id}`}

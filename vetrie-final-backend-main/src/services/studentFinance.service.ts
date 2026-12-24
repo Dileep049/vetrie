@@ -15,10 +15,24 @@ import {
 } from '../models/Student.js'
 import { AppError } from '../utils/response.js'
 import { cacheDelPattern } from '../config/redis.js'
-import { studentAuthService } from './studentAuth.service.js'
+import { assertAccountsTeam, isAccountsTeamMember } from '../utils/accountsAuth.js'
+import {
+  evaluateSectionAccess,
+  recordStudentAccessAudit,
+} from './studentAccessSecurity.service.js'
 
-const FINANCE_VIEW_ROLES = new Set(['admin', 'principal', 'hr', 'hod', 'accounts', 'accountant', 'super_admin'])
-const FINANCE_MANAGE_ROLES = new Set(['admin', 'principal', 'accounts', 'accountant', 'super_admin'])
+const FINANCE_VIEW_ROLES = new Set([
+  'admin',
+  'principal',
+  'hr',
+  'hod',
+  'accounts',
+  'accountant',
+  'super_admin',
+  'crm',
+  'cre',
+  'counsellor',
+])
 
 const SCHOLARSHIP_TYPES = new Set<StudentScholarshipType>(['merit', 'need_based', 'sports', 'other'])
 const SCHOLARSHIP_STATUSES = new Set<StudentScholarshipStatus>(['active', 'pending', 'expired', 'revoked'])
@@ -36,10 +50,8 @@ export function canViewFinance(req: AuthRequest): boolean {
   return false
 }
 
-export function canManageFinance(req: AuthRequest): boolean {
-  const role = req.user?.role
-  if (!role) return false
-  return FINANCE_MANAGE_ROLES.has(role)
+export async function canManageFinance(req: AuthRequest): Promise<boolean> {
+  return isAccountsTeamMember(req)
 }
 
 async function invalidateCaches() {
@@ -104,18 +116,36 @@ function admissionScholarshipHints(admission: Record<string, unknown> | null) {
   }
 }
 
-async function loadStudent(req: AuthRequest, studentId: string) {
-  await studentAuthService.assertStudentProfileAccess(req, studentId)
-  if (!canViewFinance(req)) {
-    throw new AppError(403, 'You do not have permission to view finance information')
-  }
+async function loadStudent(
+  req: AuthRequest,
+  studentId: string,
+  action: 'view' | 'create' | 'edit' | 'delete' = 'view',
+) {
   const tenantFilter = buildTenantFilter(req)
   const student = await StudentModel.findOne({ id: studentId, ...tenantFilter })
   if (!student) throw new AppError(404, 'Student not found')
+  const check = await evaluateSectionAccess(req, {
+    section: 'finance',
+    action,
+    student: student.toObject() as IStudent,
+  })
+  if (!check.allowed) {
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_finance',
+      profileSection: 'finance',
+      action: 'permission_denied',
+      granted: false,
+      reason: check.reason,
+    })
+    throw new AppError(403, check.reason || 'You do not have permission to view finance information')
+  }
   return { student, tenantFilter }
 }
 
-function buildFinancePayload(
+async function buildFinancePayload(
   student: IStudent,
   payments: ReturnType<typeof mapFeePayment>[],
   linkedFeePlan: ReturnType<typeof mapFeeStructure> | null,
@@ -143,7 +173,7 @@ function buildFinancePayload(
     scholarships,
     refunds,
     admissionScholarshipHints: admissionHints,
-    canManageFinance: canManageFinance(req),
+    canManageFinance: await canManageFinance(req),
     feesModulePath: '/fees',
   }
 }
@@ -153,7 +183,16 @@ export const studentFinanceService = {
   canManageFinance,
 
   async getFinance(req: AuthRequest, studentId: string) {
-    const { student, tenantFilter } = await loadStudent(req, studentId)
+    const { student, tenantFilter } = await loadStudent(req, studentId, 'view')
+    await recordStudentAccessAudit(req, {
+      tenantId: student.tenantId,
+      schoolId: student.schoolId,
+      studentId: student.id,
+      module: 'student_finance',
+      profileSection: 'finance',
+      action: 'view',
+      granted: true,
+    })
 
     const [paymentsRaw, admission] = await Promise.all([
       FeePaymentModel.find({ studentId, ...tenantFilter }).sort({ dueDate: 1, createdAt: -1 }).lean(),
@@ -196,10 +235,8 @@ export const studentFinanceService = {
   },
 
   async linkFeePlan(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
-    if (!canManageFinance(req)) {
-      throw new AppError(403, 'You do not have permission to manage student finance')
-    }
-    const { student, tenantFilter } = await loadStudent(req, studentId)
+    await assertAccountsTeam(req, 'Only authorized Accounts Team members can assign or change fee plans.')
+    const { student, tenantFilter } = await loadStudent(req, studentId, 'edit')
 
     const feePlanId = body.feePlanId === null || body.feePlanId === ''
       ? undefined
@@ -217,10 +254,8 @@ export const studentFinanceService = {
   },
 
   async upsertScholarship(req: AuthRequest, studentId: string, body: Record<string, unknown>, scholarshipId?: string) {
-    if (!canManageFinance(req)) {
-      throw new AppError(403, 'You do not have permission to manage scholarships')
-    }
-    const { student } = await loadStudent(req, studentId)
+    await assertAccountsTeam(req, 'Only authorized Accounts Team members can manage scholarships or concessions.')
+    const { student } = await loadStudent(req, studentId, scholarshipId ? 'edit' : 'create')
 
     const name = String(body.name || '').trim()
     const type = String(body.type || 'other') as StudentScholarshipType
@@ -277,10 +312,8 @@ export const studentFinanceService = {
   },
 
   async deleteScholarship(req: AuthRequest, studentId: string, scholarshipId: string) {
-    if (!canManageFinance(req)) {
-      throw new AppError(403, 'You do not have permission to manage scholarships')
-    }
-    const { student } = await loadStudent(req, studentId)
+    await assertAccountsTeam(req, 'Only authorized Accounts Team members can remove scholarships or concessions.')
+    const { student } = await loadStudent(req, studentId, 'delete')
     const scholarships = (student.scholarships || []).filter((s) => s.id !== scholarshipId)
     if (scholarships.length === (student.scholarships || []).length) {
       throw new AppError(404, 'Scholarship not found')
@@ -292,10 +325,8 @@ export const studentFinanceService = {
   },
 
   async addRefund(req: AuthRequest, studentId: string, body: Record<string, unknown>) {
-    if (!canManageFinance(req)) {
-      throw new AppError(403, 'You do not have permission to record refunds')
-    }
-    const { student, tenantFilter } = await loadStudent(req, studentId)
+    await assertAccountsTeam(req, 'Only authorized Accounts Team members can record fee refunds.')
+    const { student, tenantFilter } = await loadStudent(req, studentId, 'create')
 
     const amount = Number(body.amount)
     const reason = String(body.reason || '').trim()
@@ -328,10 +359,8 @@ export const studentFinanceService = {
   },
 
   async updateRefund(req: AuthRequest, studentId: string, refundId: string, body: Record<string, unknown>) {
-    if (!canManageFinance(req)) {
-      throw new AppError(403, 'You do not have permission to update refunds')
-    }
-    const { student } = await loadStudent(req, studentId)
+    await assertAccountsTeam(req, 'Only authorized Accounts Team members can approve or update fee refunds.')
+    const { student } = await loadStudent(req, studentId, 'edit')
     const refunds = [...(student.refunds || [])]
     const index = refunds.findIndex((r) => r.id === refundId)
     if (index < 0) throw new AppError(404, 'Refund not found')

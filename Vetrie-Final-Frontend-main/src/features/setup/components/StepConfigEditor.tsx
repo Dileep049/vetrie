@@ -2,25 +2,8 @@ import { ArrowDown, ArrowUp, Lock, Unlock } from 'lucide-react'
 import { Button, Switch } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { STEP_REGISTRY } from '../registry'
-import { SETUP_STEP_IDS, type SetupStepConfig, type SetupStepId } from '../types'
-
-/** Fills in missing steps and normalizes order indices without forcing hardcoded locks. */
-export function completeSteps(steps: SetupStepConfig[]): SetupStepConfig[] {
-  const byId = new Map(steps.map((s) => [s.id, s]))
-  return SETUP_STEP_IDS.map((id, i) => {
-    const existing = byId.get(id)
-    return existing
-      ? { ...existing, locked: Boolean(existing.locked) }
-      : { id, enabled: true, required: !['campus', 'workload'].includes(id), locked: false, order: i }
-  })
-    .sort((a, b) => a.order - b.order)
-    .map((s, order) => ({ ...s, order }))
-}
-
-/** Kept for compatibility with SetupTemplatesPage; reordering and locking are unrestricted. */
-export function stepConfigProblems(_steps: SetupStepConfig[]): string[] {
-  return []
-}
+import { completeSteps } from '../utils/stepConfig'
+import type { SetupStepConfig, SetupStepId } from '../types'
 
 export function StepConfigEditor({
   steps,

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { useStudentHub } from './StudentHubContext'
+import { useStudentHub } from './hubContext'
 import { useStudentStatus, useStudentStatusMutations } from '../../hooks/useSchool'
 import { StudentStatusBadge } from '../StatusBadges'
 import {
   STUDENT_STATUS_ACTION_LABELS,
   type StudentStatusAction,
 } from '../../types/student'
-import { Section, Field, formatDate } from './shared'
+import { formatDate } from '@/features/super-admin/utils/formatters'
+import { Section, Field } from './shared'
 import {
   Button, Input, Textarea,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,

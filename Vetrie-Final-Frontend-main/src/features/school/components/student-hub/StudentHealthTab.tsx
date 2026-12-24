@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trash2 } from 'lucide-react'
-import { useStudentHub } from './StudentHubContext'
+import { useStudentHub } from './hubContext'
 import { useStudentHealth, useStudentHealthMutations } from '../../hooks/useSchool'
 import { schoolService } from '../../services/schoolService'
-import { Section, Field, formatDate } from './shared'
-import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { formatDate } from '@/features/super-admin/utils/formatters'
+import { Section, Field } from './shared'
 import { IMAGE_INPUT_ACCEPT, readDocumentOrImageAsDataUrl } from '@/utils/fileToDataUrl'
 import {
   Button, Input, Textarea,
@@ -25,12 +25,15 @@ export function StudentHealthTab() {
     canViewEmergencyHealth,
     canViewFullHealth,
     canManageHealth,
+    canSection,
     readOnly,
     basePath,
   } = useStudentHub()
 
+  const canReadHealth = canSection('health', 'view') || canViewEmergencyHealth
+
   const { data: health, isLoading, isError, refetch } = useStudentHealth(
-    canViewEmergencyHealth ? studentId : null,
+    canReadHealth ? studentId : null,
   )
   const {
     updateSummary,
@@ -77,7 +80,7 @@ export function StudentHealthTab() {
     setMedicalNotes(health.summary.medicalNotes || '')
   }, [health?.summary])
 
-  if (!canViewEmergencyHealth) {
+  if (!canReadHealth) {
     return (
       <p className="text-sm text-[var(--color-muted)]">
         You do not have permission to view health information for this student.
@@ -98,9 +101,14 @@ export function StudentHealthTab() {
     )
   }
 
-  const canEdit = canManageHealth && !readOnly
-  const showFullSections = canViewFullHealth
-  const showStudentSections = canViewFullHealth || readOnly
+  const fp = health.fieldPermissions
+  const canEdit = Boolean((canManageHealth || fp?.canEdit || canSection('health', 'edit')) && !readOnly)
+  const canCreateRecords = Boolean((canManageHealth || fp?.canEdit || canSection('health', 'create')) && !readOnly)
+  const canDeleteRecords = Boolean((canManageHealth || fp?.canEdit || canSection('health', 'delete')) && !readOnly)
+  const showFullSections = Boolean(canViewFullHealth || fp?.medicalHistory)
+  const showVacc = Boolean(fp ? fp.vaccinations : (canViewFullHealth || readOnly))
+  const showCheckups = Boolean(fp ? fp.checkups : (canViewFullHealth || readOnly))
+  const showMedicalRecords = Boolean(fp ? fp.medicalHistory : canViewFullHealth)
 
   const saveSummary = () => {
     updateSummary.mutate({
@@ -196,6 +204,7 @@ export function StudentHealthTab() {
         {
           imageBase64: payload.imageBase64,
           mimeType: payload.mimeType,
+          studentId,
         },
         setAttachmentProgress,
       )
@@ -208,6 +217,18 @@ export function StudentHealthTab() {
     } finally {
       setUploadingAttachment(false)
       setAttachmentProgress(0)
+    }
+  }
+
+  const openProtectedAttachment = async (attachmentUrl: string) => {
+    try {
+      const blob = await schoolService.fetchHealthAttachmentBlob(studentId, attachmentUrl)
+      const objectUrl = URL.createObjectURL(blob)
+      window.open(objectUrl, '_blank', 'noopener,noreferrer')
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to open attachment'
+      toast.error(msg)
     }
   }
 
@@ -243,20 +264,41 @@ export function StudentHealthTab() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <Field label="Blood group" value={health.summary.bloodGroup} />
-            <Field label="Allergies" value={health.summary.allergies} />
-            {showFullSections && (
+            {(fp ? (fp.bloodGroup || fp.emergencyMedical) : true) && (
+              <Field label="Blood group" value={health.summary.bloodGroup} />
+            )}
+            {(fp ? (fp.allergies || fp.emergencyMedical) : true) && (
+              <Field label="Allergies" value={health.summary.allergies} />
+            )}
+            {fp?.emergencyMedical && health.summary.emergencyAlert && (
+              <Field label="Emergency Alert" value={health.summary.emergencyAlert} />
+            )}
+            {(fp ? fp.medications : showFullSections) && (
+              <Field label="Medications" value={health.summary.medications} />
+            )}
+            {(fp ? fp.medicalHistory : showFullSections) && (
               <>
-                <Field label="Medications" value={health.summary.medications} />
                 <Field label="Special needs" value={health.summary.specialNeeds} />
-                <Field label="Medical notes" value={health.summary.medicalNotes} />
+                <Field label="Medical conditions" value={health.summary.medicalConditions} />
               </>
+            )}
+            {fp?.disabilityInfo && (
+              <Field label="Disability info" value={health.summary.disabilityInfo} />
+            )}
+            {fp?.doctorHospitalDetails && (
+              <>
+                <Field label="Doctor name" value={health.summary.doctorName} />
+                <Field label="Hospital" value={health.summary.hospitalName} />
+              </>
+            )}
+            {(fp ? fp.confidentialMedicalNotes : showFullSections) && (
+              <Field label="Medical notes" value={health.summary.confidentialMedicalNotes || health.summary.medicalNotes} />
             )}
           </div>
         )}
       </Section>
 
-      {showStudentSections && (
+      {showVacc && (
         <Section title="Vaccination records">
           {health.vaccinations.length === 0 ? (
             <p className="text-sm text-[var(--color-muted)]">No vaccinations recorded.</p>
@@ -273,7 +315,7 @@ export function StudentHealthTab() {
                     </p>
                     {v.notes && <p className="mt-1">{v.notes}</p>}
                   </div>
-                  {canEdit && (
+                  {canDeleteRecords && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -287,7 +329,7 @@ export function StudentHealthTab() {
               ))}
             </div>
           )}
-          {canEdit && (
+          {canCreateRecords && (
             <div className="mt-4 space-y-3 border-t border-[var(--color-border)] pt-4">
               <p className="text-xs font-medium text-[var(--color-muted)]">Add vaccination</p>
               <div className="grid grid-cols-2 gap-3">
@@ -304,7 +346,7 @@ export function StudentHealthTab() {
         </Section>
       )}
 
-      {showStudentSections && (
+      {showCheckups && (
         <Section title="Health check-ups">
           {health.checkups.length === 0 ? (
             <p className="text-sm text-[var(--color-muted)]">No check-ups recorded.</p>
@@ -323,13 +365,17 @@ export function StudentHealthTab() {
                     {c.recommendations && (
                       <p className="text-xs text-[var(--color-muted)] mt-1">Recommendations: {c.recommendations}</p>
                     )}
-                    {c.attachmentUrl && (
-                      <a href={resolveUploadUrl(c.attachmentUrl)} target="_blank" rel="noreferrer" className="text-xs text-[var(--color-primary)] underline mt-1 inline-block">
+                    {c.attachmentUrl && (!fp || fp.medicalCertificates) && (
+                      <button
+                        type="button"
+                        onClick={() => c.attachmentUrl && openProtectedAttachment(c.attachmentUrl)}
+                        className="text-xs text-[var(--color-primary)] underline mt-1 inline-block"
+                      >
                         View attachment
-                      </a>
+                      </button>
                     )}
                   </div>
-                  {canEdit && (
+                  {canDeleteRecords && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -343,7 +389,7 @@ export function StudentHealthTab() {
               ))}
             </div>
           )}
-          {canEdit && (
+          {canCreateRecords && (
             <div className="mt-4 space-y-3 border-t border-[var(--color-border)] pt-4">
               <p className="text-xs font-medium text-[var(--color-muted)]">Add check-up</p>
               <div className="grid grid-cols-2 gap-3">
@@ -371,7 +417,7 @@ export function StudentHealthTab() {
         </Section>
       )}
 
-      {showFullSections && (
+      {showMedicalRecords && (
         <Section title="Medical records">
           {health.medicalRecords.length === 0 ? (
             <p className="text-sm text-[var(--color-muted)]">No medical records.</p>
@@ -394,13 +440,17 @@ export function StudentHealthTab() {
                     {r.treatment && (
                       <p className="text-xs mt-1"><span className="font-medium">Treatment:</span> {r.treatment}</p>
                     )}
-                    {r.attachmentUrl && (
-                      <a href={resolveUploadUrl(r.attachmentUrl)} target="_blank" rel="noreferrer" className="text-xs text-[var(--color-primary)] underline mt-1 inline-block">
+                    {r.attachmentUrl && (!fp || fp.medicalCertificates) && (
+                      <button
+                        type="button"
+                        onClick={() => r.attachmentUrl && openProtectedAttachment(r.attachmentUrl)}
+                        className="text-xs text-[var(--color-primary)] underline mt-1 inline-block"
+                      >
                         View attachment
-                      </a>
+                      </button>
                     )}
                   </div>
-                  {canEdit && (
+                  {canDeleteRecords && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -414,7 +464,7 @@ export function StudentHealthTab() {
               ))}
             </div>
           )}
-          {canEdit && (
+          {canCreateRecords && (
             <div className="mt-4 space-y-3 border-t border-[var(--color-border)] pt-4">
               <p className="text-xs font-medium text-[var(--color-muted)]">Add medical record</p>
               <div className="grid grid-cols-2 gap-3">

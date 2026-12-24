@@ -44,6 +44,7 @@ export const DEFAULT_SETUP_STEPS: SetupStepConfig[] = SETUP_STEP_IDS.map((id, or
 
 export const CATALOG_LIST_KEYS = [
   'syllabuses',
+  'previousBoards',
   'divisionKinds',
   'departmentPresets',
   'designations',
@@ -238,6 +239,20 @@ export function resolveDesignationSpec(designation?: string | null) {
 export function platformDefaultCatalog(): CatalogLists {
   return {
     syllabuses: items('syl', ['CBSE', 'ICSE', 'State', 'IGCSE', 'IBDP']),
+    previousBoards: items('pbd', [
+      { label: 'CBSE', code: 'CBSE' },
+      { label: 'CISCE (ICSE / ISC)', code: 'CISCE' },
+      { label: 'Andhra Pradesh State Board', code: 'AP-STATE' },
+      { label: 'Telangana State Board', code: 'TS-STATE' },
+      { label: 'Other Indian State Boards', code: 'OTHER-STATE' },
+      { label: 'IB (International Baccalaureate)', code: 'IB' },
+      { label: 'Cambridge International (IGCSE)', code: 'IGCSE' },
+      { label: 'British Curriculum', code: 'BRITISH' },
+      { label: 'American Curriculum', code: 'AMERICAN' },
+      { label: 'NIOS', code: 'NIOS' },
+      { label: 'Other', code: 'OTHER' },
+      { label: 'Not Applicable', code: 'NA' },
+    ]),
     divisionKinds: items('dk', [
       { label: 'Pre-Primary', code: 'PP', meta: { kind: 'pre-primary', grades: ['Pre-K', 'K1', 'K2'] } },
       {

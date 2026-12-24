@@ -30,6 +30,7 @@ import {
   MobileFilters,
 } from '@/components/ui'
 import { cn } from '@/utils/cn'
+import { exportToCsv } from './uiUtils'
 
 interface DataTableProps<T extends { id: string }> {
   data: T[]
@@ -58,33 +59,9 @@ interface DataTableProps<T extends { id: string }> {
   renderMobileCard?: (row: T) => React.ReactNode
   rowActions?: (row: T) => React.ReactNode
   toolbar?: React.ReactNode
+  advancedSearch?: React.ReactNode
+  onExport?: () => Promise<void> | void
   activeFilterCount?: number
-}
-
-function exportToCsv<T>(
-  data: T[],
-  columns: TableColumn<T>[],
-  filename: string,
-) {
-  const visibleCols = columns.filter((c) => !c.hidden)
-  const headers = visibleCols.map((c) => c.header).join(',')
-  const rows = data.map((row) =>
-    visibleCols
-      .map((col) => {
-        const val = col.accessorKey ? (row as Record<string, unknown>)[col.accessorKey as string] : ''
-        const str = String(val ?? '').replace(/"/g, '""')
-        return `"${str}"`
-      })
-      .join(','),
-  )
-  const csv = [headers, ...rows].join('\n')
-  const blob = new Blob([csv], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${filename}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 export function DataTable<T extends { id: string }>({
@@ -111,11 +88,27 @@ export function DataTable<T extends { id: string }>({
   renderMobileCard,
   rowActions,
   toolbar,
+  advancedSearch,
+  onExport,
   activeFilterCount = 0,
 }: DataTableProps<T>) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set())
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
+
+  const handleExportClick = async () => {
+    if (!onExport) {
+      exportToCsv(data, columns, exportFilename, hiddenColumns)
+      return
+    }
+    setExporting(true)
+    try {
+      await onExport()
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const visibleColumns = useMemo(
     () => columns.filter((c) => !hiddenColumns.has(c.id)),
@@ -159,9 +152,16 @@ export function DataTable<T extends { id: string }>({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          {onSearch && (
+      <div className={cn(
+        'flex flex-col gap-3',
+        advancedSearch ? 'xl:flex-row xl:items-end xl:justify-between' : 'sm:flex-row sm:items-center sm:justify-between',
+      )}>
+        <div className={cn(
+          'flex flex-1 flex-wrap gap-2.5',
+          advancedSearch ? 'items-end' : 'items-center',
+        )}>
+          {advancedSearch}
+          {!advancedSearch && onSearch && (
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Input
                 placeholder={searchPlaceholder}
@@ -173,12 +173,19 @@ export function DataTable<T extends { id: string }>({
             </div>
           )}
           {toolbar && (
-            <MobileFilters activeCount={activeFilterCount}>
-              {toolbar}
-            </MobileFilters>
+            advancedSearch ? (
+              <div className="flex flex-wrap items-end gap-2">{toolbar}</div>
+            ) : (
+              <MobileFilters activeCount={activeFilterCount}>
+                {toolbar}
+              </MobileFilters>
+            )
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center gap-2 shrink-0', advancedSearch && 'xl:pb-0')}>
+          {(advancedSearch || toolbar) && (
+            <span aria-hidden="true" className="hidden xl:block h-6 w-px bg-[var(--color-border)] mx-0.5" />
+          )}
           {selectable && selected.size > 0 && renderBulkActions?.({
             selectedIds: Array.from(selected),
             clearSelection: () => setSelected(new Set()),
@@ -191,8 +198,8 @@ export function DataTable<T extends { id: string }>({
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-                <Columns3 className="h-4 w-4 mr-1" />
+              <Button variant="outline" size="sm" className={cn('hidden sm:inline-flex', advancedSearch && 'h-10 rounded-xl px-3.5')}>
+                <Columns3 className="h-4 w-4 mr-1.5" />
                 Columns
               </Button>
             </DropdownMenuTrigger>
@@ -220,11 +227,12 @@ export function DataTable<T extends { id: string }>({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => exportToCsv(data, columns, exportFilename)}
-            disabled={data.length === 0}
+            className={cn(advancedSearch && 'h-10 rounded-xl px-3.5')}
+            onClick={() => void handleExportClick()}
+            disabled={data.length === 0 || exporting}
           >
-            <Download className="h-4 w-4 mr-1" />
-            Export
+            <Download className="h-4 w-4 mr-1.5" />
+            {exporting ? 'Exporting…' : 'Export'}
           </Button>
         </div>
       </div>

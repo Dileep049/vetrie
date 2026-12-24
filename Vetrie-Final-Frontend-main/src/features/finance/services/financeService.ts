@@ -42,16 +42,32 @@ export const financeService = {
   },
 
   async recordFeePayment(paymentId: string, amount: number, paymentMethod?: FeePayment['paymentMethod']) {
-    const payment = await apiGet<FeePayment>(`/finance/payments/${paymentId}`)
-    const paidAmount = payment.paidAmount + amount
-    const dueAmount = Math.max(0, payment.totalAmount - paidAmount)
-    return apiPut<FeePayment>(`/finance/payments/${paymentId}`, {
-      ...payment,
-      paidAmount,
-      dueAmount,
-      status: dueAmount <= 0 ? 'paid' : 'partial',
-      paymentMethod: paymentMethod ?? payment.paymentMethod,
+    return apiPost<FeePayment>(`/finance/payments/${paymentId}/record-payment`, {
+      amount,
+      paymentMethod,
     })
+  },
+
+  async getFeeReceipt(paymentId: string) {
+    return apiGet<{
+      receiptNumber: string
+      paymentId: string
+      studentId: string
+      studentName: string
+      admissionNumber?: string
+      class?: string
+      section?: string
+      feeType?: string
+      totalAmount: number
+      paidAmount: number
+      dueAmount: number
+      status: string
+      paymentMethod?: string
+      paidAt?: string
+      dueDate?: string
+      school?: { name?: string; address?: string; phone?: string; email?: string }
+      generatedAt: string
+    }>(`/finance/payments/${paymentId}/receipt`)
   },
 
   async createFeePayment(data: Omit<FeePayment, 'id' | 'createdAt' | 'updatedAt'>) {

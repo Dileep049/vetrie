@@ -32,6 +32,7 @@ export interface TableColumn<T> {
   header: string
   accessorKey?: keyof T
   cell?: (row: T) => React.ReactNode
+  exportValue?: (row: T) => string | number | null | undefined
   sortable?: boolean
   hidden?: boolean
   className?: string

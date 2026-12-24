@@ -6,6 +6,7 @@ import {
   CATALOG_LIST_KEYS,
   SCHOOL_MANAGE_ROLES,
   catalogForPreset,
+  platformDefaultCatalog,
   type CatalogItem,
   type CatalogListKey,
 } from '../constants/setupDefaults.js'
@@ -26,7 +27,19 @@ function stripMongo<T>(doc: T): T {
 /** Copies the preset's defaults into the school's own catalog (no-op if one exists unless overwrite). */
 export async function ensureCatalog(scope: SchoolScope, preset = 'default', overwrite = false) {
   const existing = await SchoolCatalogModel.findOne({ schoolId: scope.schoolId }).lean()
-  if (existing && !overwrite) return stripMongo(existing)
+  if (existing && !overwrite) {
+    if (!Array.isArray(existing.previousBoards) || existing.previousBoards.length === 0) {
+      const defaults = platformDefaultCatalog().previousBoards
+      const updated = await SchoolCatalogModel.findOneAndUpdate(
+        { schoolId: scope.schoolId },
+        { $set: { previousBoards: defaults, updatedAt: new Date().toISOString() } },
+        { new: true },
+      ).lean()
+      await invalidate()
+      return stripMongo(updated!)
+    }
+    return stripMongo(existing)
+  }
   const lists = catalogForPreset(preset)
   if (existing) {
     const updated = await SchoolCatalogModel.findOneAndUpdate(

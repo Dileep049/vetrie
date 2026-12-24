@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/utils/cn'
 import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
+import { getAvatarInitials } from './uiUtils'
 
 export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
@@ -21,25 +22,6 @@ const SIZE_CLASSES: Record<UserAvatarSize, string> = {
   md: 'h-10 w-10 text-sm',
   lg: 'h-14 w-14 text-base',
   xl: 'h-20 w-20 text-xl',
-}
-
-export function getAvatarInitials(
-  firstName?: string | null,
-  lastName?: string | null,
-  name?: string | null,
-): string {
-  const first = (firstName || '').trim()
-  const last = (lastName || '').trim()
-  if (first || last) {
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase() || '?'
-  }
-  const parts = (name || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
 }
 
 export function UserAvatar({

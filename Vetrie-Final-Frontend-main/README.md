@@ -1,5 +1,5 @@
-# VETRIE Frontend
-React 18 + Vite + TypeScript + Tailwind v4 school ERP UI.
+# Vetriea Eduverse Frontend
+React 18 + Vite + TypeScript + Tailwind v4 Vetriea Eduverse UI.
 
 ## Setup
 ```bash

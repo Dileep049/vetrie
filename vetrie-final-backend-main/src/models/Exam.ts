@@ -41,7 +41,6 @@ const examSchema = defineSchoolScopedSchema(
     instructions: String,
   },
   'exams',
-  [{ examDate: 1 }, { status: 1 }],
 )
 
 export const ExamModel = model<IExam>('Exam', examSchema)

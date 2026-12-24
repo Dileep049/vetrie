@@ -11,12 +11,19 @@ export const hrKeys = {
   list: (params: ListParams & Scope) => [...hrKeys.all, 'list', params] as const,
 }
 
-export function useHrRequisitions(params: ListParams & Scope & { status?: string; department?: string } = {}) {
+export function useHrRequisitions(params: ListParams & Scope & { status?: string; department?: string; searchBy?: string } = {}) {
   return useQuery({
     queryKey: hrKeys.list(params),
     queryFn: () => hrRequisitionService.list(params),
     staleTime: 0,
     refetchOnMount: 'always',
+  })
+}
+
+export function useHrRequisitionFilterOptions(scope: Scope = {}) {
+  return useQuery({
+    queryKey: [...hrKeys.all, 'filter-options', scope] as const,
+    queryFn: () => hrRequisitionService.getFilterOptions(scope),
   })
 }
 

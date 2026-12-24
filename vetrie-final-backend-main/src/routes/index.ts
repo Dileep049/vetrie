@@ -23,12 +23,18 @@ import admissionEnrollRoutes from './school/admissionEnroll.routes.js'
 import schoolStatsRoutes from './school/schoolStats.routes.js'
 import embedSettingsRoutes from './school/embedSettings.routes.js'
 import campusTourRoutes from './school/campusTour.routes.js'
+import parentVisitRoutes from './school/parentVisit.routes.js'
 import applicationRoutes from './school/application.routes.js'
 import smtpSettingsRoutes from './school/smtpSettings.routes.js'
 import notificationRoutes from './school/notification.routes.js'
 import notificationSettingsRoutes from './school/notificationSettings.routes.js'
 import schoolClassRoutes from './school/schoolClass.routes.js'
 import classSubjectRoutes from './school/classSubject.routes.js'
+import locationRoutes from './school/location.routes.js'
+import previousSchoolRoutes from './school/previousSchool.routes.js'
+import studentAccessRoutes from './school/studentAccess.routes.js'
+import academicMappingRoutes from './school/academicMapping.routes.js'
+import familyRoutes from './school/family.routes.js'
 
 // Academic setup
 import {
@@ -115,9 +121,15 @@ router.use('/school/uploads', uploadRoutes)
 router.use('/school/staff', staffRoutes)
 router.use('/school/classes', schoolClassRoutes)
 router.use('/school/class-subjects', classSubjectRoutes)
+router.use('/school/locations', locationRoutes)
+router.use('/school/previous-schools', previousSchoolRoutes)
+router.use('/school/student-access', studentAccessRoutes)
+router.use('/school/academic-mapping', academicMappingRoutes)
+router.use('/school/families', familyRoutes)
 router.use('/school/parents', parentRoutes)
 router.use('/school/admissions', admissionRoutes)
 router.use('/school/campus-tours', campusTourRoutes)
+router.use('/school/parent-visits', parentVisitRoutes)
 router.use('/school/applications', applicationRoutes)
 router.use('/school/smtp-settings', smtpSettingsRoutes)
 router.use('/school/notification-settings', notificationSettingsRoutes)

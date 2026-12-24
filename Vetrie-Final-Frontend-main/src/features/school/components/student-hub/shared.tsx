@@ -1,5 +1,3 @@
-import { formatDate } from '@/features/super-admin/utils/formatters'
-
 export function Field({ label, value }: { label: string; value?: string | number | boolean | null }) {
   if (value === undefined || value === null || value === '') return null
   const display = typeof value === 'boolean' ? (value ? 'Yes' : 'No') : String(value)
@@ -19,5 +17,3 @@ export function Section({ title, children }: { title: string; children: React.Re
     </section>
   )
 }
-
-export { formatDate }

@@ -26,6 +26,7 @@ export interface IUser {
   studentId?: string
   parentId?: string
   permissions: string[]
+  isAccountsAuthorized?: boolean
   isActive: boolean
   lastLogin?: string
   createdAt: string
@@ -34,8 +35,8 @@ export interface IUser {
 
 const userSchema = new Schema<IUser>(
   {
-    id: { type: String, required: true, unique: true, index: true },
-    email: { type: String, required: true, unique: true, lowercase: true, index: true },
+    id: { type: String, required: true, unique: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
     passwordHash: { type: String, required: true, select: false },
     firstName: { type: String, required: true },
     lastName: { type: String, default: '' },
@@ -59,6 +60,7 @@ const userSchema = new Schema<IUser>(
     studentId: { type: String, index: true },
     parentId: { type: String, index: true },
     permissions: { type: [String], default: [] },
+    isAccountsAuthorized: Boolean,
     isActive: { type: Boolean, default: true },
     lastLogin: String,
     createdAt: { type: String, required: true },

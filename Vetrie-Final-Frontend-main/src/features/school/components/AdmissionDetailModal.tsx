@@ -17,8 +17,11 @@ import {
   Drawer,
 } from '@/components/ui'
 import { cn } from '@/utils/cn'
-import { ArrowRight, ExternalLink, Pencil, Route, Undo2, X } from 'lucide-react'
+import { ArrowRight, Calendar, ExternalLink, Pencil, Route, Undo2, X } from 'lucide-react'
 import { canRevertAdmission } from '../utils/admissionRevert'
+import { useParentVisits } from '../hooks/useSchool'
+import { ScheduleParentVisitDialog } from './ScheduleParentVisitDialog'
+import { DocumentVerificationPanel } from './DocumentVerificationPanel'
 
 interface AdmissionDetailModalProps {
   admission: Admission | null
@@ -197,6 +200,13 @@ export function AdmissionDetailModal({
 }: AdmissionDetailModalProps) {
   const navigate = useNavigate()
   const [journeyOpen, setJourneyOpen] = useState(false)
+  const [visitDialogOpen, setVisitDialogOpen] = useState(false)
+  const { data: applicantVisitsData, refetch: refetchApplicantVisits } = useParentVisits({
+    admissionId: admission?.id,
+    limit: 20,
+    enabled: Boolean(open && admission?.id),
+  })
+  const applicantVisits = applicantVisitsData?.data ?? []
 
   useEffect(() => {
     if (!open) setJourneyOpen(false)
@@ -257,6 +267,16 @@ export function AdmissionDetailModal({
               <Route className="h-3.5 w-3.5 mr-1.5" />
               Journey
             </Button>
+            {canUpdate && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setVisitDialogOpen(true)}
+              >
+                <Calendar className="h-3.5 w-3.5 mr-1.5" />
+                Schedule Visit
+              </Button>
+            )}
             {canUpdate && onEdit && (
               <Button size="sm" variant="outline" className="hidden sm:inline-flex" onClick={() => onEdit(admission)}>
                 <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
@@ -351,8 +371,9 @@ export function AdmissionDetailModal({
                   <Field label="Gender" value={admission.gender} />
                   <Field label="Class Interested" value={admission.applyingForClass} />
                   <Field label="Academic Year" value={admission.preferredAcademicYear} />
-                  <Field label="City" value={admission.currentCity || admission.city} />
+                  <Field label="Country" value={admission.country} />
                   <Field label="State" value={admission.state} />
+                  <Field label="City" value={admission.currentCity || admission.city} />
                   <Field label="Blood Group" value={admission.bloodGroup} />
                   <Field label="Nationality" value={admission.nationality} />
                   <Field label="Address" value={admission.address || admission.permanentAddress} />
@@ -369,6 +390,38 @@ export function AdmissionDetailModal({
                   <Field label="Occupation" value={admission.parents?.parent1Occupation} />
                 </div>
               </Section>
+
+              {admission.academicHistory && (
+                <Section title="Previous Academic Details">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <Field
+                      label="Previous / Current School"
+                      value={
+                        admission.academicHistory.notPreviouslyEnrolled
+                          ? 'Not Previously Enrolled'
+                          : admission.academicHistory.previousInstitution
+                      }
+                    />
+                    <Field
+                      label="Board / Syllabus"
+                      value={
+                        admission.academicHistory.previousBoardOther ||
+                        admission.academicHistory.previousBoard ||
+                        admission.academicHistory.boardUniversity
+                      }
+                    />
+                    <Field label="School Locality" value={admission.academicHistory.previousSchoolLocality} />
+                    <Field
+                      label="Previous Class Completed"
+                      value={
+                        admission.academicHistory.previousClassCompleted ||
+                        admission.academicHistory.qualification
+                      }
+                    />
+                    <Field label="Percentage / CGPA" value={admission.academicHistory.percentageCgpa} />
+                  </div>
+                </Section>
+              )}
 
               <Section title="CRE Tracking & Contact">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -477,6 +530,17 @@ export function AdmissionDetailModal({
                   {admission.verification?.discrepancies && (
                     <p className="text-sm text-[var(--color-danger)]">{admission.verification.discrepancies}</p>
                   )}
+                  {canUpdate && (
+                    <div className="pt-2 border-t border-[var(--color-border)]">
+                      <DocumentVerificationPanel admissionId={admission.id} />
+                    </div>
+                  )}
+                </Section>
+              )}
+
+              {canUpdate && !admission.verification && !admission.verificationStatus && ['application_submitted', 'application_in_progress'].includes(status) && (
+                <Section title="Document Verification">
+                  <DocumentVerificationPanel admissionId={admission.id} />
                 </Section>
               )}
 
@@ -545,6 +609,23 @@ export function AdmissionDetailModal({
                 </Section>
               )}
 
+              {applicantVisits.length > 0 && (
+                <Section title={`Campus Visit History (${applicantVisits.length})`}>
+                  <div className="space-y-2">
+                    {applicantVisits.map((v) => (
+                      <div key={v.id} className="rounded-lg border border-[var(--color-border)] p-2.5 text-xs flex flex-wrap justify-between gap-2">
+                        <div>
+                          <p className="font-medium capitalize">{v.purpose.replace(/_/g, ' ')} · {v.visitDate?.slice(0, 10)} {v.visitTime}</p>
+                          {v.feedback && <p className="text-[var(--color-muted)] mt-0.5">Feedback: {v.feedback}</p>}
+                          {v.nextFollowUpDate && <p className="text-[var(--color-muted)]">Follow-up: {v.nextFollowUpDate.slice(0, 10)}</p>}
+                        </div>
+                        <span className="capitalize font-medium text-[#008C95]">{v.status.replace(/_/g, ' ')}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
               {(admission.notes || admission.remarks) && (
                 <Section title="Notes">
                   {admission.remarks && <p className="text-sm text-[var(--color-muted)]">{admission.remarks}</p>}
@@ -555,6 +636,24 @@ export function AdmissionDetailModal({
           </div>
         </div>
       </DialogContent>
+
+      <ScheduleParentVisitDialog
+        open={visitDialogOpen}
+        onOpenChange={setVisitDialogOpen}
+        prefill={{
+          admissionId: admission.id,
+          familyId: admission.familyId,
+          enquiryId: admission.enquiryId,
+          applicationNumber: admission.applicationNumber,
+          parentName: admission.parentName,
+          studentName: `${admission.applicantFirstName} ${admission.applicantLastName}`.trim(),
+          mobile: admission.parentPhone,
+          email: admission.parentEmail,
+          interestedClass: admission.applyingForClass,
+          assignedCreName: admission.creAssigned,
+        }}
+        onSaved={() => void refetchApplicantVisits()}
+      />
     </Dialog>
   )
 }

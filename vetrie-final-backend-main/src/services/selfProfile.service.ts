@@ -8,6 +8,7 @@ import { StudentModel } from '../models/Student.js'
 import { StudentTimelineEventModel } from '../models/StudentTimelineEvent.js'
 import { User } from '../models/User.js'
 import { AppError } from '../utils/response.js'
+import { BRAND_NAME } from '../constants/brand.js'
 import { invalidateAvatarCaches, resolveAvatarForAuthUser } from './avatar.service.js'
 
 export interface ProfileUpdatePayload {
@@ -121,7 +122,7 @@ export const selfProfileService = {
     const schoolName = pickFirst(
       user.schoolName,
       schoolDoc?.name,
-      user.role === 'super_admin' ? 'Vetriea Platform Administration' : '',
+      user.role === 'super_admin' ? `${BRAND_NAME} Platform Administration` : '',
     )
     const joiningDate = pickFirst(staffDoc?.joiningDate, studentDoc?.enrollmentDate, user.createdAt)
     const showTenantId = TENANT_AUTHORIZED_ROLES.has(user.role)

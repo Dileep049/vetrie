@@ -31,8 +31,10 @@
 }
 
 .vetriea-campus-zoom {
-  animation: vetrieaCampusZoom 26s ease-in-out infinite;
-  transform-origin: center bottom;
+  animation: vetrieaCampusBannerMotion 8s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .vetriea-wave-drift {
@@ -167,16 +169,6 @@
     0 10px 22px -8px rgba(0, 145, 168, 0.2);
 }
 
-@keyframes vetrieaCampusZoom {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.045);
-  }
-}
-
 @keyframes vetrieaWaveDrift {
   0%,
   100% {
@@ -215,5 +207,6 @@
   .vetriea-float-2,
   .vetriea-float-3 {
     animation: none !important;
+    transform: none !important;
   }
 }

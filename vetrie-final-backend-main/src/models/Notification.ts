@@ -16,6 +16,9 @@ export type NotificationEventType =
   | 'substitution_assigned'
   | 'substitution_declined'
   | 'timetable_published'
+  | 'admission_submitted'
+  | 'admission_document_rejected'
+  | 'admission_test_scheduled'
 
 export interface INotification {
   id: string
