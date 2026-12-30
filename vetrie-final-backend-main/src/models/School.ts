@@ -47,13 +47,23 @@ export interface ISchool {
   slug: string
   code: string
   email: string
+  schoolLoginEmail?: string
+  schoolPasswordHash?: string
   phone: string
   address: string
   city: string
   state: string
   country: string
+  countryCode?: string
+  stateCode?: string
+  cityId?: string
   pincode: string
   principalName: string
+  adminUserId?: string
+  adminName?: string
+  invitationStatus?: 'pending' | 'sent' | 'failed' | 'accepted'
+  invitationSentAt?: string
+  invitationError?: string
   status: 'active' | 'inactive' | 'pending' | 'suspended'
   studentCount: number
   staffCount: number
@@ -71,6 +81,9 @@ export interface ISchool {
   upperCoordinatorId?: string
   branding?: ISchoolBranding
   isSetupCompleted?: boolean
+  isDemoSandbox?: boolean
+  parentSchoolId?: string
+  demoModeEnabled?: boolean
   createdAt: string
   updatedAt: string
 }
@@ -86,15 +99,25 @@ const schoolSchema = defineTenantScopedSchema(
     tenantName: String,
     name: { type: String, required: true },
     slug: { type: String, required: true },
-    code: { type: String, required: true, index: true },
+    code: { type: String, required: true, uppercase: true, trim: true, index: true },
     email: { type: String, required: true },
+    schoolLoginEmail: { type: String, lowercase: true, trim: true, index: true, sparse: true },
+    schoolPasswordHash: { type: String, select: false },
     phone: { type: String, required: true },
     address: { type: String, required: true },
     city: { type: String, required: true },
     state: { type: String, required: true },
     country: { type: String, required: true },
-    pincode: { type: String, required: true },
+    countryCode: String,
+    stateCode: String,
+    cityId: String,
+    pincode: { type: String, default: '' },
     principalName: { type: String, required: true },
+    adminUserId: String,
+    adminName: String,
+    invitationStatus: String,
+    invitationSentAt: String,
+    invitationError: String,
     status: { type: String, default: 'active', index: true },
     studentCount: { type: Number, default: 0 },
     staffCount: { type: Number, default: 0 },
@@ -118,6 +141,9 @@ const schoolSchema = defineTenantScopedSchema(
       palette: { primary: String, secondary: String, tertiary: String },
       themeId: String,
     },
+    isDemoSandbox: { type: Boolean, default: false, index: true },
+    parentSchoolId: { type: String, index: true },
+    demoModeEnabled: { type: Boolean },
     isSetupCompleted: { type: Boolean, default: false, index: true },
   },
   'schools',

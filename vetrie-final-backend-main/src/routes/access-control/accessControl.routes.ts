@@ -1,9 +1,10 @@
 import { Router, type Response, type NextFunction } from 'express'
-import type { AuthRequest } from '../../middleware/auth.js'
+import { requireRoles, type AuthRequest } from '../../middleware/auth.js'
 import { sendSuccess } from '../../utils/response.js'
 import { accessControlService } from '../../services/accessControl.service.js'
 
 const router = Router()
+router.use(requireRoles('admin', 'super_admin'))
 
 router.get('/stats', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {

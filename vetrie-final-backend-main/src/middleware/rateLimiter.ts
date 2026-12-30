@@ -37,7 +37,7 @@ export function getAuthLimiter(): RateLimitRequestHandler {
   if (!_authLimiter) {
     _authLimiter = rateLimit({
       windowMs: env.RATE_LIMIT_WINDOW_MS,
-      max: env.AUTH_RATE_LIMIT_MAX,
+      max: env.NODE_ENV === 'production' ? env.AUTH_RATE_LIMIT_MAX : Math.max(env.AUTH_RATE_LIMIT_MAX, 500),
       skipSuccessfulRequests: true,
       standardHeaders: true,
       legacyHeaders: false,

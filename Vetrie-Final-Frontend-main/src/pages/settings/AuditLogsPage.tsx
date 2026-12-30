@@ -16,7 +16,7 @@ import {
 
 export default function AuditLogsPage() {
   const { user: currentUser } = useAuth()
-  const tenantId = currentUser?.tenantId ?? 'tenant-001'
+  const tenantId = currentUser?.tenantId ?? ''
 
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')

@@ -19,6 +19,34 @@ export const router = createBrowserRouter([
       createElement(R.AuthLayout, null, lazy(R.LoginPage)),
     ),
   },
+  {
+    path: '/school/:schoolSlug/login',
+    element: lazy(R.SchoolPortalLoginPage),
+  },
+  {
+    path: '/set-password',
+    element: createElement(
+      R.AuthLayout,
+      null,
+      lazy(R.SetPasswordPage),
+    ),
+  },
+  {
+    path: '/reset-password',
+    element: createElement(
+      R.AuthLayout,
+      null,
+      lazy(R.SetPasswordPage),
+    ),
+  },
+  {
+    path: '/first-login-password',
+    element: createElement(
+      R.ProtectedRoute,
+      null,
+      createElement(R.AuthLayout, null, lazy(R.FirstLoginChangePasswordPage)),
+    ),
+  },
   { path: '/embed/enquiry', element: lazy(R.EmbedEnquiryPage) },
   { path: '/embed/application', element: lazy(R.EmbedApplicationPage) },
   { path: '/embed/careers', element: lazy(R.EmbedCareersPage) },

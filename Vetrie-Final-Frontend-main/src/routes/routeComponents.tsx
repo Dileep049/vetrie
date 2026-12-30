@@ -7,6 +7,9 @@ export { AuthLayout } from '@/layouts/AuthLayout'
 export { ProtectedRoute, PublicRoute }
 
 export const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
+export const SchoolPortalLoginPage = lazy(() => import('@/pages/auth/SchoolPortalLoginPage'))
+export const SetPasswordPage = lazy(() => import('@/pages/auth/SetPasswordPage'))
+export const FirstLoginChangePasswordPage = lazy(() => import('@/pages/auth/FirstLoginChangePasswordPage'))
 export const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'))
 export const ThemesPage = lazy(() => import('@/pages/settings/ThemesPage'))
 export const MobileNavSettingsPage = lazy(() => import('@/pages/settings/MobileNavSettingsPage'))

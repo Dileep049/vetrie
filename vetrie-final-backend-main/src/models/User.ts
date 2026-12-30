@@ -28,6 +28,19 @@ export interface IUser {
   permissions: string[]
   isAccountsAuthorized?: boolean
   isActive: boolean
+  isDemo?: boolean
+  demoSourceSchoolId?: string
+  mustChangePassword?: boolean
+  passwordSetupRequired?: boolean
+  invitationStatus?: 'pending' | 'sent' | 'failed' | 'accepted'
+  invitationSentAt?: string
+  invitationError?: string
+  invitationTokenHash?: string
+  invitationTokenExpiresAt?: string
+  passwordResetTokenHash?: string
+  passwordResetExpiresAt?: string
+  sessionInvalidatedBefore?: number
+  tokenVersion?: number
   lastLogin?: string
   createdAt: string
   updatedAt: string
@@ -62,6 +75,19 @@ const userSchema = new Schema<IUser>(
     permissions: { type: [String], default: [] },
     isAccountsAuthorized: Boolean,
     isActive: { type: Boolean, default: true },
+    isDemo: { type: Boolean, default: false, index: true },
+    demoSourceSchoolId: { type: String, index: true },
+    mustChangePassword: { type: Boolean, default: false },
+    passwordSetupRequired: { type: Boolean, default: false },
+    invitationStatus: String,
+    invitationSentAt: String,
+    invitationError: String,
+    invitationTokenHash: { type: String, select: false, index: true },
+    invitationTokenExpiresAt: String,
+    passwordResetTokenHash: { type: String, select: false, index: true },
+    passwordResetExpiresAt: String,
+    sessionInvalidatedBefore: Number,
+    tokenVersion: { type: Number, default: 0 },
     lastLogin: String,
     createdAt: { type: String, required: true },
     updatedAt: { type: String, required: true },

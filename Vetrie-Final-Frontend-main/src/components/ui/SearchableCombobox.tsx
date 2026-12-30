@@ -200,7 +200,10 @@ export function SearchableCombobox<T = unknown>({
             </div>
 
             {/* Options list */}
-            <div className="max-h-60 overflow-y-auto p-1.5">
+            <div
+              onWheel={(e) => e.stopPropagation()}
+              className="max-h-60 overflow-y-auto p-1.5"
+            >
               {isLoading ? (
                 <div className="flex items-center justify-center gap-2 py-6 text-xs text-[var(--color-muted)]">
                   <Loader2 className="h-4 w-4 animate-spin text-teal-600" />

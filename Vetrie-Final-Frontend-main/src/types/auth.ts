@@ -63,6 +63,8 @@ export interface User {
   tenantId?: string
   schoolId?: string
   schoolName?: string
+  schoolCode?: string
+  schoolSlug?: string
   studentId?: string
   parentId?: string
   isSetupCompleted?: boolean
@@ -70,6 +72,8 @@ export interface User {
   isAccountsAuthorized?: boolean
   canEditFees?: boolean
   isActive: boolean
+  isDemo?: boolean
+  mustChangePassword?: boolean
   lastLogin?: string
   createdAt: string
 }
@@ -159,6 +163,77 @@ export interface AuthState {
 export interface LoginCredentials {
   email: string
   password: string
+  schoolCode?: string
+  schoolId?: string
+  schoolSlug?: string
+  expectedRole?: string
+}
+
+export interface StudentLoginCredentials {
+  schoolCode?: string
+  schoolId?: string
+  schoolSlug?: string
+  expectedRole?: string
+  identifier: string
+  password: string
+}
+
+export interface SchoolPortalInfo {
+  id: string
+  tenantId: string
+  name: string
+  slug: string
+  code: string
+  logoUrl?: string
+  bannerImageUrl?: string
+  welcomeMessage?: string
+  address?: string
+  city?: string
+  state?: string
+  country?: string
+  phone?: string
+  email?: string
+  status: string
+}
+
+export interface SchoolAccessResponse {
+  portalToken: string
+  school: SchoolPortalInfo
+}
+
+export interface SchoolDemoAccount {
+  role: Exclude<UserRole, 'super_admin'>
+  label: string
+  subtitle: string
+  email: string
+  password: string
+  mode: 'staff' | 'student'
+}
+
+export interface SchoolPortalLookupResponse {
+  school: SchoolPortalInfo
+  verifiedViaAccessStep: boolean
+  demoModeEnabled?: boolean
+  demoAccounts?: SchoolDemoAccount[]
+}
+
+export interface SchoolCodeVerification {
+  valid: boolean
+  schoolCode: string
+  schoolName: string
+  city?: string
+  state?: string
+}
+
+export interface PasswordSetupVerification {
+  valid: boolean
+  mode: 'invite' | 'reset'
+  email: string
+  firstName: string
+  lastName: string
+  schoolName: string
+  schoolCode: string
+  organizationName: string
 }
 
 export interface StudentOtpCredentials {

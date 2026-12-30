@@ -121,6 +121,15 @@ export interface SchoolProfile {
   id: string
   name: string
   code: string
+  tenantName?: string
+  email?: string
+  phone?: string
+  address?: string
+  city?: string
+  state?: string
+  country?: string
+  pincode?: string
+  principalName?: string
   board?: string
   principalId: string
   vicePrincipalId: string
@@ -136,6 +145,10 @@ export interface SchoolBranding {
   palette: { primary?: string; secondary?: string; tertiary?: string }
   themeId: string
   schoolName?: string
+  schoolCode?: string
+  address?: string
+  phone?: string
+  email?: string
 }
 
 export interface Term {

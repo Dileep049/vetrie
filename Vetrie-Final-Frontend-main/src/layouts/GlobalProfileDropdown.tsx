@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import authCampusPhoto from '@/assets/auth-campus-photo.jpg'
 import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordModal'
-import { useAuth } from '@/features/auth/hooks/useAuth'
+import { getPortalReturnSlug, useAuth } from '@/features/auth/hooks/useAuth'
 import { useAppBranding } from '@/features/setup/hooks/useSchoolBranding'
 import type { SchoolBranding } from '@/features/setup/types'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -46,6 +46,7 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
   const { isDark } = useTheme()
   const [open, setOpen] = useState(false)
   const [changePasswordOpen, setChangePasswordOpen] = useState(false)
+  const [bannerLoadFailed, setBannerLoadFailed] = useState(false)
 
   if (!user) return null
 
@@ -55,6 +56,7 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
   const schoolLabel =
     user.schoolName?.trim() || (user.role === 'super_admin' ? `${appName} Platform` : appName)
   const avatarSrc = user.avatarUrl || user.avatar || null
+  const canExitSchoolPortal = user.role !== 'super_admin' && Boolean(getPortalReturnSlug())
 
   const extendedBranding = branding as BrandingWithCampus | undefined
   const extendedUser = user as typeof user & {
@@ -68,7 +70,12 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
     extendedUser.campusImageUrl ||
     extendedUser.schoolCampusImageUrl ||
     ''
-  const campusImageSrc = resolveUploadUrl(customCampusPath) || authCampusPhoto
+  const resolvedCustomCampus = resolveUploadUrl(customCampusPath)
+  const campusImageSrc = !bannerLoadFailed
+    ? resolvedCustomCampus || (user.role === 'super_admin' ? authCampusPhoto : '')
+    : user.role === 'super_admin'
+      ? authCampusPhoto
+      : ''
 
   const textReadabilityScrim = isDark
     ? 'linear-gradient(90deg, rgba(11,18,32,0.92) 0%, rgba(11,18,32,0.80) 40%, rgba(11,18,32,0.34) 60%, rgba(11,18,32,0) 76%)'
@@ -133,16 +140,23 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
         >
           {/* School Campus Header: Sharp full-opacity campus on right, user details + subtle scrim on left */}
           <div className="relative min-h-[126px] overflow-hidden border-b border-[var(--color-border)] px-4 py-4">
-            <img
-              src={campusImageSrc}
-              alt={`${schoolLabel} campus`}
-              onError={(e) => {
-                if (e.currentTarget.src !== authCampusPhoto) {
-                  e.currentTarget.src = authCampusPhoto
-                }
-              }}
-              className="vetriea-banner-motion pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_46%] opacity-100"
-            />
+            {campusImageSrc ? (
+              <img
+                src={campusImageSrc}
+                alt={`${schoolLabel} campus`}
+                onError={() => setBannerLoadFailed(true)}
+                className="vetriea-banner-motion pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_46%] opacity-100"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="vetriea-banner-motion pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #072A54 0%, #07547B 55%, #008C9E 100%)',
+                }}
+              />
+            )}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
@@ -255,8 +269,8 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
 
           <DropdownMenuSeparator className="mx-2 my-0.5 bg-[var(--color-border)]" />
 
-          {/* Highlighted Soft-Red Logout Action */}
-          <div className="p-2">
+          {/* Highlighted Soft-Red Logout & Exit School Actions */}
+          <div className="space-y-1.5 p-2">
             <DropdownMenuItem
               onSelect={() => {
                 void logout()
@@ -280,6 +294,21 @@ export function GlobalProfileDropdown({ compact = false }: GlobalProfileDropdown
                 <span>Log out</span>
               </span>
             </DropdownMenuItem>
+            {canExitSchoolPortal && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  void logout({ exitSchool: true })
+                }}
+                className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-[var(--color-border)] px-2.5 py-2 text-[12.5px] font-semibold text-[var(--color-muted-foreground)] transition-colors focus:bg-[var(--color-primary-soft)] focus:text-[var(--color-primary)]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-muted)]/15 text-[var(--color-muted-foreground)]">
+                    <Building2 className="h-3.5 w-3.5" />
+                  </span>
+                  <span>Exit School</span>
+                </span>
+              </DropdownMenuItem>
+            )}
           </div>
         </DropdownMenuContent>
       </DropdownMenu>

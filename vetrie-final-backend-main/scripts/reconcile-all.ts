@@ -5,10 +5,13 @@ import { ensureDefaultTimetableVersions } from '../src/services/timetableMigrati
 import { ensureStudentParentAndEnquiryLinks } from '../src/services/studentParentLink.service.js'
 import { reconcileStudentSynchronization } from '../src/services/studentSynchronization.service.js'
 import { familyService } from '../src/services/family.service.js'
+import { ensureExistingSchoolsMultiTenantConsistency, ensureSchoolCodesForExistingSchools } from '../src/utils/schoolCode.js'
 
 async function main() {
   await connectDatabase()
   await connectRedis()
+  await ensureSchoolCodesForExistingSchools()
+  await ensureExistingSchoolsMultiTenantConsistency()
   await ensureDefaultTimetableVersions()
   await ensureStudentParentAndEnquiryLinks()
   await reconcileStudentSynchronization()

@@ -1,4 +1,18 @@
-import type { Tenant, School, Plan, Subscription, SuperAdminStats, ListParams, PaginatedResult } from '../types'
+import type {
+  Tenant,
+  School,
+  Plan,
+  Subscription,
+  SuperAdminStats,
+  ListParams,
+  PaginatedResult,
+  CreateTenantProvisionPayload,
+  UpdateTenantProvisionPayload,
+  TenantProvisionResult,
+  ResendInvitationResult,
+  ResetAdminPasswordPayload,
+  ResetAdminPasswordResult,
+} from '../types'
 import { apiGet, apiGetPaginated, apiPost, apiPut, apiDelete } from '@/lib/http'
 
 export const superAdminService = {
@@ -18,7 +32,46 @@ export const superAdminService = {
     return apiPost<Tenant>('/super-admin/tenants', { ...data, schoolCount: 0 })
   },
 
-  async updateTenant(id: string, data: Partial<Tenant>): Promise<Tenant> {
+  async previewSchoolCode(schoolName: string): Promise<{ schoolCode: string }> {
+    return apiGet<{ schoolCode: string }>('/super-admin/tenants/preview-school-code', { schoolName })
+  },
+
+  async provisionTenant(data: CreateTenantProvisionPayload): Promise<TenantProvisionResult> {
+    return apiPost<TenantProvisionResult>('/super-admin/tenants/provision', data)
+  },
+
+  async resendTenantInvitation(tenantId: string): Promise<ResendInvitationResult> {
+    return apiPost<ResendInvitationResult>(`/super-admin/tenants/${tenantId}/resend-invitation`, {})
+  },
+
+  async resendSchoolInvitation(schoolId: string): Promise<ResendInvitationResult> {
+    return apiPost<ResendInvitationResult>(`/super-admin/schools/${schoolId}/resend-invitation`, {})
+  },
+
+  async resetTenantAdminPassword(
+    tenantId: string,
+    payload: ResetAdminPasswordPayload,
+  ): Promise<ResetAdminPasswordResult> {
+    return apiPost<ResetAdminPasswordResult>(
+      `/super-admin/tenants/${tenantId}/reset-admin-password`,
+      payload,
+    )
+  },
+
+  async resetSchoolAdminPassword(
+    schoolId: string,
+    payload: ResetAdminPasswordPayload,
+  ): Promise<ResetAdminPasswordResult> {
+    return apiPost<ResetAdminPasswordResult>(
+      `/super-admin/schools/${schoolId}/reset-admin-password`,
+      payload,
+    )
+  },
+
+  async updateTenant(
+    id: string,
+    data: Partial<Tenant> | UpdateTenantProvisionPayload,
+  ): Promise<Tenant> {
     return apiPut<Tenant>(`/super-admin/tenants/${id}`, data)
   },
 

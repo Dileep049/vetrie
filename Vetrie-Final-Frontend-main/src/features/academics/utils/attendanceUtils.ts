@@ -91,11 +91,25 @@ function recordStatusLabel(r: AttendanceRecord): string {
   return r.status.charAt(0).toUpperCase() + r.status.slice(1)
 }
 
+export interface ExportSchoolHeader {
+  name?: string
+  address?: string
+  phone?: string
+  email?: string
+}
+
 /** Downloads an Excel SpreadsheetML (.xls) workbook with Summary, Records, and Student Matrix sheets. */
-export function exportAttendanceExcel(report: AttendanceHistoryReportResponse, filename = 'attendance-report') {
+export function exportAttendanceExcel(
+  report: AttendanceHistoryReportResponse,
+  filename = 'attendance-report',
+  school?: ExportSchoolHeader,
+) {
   const { summary, records, matrix, range, view } = report
+  const headerName = school?.name?.trim() || APP_NAME
+  const contactLine = [school?.address, school?.phone, school?.email].filter(Boolean).join(' | ')
   const summaryRows: Array<Array<string | number>> = [
-    [`${APP_NAME} — Attendance Report`],
+    [`${headerName} — Attendance Report`],
+    ...(contactLine ? [[contactLine]] : []),
     ['View', view.toUpperCase(), 'Range', `${range.startDate} to ${range.endDate}`],
     [],
     ['Metric', 'Value'],
@@ -202,10 +216,17 @@ function pdfEscape(str: string): string {
 }
 
 /** Generates a clean valid binary PDF 1.4 attendance report without external runtime dependencies. */
-export function exportAttendancePdf(report: AttendanceHistoryReportResponse, filename = 'attendance-report') {
+export function exportAttendancePdf(
+  report: AttendanceHistoryReportResponse,
+  filename = 'attendance-report',
+  school?: ExportSchoolHeader,
+) {
   const { summary, records, range, view } = report
+  const headerName = school?.name?.trim() || APP_NAME
+  const contactLine = [school?.address, school?.phone, school?.email].filter(Boolean).join(' | ')
   const lines: string[] = [
-    `${APP_NAME} - Attendance Report (${view.toUpperCase()})`,
+    `${headerName} - Attendance Report (${view.toUpperCase()})`,
+    ...(contactLine ? [contactLine] : []),
     `Date Range: ${range.startDate} to ${range.endDate}`,
     `Students: ${summary.totalStudents} | Working Days: ${summary.totalWorkingDays} | Attendance: ${summary.attendancePercentage}%`,
     `Present: ${summary.present} | Absent: ${summary.absent} | Late: ${summary.late} | Excluded: ${summary.excludedAbsences}`,

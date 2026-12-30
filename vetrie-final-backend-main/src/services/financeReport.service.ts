@@ -1,6 +1,7 @@
 import type { AuthRequest } from '../middleware/auth.js'
 import { buildTenantFilter } from '../middleware/tenantScope.js'
 import { FeePaymentModel } from '../models/FeePayment.js'
+import { SchoolModel } from '../models/School.js'
 import { TransactionModel } from '../models/Transaction.js'
 import { paginate, parseListQuery, sortItems } from '../utils/response.js'
 
@@ -66,14 +67,31 @@ async function buildReport(
     summary = { records: transactions.length + payments.length }
   }
 
+  const schoolId = String(tenantFilter.schoolId ?? req.user?.schoolId ?? '')
+  const schoolDoc = schoolId
+    ? await SchoolModel.findOne({ id: schoolId })
+        .select('name code address city state country phone email logo branding')
+        .lean()
+    : null
+
   return {
     id: `rpt-${type}-${Date.now()}`,
     tenantId: String(tenantFilter.tenantId ?? req.user?.tenantId ?? ''),
-    schoolId: String(tenantFilter.schoolId ?? req.user?.schoolId ?? ''),
+    schoolId,
     type,
     title: REPORT_TITLES[type] ?? `${type.replace(/_/g, ' ')} Report`,
     generatedAt: now,
     generatedBy,
+    school: schoolDoc
+      ? {
+          name: schoolDoc.name,
+          code: schoolDoc.code,
+          address: [schoolDoc.address, schoolDoc.city, schoolDoc.state, schoolDoc.country].filter(Boolean).join(', '),
+          phone: schoolDoc.phone ?? '',
+          email: schoolDoc.email ?? '',
+          logoUrl: schoolDoc.branding?.logoUrl || schoolDoc.logo || '',
+        }
+      : undefined,
     summary,
     createdAt: now,
   }

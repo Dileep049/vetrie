@@ -10,7 +10,8 @@ export function cacheResponse(ttlSeconds = env.CACHE_TTL_LIST) {
       return
     }
 
-    const cacheKey = `cache:${req.originalUrl}:${req.user?.sub ?? req.ip}`
+    const scopeKey = `${req.user?.tenantId ?? 'platform'}:${req.user?.schoolId ?? 'all'}`
+    const cacheKey = `cache:${req.originalUrl}:${scopeKey}:${req.user?.sub ?? req.ip}`
     const cached = await cacheGet<unknown>(cacheKey)
     if (cached) {
       res.setHeader('X-Cache', 'HIT')

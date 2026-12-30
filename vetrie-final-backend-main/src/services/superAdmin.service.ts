@@ -6,8 +6,8 @@ import { TenantModel } from '../models/Tenant.js'
 export const superAdminService = {
   async getStats() {
     const [tenants, schools, plans, subscriptions] = await Promise.all([
-      TenantModel.countDocuments({}),
-      SchoolModel.countDocuments({}),
+      TenantModel.countDocuments({ isDemoSandbox: { $ne: true } }),
+      SchoolModel.countDocuments({ isDemoSandbox: { $ne: true } }),
       PlanModel.countDocuments({ isActive: true }),
       SubscriptionModel.countDocuments({ status: 'active' }),
     ])

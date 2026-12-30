@@ -42,7 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }),
       )
       dispatch(setThemeMode(pref.mode))
-    } else if (!user) {
+    } else {
       dispatch(resetThemeToDefault())
     }
   }, [dispatch, user?.id, user?.schoolId]) // eslint-disable-line react-hooks/exhaustive-deps

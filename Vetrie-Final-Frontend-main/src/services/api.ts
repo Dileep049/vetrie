@@ -31,6 +31,13 @@ export function getSchoolScopeOverride() {
 
 const PUBLIC_OR_CREDENTIAL_AUTH_PATHS = [
   '/auth/login',
+  '/auth/student/login',
+  '/auth/school-access',
+  '/auth/school-portal',
+  '/auth/school-code',
+  '/auth/verify-school-code',
+  '/auth/setup-password',
+  '/auth/forgot-password',
   '/auth/refresh',
   '/auth/logout',
   '/auth/student/request-otp',
@@ -66,10 +73,51 @@ export function resetAuthRedirectFlag() {
   sessionCleanupHandled = false
 }
 
+function resolveSessionExpiredRedirect(forceMainLogin = false): string {
+  if (typeof window === 'undefined') return '/login'
+  if (forceMainLogin) {
+    try {
+      window.localStorage.removeItem('vetrie_portal_return_slug')
+      window.sessionStorage.removeItem('vetrie_school_portal_session')
+    } catch {
+      // ignore storage restriction
+    }
+    return '/login'
+  }
+  try {
+    const slug = window.localStorage.getItem('vetrie_portal_return_slug')?.trim()
+    if (slug) return `/school/${encodeURIComponent(slug)}/login`
+  } catch {
+    // ignore storage restriction
+  }
+  return '/login'
+}
+
+function isOnLoginPage(): boolean {
+  if (typeof window === 'undefined') return false
+  const p = window.location.pathname
+  return p.startsWith('/login') || (/^\/school\/[^/]+\/login$/i.test(p))
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config as (typeof error.config & { _retry?: boolean }) | undefined
+    const errorCode = (error.response?.data as { code?: string } | undefined)?.code
+
+    if (
+      (errorCode === 'SCHOOL_INACTIVE' || errorCode === 'ACCOUNT_INACTIVE' || errorCode === 'SESSION_REVOKED') &&
+      !isNonRefreshableAuthRequest(original?.url)
+    ) {
+      if (!sessionCleanupHandled) {
+        sessionCleanupHandled = true
+        store.dispatch(logout())
+        if (!isOnLoginPage()) {
+          window.location.replace(resolveSessionExpiredRedirect(errorCode === 'SCHOOL_INACTIVE'))
+        }
+      }
+      return Promise.reject(error)
+    }
 
     if (error.response?.status === 401 && original && !original._retry) {
       if (isNonRefreshableAuthRequest(original.url)) {
@@ -103,8 +151,8 @@ api.interceptors.response.use(
         if (!sessionCleanupHandled) {
           sessionCleanupHandled = true
           store.dispatch(logout())
-          if (!window.location.pathname.startsWith('/login')) {
-            window.location.replace('/login')
+          if (!isOnLoginPage()) {
+            window.location.replace(resolveSessionExpiredRedirect())
           }
         }
         return Promise.reject(error)

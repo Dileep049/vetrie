@@ -71,6 +71,12 @@ export function ProfileSection() {
           name: p.name.trim(),
           principalId: p.principalId,
           vicePrincipalId: p.vicePrincipalId,
+          ...(p.email !== undefined ? { email: p.email.trim() } : {}),
+          ...(p.phone !== undefined ? { phone: p.phone.trim() } : {}),
+          ...(p.address !== undefined ? { address: p.address.trim() } : {}),
+          ...(p.country !== undefined ? { country: p.country.trim() } : {}),
+          ...(p.state !== undefined ? { state: p.state.trim() } : {}),
+          ...(p.city !== undefined ? { city: p.city.trim() } : {}),
         })
         const orderedDivisions = draft.divisions.map((d, i) => ({ ...d, order: i }))
         await syncCollection('divisions', source.divisions, orderedDivisions, (d) => ({
@@ -200,13 +206,73 @@ export function ProfileSection() {
       />
 
       <Panel title="School information & leadership">
-        <Field label="School name">
-          <TextInput
-            value={draft.profile.name}
-            onChange={(e) => setProfile({ name: e.target.value })}
-            placeholder="e.g. Vetriea Eduverse International School"
-          />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="School name">
+            <TextInput
+              value={draft.profile.name}
+              onChange={(e) => setProfile({ name: e.target.value })}
+              placeholder="e.g. Vetriea Eduverse International School"
+            />
+          </Field>
+          {(draft.profile.code || draft.profile.tenantName) && (
+            <Field label="School code & organization">
+              <div className="flex h-10 items-center justify-between gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 text-sm">
+                <span className="truncate text-[var(--color-muted)]">
+                  {draft.profile.tenantName || 'School Code'}
+                </span>
+                {draft.profile.code && (
+                  <span className="shrink-0 rounded-md border border-[#BCE0EC] bg-white px-2 py-0.5 font-mono text-xs font-bold text-[#082B4C]">
+                    {draft.profile.code}
+                  </span>
+                )}
+              </div>
+            </Field>
+          )}
+        </div>
+
+        {(draft.profile.email !== undefined ||
+          draft.profile.phone !== undefined ||
+          draft.profile.address !== undefined) && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {draft.profile.email !== undefined && (
+              <Field label="Official email">
+                <TextInput
+                  type="email"
+                  value={draft.profile.email ?? ''}
+                  onChange={(e) => setProfile({ email: e.target.value })}
+                  placeholder="admin@school.edu"
+                />
+              </Field>
+            )}
+            {draft.profile.phone !== undefined && (
+              <Field label="Contact mobile">
+                <TextInput
+                  value={draft.profile.phone ?? ''}
+                  onChange={(e) => setProfile({ phone: e.target.value })}
+                  placeholder="+91 98765 43210"
+                />
+              </Field>
+            )}
+            {draft.profile.country !== undefined && (
+              <Field label="Country / State / City">
+                <TextInput
+                  value={[draft.profile.city, draft.profile.state, draft.profile.country].filter(Boolean).join(', ')}
+                  readOnly
+                  className="bg-[var(--color-surface-subtle)] text-[var(--color-muted)]"
+                />
+              </Field>
+            )}
+            {draft.profile.address !== undefined && (
+              <Field label="School address">
+                <TextInput
+                  value={draft.profile.address ?? ''}
+                  onChange={(e) => setProfile({ address: e.target.value })}
+                  placeholder="School campus address"
+                />
+              </Field>
+            )}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">

@@ -17,6 +17,8 @@ import type {
 } from '../../types/attendance'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
+import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useAppBranding } from '@/features/setup/hooks/useSchoolBranding'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useClassCatalog, useStudents } from '@/features/school/hooks/useSchool'
 import { useAttendanceHistoryReport, useAttendanceMutations } from '../../hooks/useAcademics'
@@ -117,6 +119,17 @@ function MatrixCellBadge({
 
 export function AttendanceHistoryPanel() {
   const scope = useTenantScope()
+  const { user } = useAuth()
+  const { branding } = useAppBranding()
+  const schoolExportHeader = useMemo(
+    () => ({
+      name: branding?.schoolName || user?.schoolName,
+      address: branding?.address,
+      phone: branding?.phone,
+      email: branding?.email,
+    }),
+    [branding?.schoolName, branding?.address, branding?.phone, branding?.email, user?.schoolName],
+  )
   const { can } = usePermissions()
   const today = new Date().toISOString().slice(0, 10)
 
@@ -352,7 +365,7 @@ export function AttendanceHistoryPanel() {
                 size="sm"
                 variant="outline"
                 disabled={!report}
-                onClick={() => report && exportAttendanceExcel(report, `attendance-${view}`)}
+                onClick={() => report && exportAttendanceExcel(report, `attendance-${view}`, schoolExportHeader)}
               >
                 <FileSpreadsheet className="h-4 w-4 mr-1.5 text-emerald-700" /> Export Excel
               </Button>
@@ -360,7 +373,7 @@ export function AttendanceHistoryPanel() {
                 size="sm"
                 variant="outline"
                 disabled={!report}
-                onClick={() => report && exportAttendancePdf(report, `attendance-${view}`)}
+                onClick={() => report && exportAttendancePdf(report, `attendance-${view}`, schoolExportHeader)}
               >
                 <FileText className="h-4 w-4 mr-1.5 text-rose-700" /> Export PDF
               </Button>

@@ -13,6 +13,8 @@ export interface ITenantSmtp {
   fromName?: string
 }
 
+export type InvitationDeliveryStatus = 'pending' | 'sent' | 'failed' | 'accepted'
+
 export interface ITenant {
   id: string
   name: string
@@ -20,8 +22,26 @@ export interface ITenant {
   domain?: string
   contactEmail: string
   contactPhone?: string
+  country?: string
+  countryCode?: string
+  state?: string
+  stateCode?: string
+  city?: string
+  cityId?: string
+  address?: string
+  pincode?: string
+  primarySchoolId?: string
+  primarySchoolCode?: string
+  primarySchoolName?: string
+  adminUserId?: string
+  adminName?: string
+  invitationStatus?: InvitationDeliveryStatus
+  invitationSentAt?: string
+  invitationError?: string
   isActive: boolean
   schoolCount: number
+  isDemoSandbox?: boolean
+  parentTenantId?: string
   smtp?: ITenantSmtp
   createdAt: string
   updatedAt: string
@@ -45,8 +65,26 @@ const tenantSchema = definePlatformSchema(
     domain: String,
     contactEmail: { type: String, required: true },
     contactPhone: String,
+    country: String,
+    countryCode: String,
+    state: String,
+    stateCode: String,
+    city: String,
+    cityId: String,
+    address: String,
+    pincode: String,
+    primarySchoolId: String,
+    primarySchoolCode: String,
+    primarySchoolName: String,
+    adminUserId: String,
+    adminName: String,
+    invitationStatus: { type: String, default: undefined },
+    invitationSentAt: String,
+    invitationError: String,
     isActive: { type: Boolean, default: true },
     schoolCount: { type: Number, default: 0 },
+    isDemoSandbox: { type: Boolean, default: false, index: true },
+    parentTenantId: String,
     smtp: smtpSchema,
   },
   'tenants',

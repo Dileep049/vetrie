@@ -1,9 +1,20 @@
-import { GraduationCap } from 'lucide-react'
+import { Building2, GraduationCap } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { APP_NAME } from '@/constants/app'
+import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAppBranding } from '../hooks/useSchoolBranding'
 
-/** School logo (or original Vetriea Eduverse logo mark), driven by the school's saved branding. */
+function getSchoolInitials(name: string): string {
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  if (words.length === 0) return 'SC'
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return `${words[0][0]}${words[1][0]}`.toUpperCase()
+}
+
+/** School logo & name for signed-in school users, or Vetriea Eduverse on public/super-admin screens. */
 export function BrandMark({
   size = 'md',
   showName = true,
@@ -15,23 +26,49 @@ export function BrandMark({
   nameClassName?: string
   variant?: 'light' | 'sidebar'
 }) {
-  const { appName, logoUrl } = useAppBranding()
-  const isDefaultBrand = !logoUrl && appName === APP_NAME
+  const { user } = useAuth()
+  const { branding, appName, logoUrl } = useAppBranding()
+  const isSchoolUser = Boolean(user && user.role !== 'super_admin')
+  const registeredSchoolName = isSchoolUser
+    ? branding?.schoolName?.trim() || user?.schoolName?.trim() || ''
+    : ''
+  const displayName = registeredSchoolName || appName
+  const isDefaultBrand = !isSchoolUser && !logoUrl && appName === APP_NAME
   const box = size === 'sm' ? 'h-8 w-8 rounded-lg' : 'h-9 w-9 rounded-xl'
+
+  if (logoUrl && variant === 'sidebar') {
+    return (
+      <div className="flex items-center gap-2.5 min-w-0 select-none">
+        <img src={logoUrl} alt={displayName} className={cn(box, 'shrink-0 object-contain bg-white/95 p-0.5')} />
+        {showName && (
+          <div className="min-w-0 leading-none">
+            <span className={cn('block truncate text-sm font-extrabold tracking-tight text-white', nameClassName)}>
+              {displayName}
+            </span>
+            <span
+              className="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--color-primary-foreground)] shadow-xs"
+              style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
+            >
+              {APP_NAME}
+            </span>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   if (logoUrl) {
     return (
       <>
-        <img src={logoUrl} alt={appName} className={cn(box, 'shrink-0 object-contain bg-white/95 p-0.5')} />
+        <img src={logoUrl} alt={displayName} className={cn(box, 'shrink-0 object-contain bg-white/95 p-0.5')} />
         {showName && (
           <span
             className={cn(
-              'truncate font-bold',
-              variant === 'sidebar' ? 'text-white' : 'text-[#0B1F3A]',
+              'truncate font-bold text-[#0B1F3A]',
               nameClassName,
             )}
           >
-            {appName}
+            {displayName}
           </span>
         )}
       </>
@@ -47,22 +84,44 @@ export function BrandMark({
             'flex shrink-0 items-center justify-center border border-[var(--color-primary-border)] bg-[var(--color-primary-soft-strong)] text-[var(--color-accent)] shadow-sm',
           )}
         >
-          <GraduationCap className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} />
+          {isSchoolUser && registeredSchoolName ? (
+            <span className={cn('font-extrabold tracking-tight', size === 'sm' ? 'text-xs' : 'text-xs')}>
+              {getSchoolInitials(registeredSchoolName)}
+            </span>
+          ) : (
+            <GraduationCap className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} />
+          )}
         </div>
         {showName && (
           <div className="min-w-0 leading-none">
-            <span className="block truncate text-lg font-extrabold tracking-tight text-white">
-              {isDefaultBrand ? 'Vetriea' : appName}
+            <span className={cn('block truncate font-extrabold tracking-tight text-white', registeredSchoolName ? 'text-sm' : 'text-lg')}>
+              {isDefaultBrand ? 'Vetriea' : displayName}
             </span>
             <span
               className="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary-foreground)] shadow-xs"
               style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
             >
-              Eduverse
+              {registeredSchoolName ? APP_NAME : 'Eduverse'}
             </span>
           </div>
         )}
       </div>
+    )
+  }
+
+  if (isSchoolUser && registeredSchoolName) {
+    return (
+      <>
+        <div
+          className={cn(
+            box,
+            'flex shrink-0 items-center justify-center border border-[#CBE8F6] bg-[#EDF7FB] text-[#082B4C] shadow-2xs',
+          )}
+        >
+          <Building2 className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} />
+        </div>
+        {showName && <span className={cn('truncate font-bold text-[#0B1F3A]', nameClassName)}>{registeredSchoolName}</span>}
+      </>
     )
   }
 

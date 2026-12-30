@@ -6,7 +6,22 @@ import { cacheDelPattern } from '../config/redis.js'
 import { assertRole, requireSchoolScope } from './base/schoolScope.js'
 import { uploadService } from './upload.service.js'
 
-const PROFILE_FIELDS = ['name', 'board', 'principalId', 'vicePrincipalId', 'lowerHead', 'upperCoordinatorId'] as const
+const PROFILE_FIELDS = [
+  'name',
+  'email',
+  'phone',
+  'address',
+  'city',
+  'state',
+  'country',
+  'pincode',
+  'principalName',
+  'board',
+  'principalId',
+  'vicePrincipalId',
+  'lowerHead',
+  'upperCoordinatorId',
+] as const
 
 async function loadSchool(req: AuthRequest) {
   const scope = await requireSchoolScope(req)
@@ -31,6 +46,15 @@ export const schoolProfileService = {
       id: s.id,
       name: s.name,
       code: s.code,
+      tenantName: s.tenantName ?? '',
+      email: s.email ?? '',
+      phone: s.phone ?? '',
+      address: s.address ?? '',
+      city: s.city ?? '',
+      state: s.state ?? '',
+      country: s.country ?? '',
+      pincode: s.pincode ?? '',
+      principalName: s.principalName ?? '',
       board: s.board,
       principalId: s.principalId ?? '',
       vicePrincipalId: s.vicePrincipalId ?? '',
@@ -59,6 +83,10 @@ export const schoolProfileService = {
       palette: s.branding?.palette ?? {},
       themeId: s.branding?.themeId ?? '',
       schoolName: s.name,
+      schoolCode: s.code,
+      address: [s.address, s.city, s.state, s.country].filter(Boolean).join(', '),
+      phone: s.phone ?? '',
+      email: s.email ?? '',
     }
   },
 
@@ -72,9 +100,16 @@ export const schoolProfileService = {
     assertRole(req, SCHOOL_MANAGE_ROLES, 'edit branding')
     const school = await loadSchool(req)
     const branding = { ...(school.branding ?? {}), ...body }
+    const schoolPatch: Record<string, unknown> = {
+      branding,
+      updatedAt: new Date().toISOString(),
+    }
+    if (typeof body.logoUrl === 'string') {
+      schoolPatch.logo = body.logoUrl
+    }
     await SchoolModel.updateOne(
       { id: school.id },
-      { $set: { branding, updatedAt: new Date().toISOString() } },
+      { $set: schoolPatch },
     )
     await invalidate()
     return schoolProfileService.getBranding(req)

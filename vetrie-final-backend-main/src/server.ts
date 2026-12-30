@@ -9,10 +9,13 @@ import { ensureDefaultTimetableVersions } from './services/timetableMigration.se
 import { ensureStudentParentAndEnquiryLinks } from './services/studentParentLink.service.js'
 import { reconcileStudentSynchronization } from './services/studentSynchronization.service.js'
 import { familyService } from './services/family.service.js'
+import { ensureExistingSchoolsMultiTenantConsistency, ensureSchoolCodesForExistingSchools } from './utils/schoolCode.js'
 
 async function startServer(): Promise<void> {
   await connectDatabase()
   await connectRedis()
+  await ensureSchoolCodesForExistingSchools()
+  await ensureExistingSchoolsMultiTenantConsistency()
   if (env.RUN_STARTUP_RECONCILIATIONS === 'true') {
     await ensureDefaultTimetableVersions()
     await ensureStudentParentAndEnquiryLinks()

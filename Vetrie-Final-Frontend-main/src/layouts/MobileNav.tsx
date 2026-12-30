@@ -5,6 +5,7 @@ import { useMobileBottomNav } from '@/hooks/useMobileBottomNav'
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppStore'
 import { setMobileMenuOpen } from '@/store/slices/uiSlice'
 import { NavbarActions } from './NavbarActions'
+import { SchoolIdentityBadge } from './SchoolIdentityBadge'
 import { Button } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { BrandMark } from '@/features/setup/components/BrandMark'
@@ -62,9 +63,12 @@ export function MobileHeader() {
 
   return (
     <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-navbar)] px-3 pt-[max(0px,env(safe-area-inset-top))] shadow-[var(--shadow-sm)] backdrop-blur-xl transition-colors duration-200">
-      <Link to="/dashboard" className="flex min-w-0 flex-1 items-center gap-2">
-        <BrandMark size="sm" nameClassName="text-[var(--color-navbar-foreground)]" />
+      <Link to="/dashboard" className="flex min-w-0 shrink-0 items-center gap-2">
+        <BrandMark size="sm" showName={false} nameClassName="text-[var(--color-navbar-foreground)]" />
       </Link>
+      <div className="min-w-0 flex-1">
+        <SchoolIdentityBadge compact />
+      </div>
 
       <div className="flex shrink-0 items-center gap-1">
         <NavbarActions compact />

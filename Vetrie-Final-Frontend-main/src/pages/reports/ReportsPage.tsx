@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { BarChart3, FileText, Download, Loader2 } from 'lucide-react'
+import { BarChart3, Building2, Download, FileText, Loader2 } from 'lucide-react'
 import type { GeneratedReport } from '@/features/finance/types/reports'
 import { REPORT_DEFINITIONS } from '@/features/finance/types/reports'
 import type { TableColumn } from '@/types/common'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useAppBranding } from '@/features/setup/hooks/useSchoolBranding'
+import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import { useReports, useReportMutations } from '@/features/finance/hooks/useFinance'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
@@ -33,6 +35,7 @@ function formatSummaryValue(key: string, value: string | number): string {
 export default function ReportsPage() {
   const scope = useTenantScope()
   const { user } = useAuth()
+  const { branding, logoUrl } = useAppBranding()
   const { can } = usePermissions()
   const [generating, setGenerating] = useState<string | null>(null)
   const [selectedReport, setSelectedReport] = useState<GeneratedReport | null>(null)
@@ -113,9 +116,32 @@ export default function ReportsPage() {
 
       {selectedReport && (
         <Card className="border-[var(--color-primary)]/30">
-          <CardHeader>
-            <CardTitle className="text-lg">{selectedReport.title}</CardTitle>
-            <CardDescription>Generated {formatDate(selectedReport.generatedAt)}</CardDescription>
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {(resolveUploadUrl(selectedReport.school?.logoUrl) || logoUrl) ? (
+                <img
+                  src={resolveUploadUrl(selectedReport.school?.logoUrl) || logoUrl}
+                  alt={selectedReport.school?.name || branding?.schoolName || user?.schoolName || 'School logo'}
+                  className="h-10 w-10 shrink-0 rounded-xl border border-[var(--color-border)] bg-white object-contain p-0.5"
+                />
+              ) : (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                  <Building2 className="h-5 w-5" />
+                </span>
+              )}
+              <div>
+                <p className="text-xs font-semibold text-[var(--color-primary)]">
+                  {selectedReport.school?.name || branding?.schoolName || user?.schoolName}
+                </p>
+                <CardTitle className="text-lg">{selectedReport.title}</CardTitle>
+                <CardDescription>
+                  Generated {formatDate(selectedReport.generatedAt)}
+                  {(selectedReport.school?.address || branding?.address)
+                    ? ` • ${selectedReport.school?.address || branding?.address}`
+                    : ''}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

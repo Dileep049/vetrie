@@ -80,7 +80,7 @@ export const NAVIGATION_ITEMS: NavItem[] = [
       { id: 'notification_settings', label: 'Notifications', path: '/settings/notifications', icon: 'Bell', roles: ['admin', 'principal', 'super_admin'] },
       { id: 'mobile_nav', label: 'Mobile Navigation', path: '/settings/mobile-nav', icon: 'Smartphone' },
       { id: 'audit', label: 'Audit Logs', path: '/settings/audit-logs', icon: 'ScrollText', roles: ['admin', 'super_admin'] },
-      { id: 'system_registry', label: 'System Registry', path: '/super-admin/system-registry', icon: 'Boxes', roles: ['admin', 'super_admin'] },
+      { id: 'system_registry', label: 'System Registry', path: '/super-admin/system-registry', icon: 'Boxes', roles: ['super_admin'] },
     ],
   },
   { id: 'profile', label: 'Profile', path: '/profile', icon: 'User' },

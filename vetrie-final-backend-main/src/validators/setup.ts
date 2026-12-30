@@ -125,6 +125,14 @@ export const catalogResetSchema = z.object({
 
 export const schoolProfileSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
+  email: z.string().trim().email().max(255).optional(),
+  phone: z.string().trim().max(30).optional(),
+  address: z.string().trim().max(400).optional(),
+  city: z.string().trim().max(100).optional(),
+  state: z.string().trim().max(100).optional(),
+  country: z.string().trim().max(100).optional(),
+  pincode: z.string().trim().max(20).optional(),
+  principalName: z.string().trim().max(120).optional(),
   board: z.string().max(80).optional(),
   principalId: z.string().optional(),
   vicePrincipalId: z.string().optional(),

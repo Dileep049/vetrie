@@ -14,8 +14,24 @@ export function tenantScope(req: AuthRequest, _res: Response, next: NextFunction
   }
 
   const headerTenant = req.headers['x-tenant-id']
-  if (headerTenant && req.user.tenantId && headerTenant !== req.user.tenantId) {
+  if (headerTenant && req.user.tenantId && String(headerTenant) !== req.user.tenantId) {
     next(new AppError(403, 'Tenant mismatch', 'TENANT_MISMATCH'))
+    return
+  }
+
+  const headerSchool = req.headers['x-school-id']
+  if (headerSchool && req.user.schoolId && String(headerSchool) !== req.user.schoolId) {
+    next(new AppError(403, 'Cross-school access denied', 'CROSS_SCHOOL_ACCESS_DENIED'))
+    return
+  }
+
+  if (req.query.tenantId && req.user.tenantId && String(req.query.tenantId) !== req.user.tenantId) {
+    next(new AppError(403, 'Cross-tenant access denied', 'TENANT_MISMATCH'))
+    return
+  }
+
+  if (req.query.schoolId && req.user.schoolId && String(req.query.schoolId) !== req.user.schoolId) {
+    next(new AppError(403, 'Cross-school access denied', 'CROSS_SCHOOL_ACCESS_DENIED'))
     return
   }
 

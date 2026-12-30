@@ -12,6 +12,14 @@ export interface GeneratedReport {
   title: string
   generatedAt: string
   generatedBy?: string
+  school?: {
+    name?: string
+    code?: string
+    address?: string
+    phone?: string
+    email?: string
+    logoUrl?: string
+  }
   summary: Record<string, string | number>
   createdAt: string
 }

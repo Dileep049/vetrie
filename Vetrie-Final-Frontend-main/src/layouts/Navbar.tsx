@@ -1,4 +1,5 @@
 import { NavbarActions } from './NavbarActions'
+import { SchoolIdentityBadge } from './SchoolIdentityBadge'
 
 interface NavbarProps {
   title?: string
@@ -13,6 +14,8 @@ export function Navbar({ title }: NavbarProps) {
           {title}
         </h1>
       )}
+
+      <SchoolIdentityBadge />
 
       <div className="flex flex-1 items-center justify-between gap-4">
         <NavbarActions />

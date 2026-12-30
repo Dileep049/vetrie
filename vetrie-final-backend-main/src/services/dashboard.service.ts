@@ -247,7 +247,7 @@ export const dashboardService = {
       })
 
     return {
-      academicYearLabel: currentYear?.label || `${today.getFullYear()} – ${today.getFullYear() + 1}`,
+      academicYearLabel: currentYear?.label || 'Not configured',
       stats: [
         {
           id: 'students',

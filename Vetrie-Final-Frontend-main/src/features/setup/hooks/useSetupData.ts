@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import { useContext, useMemo, useSyncExternalStore } from 'react'
+import { ReactReduxContext } from 'react-redux'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { getSchoolScopeOverride } from '@/services/api'
+import type { RootState } from '@/store'
 import { resourceService, setupService, setupTemplateService, type ResourceName } from '../services/setupService'
 import type {
   AcademicYear,
@@ -23,31 +25,49 @@ import type {
   Subject,
 } from '../types'
 
-/** Every setup query key carries the target school so super admins never see cross-school cache. */
-export function scopeKey(): string {
-  return getSchoolScopeOverride()?.schoolId ?? 'self'
+const noopSubscribe = () => () => {}
+
+/** Reads authenticated schoolId safely even when tests render setup hooks outside Redux <Provider>. */
+function useOptionalSchoolId(): string | undefined {
+  const reduxCtx = useContext(ReactReduxContext)
+  const subscribe = useMemo(
+    () => (reduxCtx?.store ? reduxCtx.store.subscribe : noopSubscribe),
+    [reduxCtx?.store],
+  )
+  return useSyncExternalStore(
+    subscribe,
+    () => (reduxCtx?.store?.getState() as RootState | undefined)?.auth?.user?.schoolId,
+    () => undefined,
+  )
+}
+
+/** Every setup query key carries the target school so tenants & super admins never see cross-school cache. */
+export function scopeKey(authSchoolId?: string): string {
+  return getSchoolScopeOverride()?.schoolId || authSchoolId || 'self'
 }
 
 export const setupKeys = {
   all: ['setup'] as const,
-  state: () => [...setupKeys.all, scopeKey(), 'state'] as const,
-  catalog: () => [...setupKeys.all, scopeKey(), 'catalog'] as const,
-  profile: () => [...setupKeys.all, scopeKey(), 'profile'] as const,
-  branding: () => [...setupKeys.all, scopeKey(), 'branding'] as const,
-  staff: () => [...setupKeys.all, scopeKey(), 'staff'] as const,
-  workload: () => [...setupKeys.all, scopeKey(), 'workload'] as const,
-  resource: (name: ResourceName) => [...setupKeys.all, scopeKey(), 'resource', name] as const,
+  state: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'state'] as const,
+  catalog: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'catalog'] as const,
+  profile: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'profile'] as const,
+  branding: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'branding'] as const,
+  staff: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'staff'] as const,
+  workload: (schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'workload'] as const,
+  resource: (name: ResourceName, schoolId?: string) => [...setupKeys.all, scopeKey(schoolId), 'resource', name] as const,
   templates: () => [...setupKeys.all, 'templates'] as const,
 }
 
 const QUERY_OPTS = { staleTime: 30_000 }
 
 export function useSetupState(enabled = true) {
-  return useQuery({ queryKey: setupKeys.state(), queryFn: setupService.getState, enabled, ...QUERY_OPTS })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.state(schoolId), queryFn: setupService.getState, enabled, ...QUERY_OPTS })
 }
 
 export function useCatalog() {
-  return useQuery({ queryKey: setupKeys.catalog(), queryFn: setupService.getCatalog, ...QUERY_OPTS })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.catalog(schoolId), queryFn: setupService.getCatalog, ...QUERY_OPTS })
 }
 
 /** Active items of one catalog list, in order. */
@@ -60,20 +80,24 @@ export function useCatalogList(key: CatalogListKey): CatalogItem[] {
 }
 
 export function useProfile() {
-  return useQuery({ queryKey: setupKeys.profile(), queryFn: setupService.getProfile, ...QUERY_OPTS })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.profile(schoolId), queryFn: setupService.getProfile, ...QUERY_OPTS })
 }
 
 export function useBranding(enabled = true) {
-  return useQuery({ queryKey: setupKeys.branding(), queryFn: setupService.getBranding, enabled, staleTime: 5 * 60_000 })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.branding(schoolId), queryFn: setupService.getBranding, enabled, staleTime: 5 * 60_000 })
 }
 
 export function useStaffOptions() {
-  return useQuery({ queryKey: setupKeys.staff(), queryFn: setupService.listStaff, staleTime: 60_000 })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.staff(schoolId), queryFn: setupService.listStaff, staleTime: 60_000 })
 }
 
 export function useResource<T>(name: ResourceName, params: Record<string, unknown> = {}) {
+  const schoolId = useOptionalSchoolId()
   return useQuery({
-    queryKey: [...setupKeys.resource(name), params],
+    queryKey: [...setupKeys.resource(name, schoolId), params],
     queryFn: () => resourceService.list<T>(name, params),
     ...QUERY_OPTS,
   })
@@ -109,7 +133,8 @@ export function useCurrentYear() {
 }
 
 export function useWorkload() {
-  return useQuery({ queryKey: setupKeys.workload(), queryFn: setupService.listWorkload, ...QUERY_OPTS })
+  const schoolId = useOptionalSchoolId()
+  return useQuery({ queryKey: setupKeys.workload(schoolId), queryFn: setupService.listWorkload, ...QUERY_OPTS })
 }
 
 export function useInvalidateSetup() {
@@ -119,6 +144,7 @@ export function useInvalidateSetup() {
 
 export function useSetupMutations() {
   const qc = useQueryClient()
+  const schoolId = useOptionalSchoolId()
   const onSuccess = () => qc.invalidateQueries({ queryKey: setupKeys.all })
   const onError = (e: Error) => toast.error(e.message)
 
@@ -133,7 +159,7 @@ export function useSetupMutations() {
   const setStep = useMutation({
     mutationFn: (v: { stepId: SetupStepId; status: SetupStepState; currentStepId?: SetupStepId }) =>
       setupService.setStep(v.stepId, v.status, v.currentStepId),
-    onSuccess: (data) => qc.setQueryData(setupKeys.state(), data),
+    onSuccess: (data) => qc.setQueryData(setupKeys.state(schoolId), data),
     onError,
   })
   const saveStepDraft = useMutation({
@@ -143,7 +169,7 @@ export function useSetupMutations() {
       markCompleted?: boolean
       currentStepId?: SetupStepId
     }) => setupService.saveStepDraft(v.stepNumber, v),
-    onSuccess: (data) => qc.setQueryData(setupKeys.state(), data),
+    onSuccess: (data) => qc.setQueryData(setupKeys.state(schoolId), data),
     onError,
   })
   const reset = useMutation({
@@ -173,7 +199,7 @@ export function useSetupMutations() {
   const setOverrides = useMutation({
     mutationFn: setupService.setOverrides,
     onSuccess: (data) => {
-      qc.setQueryData(setupKeys.state(), data)
+      qc.setQueryData(setupKeys.state(schoolId), data)
       qc.invalidateQueries({ queryKey: setupKeys.all })
       toast.success('Setup steps configuration saved')
     },
@@ -200,11 +226,12 @@ export function useSetupMutations() {
 
 export function useCatalogMutations() {
   const qc = useQueryClient()
+  const schoolId = useOptionalSchoolId()
   const updateList = useMutation({
     mutationFn: (v: { key: CatalogListKey; items: Array<Partial<CatalogItem>> }) =>
       setupService.updateCatalogList(v.key, v.items),
     onSuccess: (data: SchoolCatalog) => {
-      qc.setQueryData(setupKeys.catalog(), data)
+      qc.setQueryData(setupKeys.catalog(schoolId), data)
       toast.success('List saved')
     },
     onError: (e: Error) => toast.error(e.message),
@@ -212,7 +239,7 @@ export function useCatalogMutations() {
   const reset = useMutation({
     mutationFn: (v: { preset: string; keys?: CatalogListKey[] }) => setupService.resetCatalog(v.preset, v.keys),
     onSuccess: (data: SchoolCatalog) => {
-      qc.setQueryData(setupKeys.catalog(), data)
+      qc.setQueryData(setupKeys.catalog(schoolId), data)
       toast.success('Defaults restored')
     },
     onError: (e: Error) => toast.error(e.message),

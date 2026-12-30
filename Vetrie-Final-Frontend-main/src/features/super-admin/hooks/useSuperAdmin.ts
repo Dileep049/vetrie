@@ -1,7 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { superAdminService } from '../services/superAdminService'
-import type { ListParams, Tenant, School, Plan, Subscription } from '../types'
+import type {
+  ListParams,
+  Tenant,
+  School,
+  Plan,
+  Subscription,
+  CreateTenantProvisionPayload,
+  UpdateTenantProvisionPayload,
+  ResetAdminPasswordPayload,
+} from '../types'
 
 export const superAdminKeys = {
   all: ['super-admin'] as const,
@@ -43,9 +52,49 @@ export function useTenantMutations() {
   })
 
   const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Tenant> }) =>
-      superAdminService.updateTenant(id, data),
-    onSuccess: () => { invalidate(); toast.success('Tenant updated successfully') },
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string
+      data: Partial<Tenant> | UpdateTenantProvisionPayload
+    }) => superAdminService.updateTenant(id, data),
+    onSuccess: () => {
+      invalidate()
+      toast.success('School account updated successfully')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  const provision = useMutation({
+    mutationFn: (data: CreateTenantProvisionPayload) => superAdminService.provisionTenant(data),
+    onSuccess: (res) => {
+      invalidate()
+      toast.success(`School account created (${res.schoolCode}). Admin can sign in with temporary password.`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  const resetAdminPassword = useMutation({
+    mutationFn: ({ tenantId, payload }: { tenantId: string; payload: ResetAdminPasswordPayload }) =>
+      superAdminService.resetTenantAdminPassword(tenantId, payload),
+    onSuccess: (res) => {
+      invalidate()
+      toast.success(`Temporary password reset for ${res.adminEmail}`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  const resendInvitation = useMutation({
+    mutationFn: (tenantId: string) => superAdminService.resendTenantInvitation(tenantId),
+    onSuccess: (res) => {
+      invalidate()
+      if (res.invitationStatus === 'sent') {
+        toast.success(`Invitation email sent to ${res.adminEmail}`)
+      } else {
+        toast.error(res.invitationError || 'Invitation email delivery failed. Check SMTP settings.')
+      }
+    },
     onError: (e: Error) => toast.error(e.message),
   })
 
@@ -55,7 +104,7 @@ export function useTenantMutations() {
     onError: (e: Error) => toast.error(e.message),
   })
 
-  return { create, update, remove }
+  return { create, provision, resetAdminPassword, resendInvitation, update, remove }
 }
 
 export function useSchools(params: ListParams = {}) {
@@ -89,7 +138,30 @@ export function useSchoolMutations() {
     onError: (e: Error) => toast.error(e.message),
   })
 
-  return { create, update, remove }
+  const resendInvitation = useMutation({
+    mutationFn: (schoolId: string) => superAdminService.resendSchoolInvitation(schoolId),
+    onSuccess: (res) => {
+      invalidate()
+      if (res.invitationStatus === 'sent') {
+        toast.success(`Invitation email sent to ${res.adminEmail}`)
+      } else {
+        toast.error(res.invitationError || 'Invitation email delivery failed. Check SMTP settings.')
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  const resetAdminPassword = useMutation({
+    mutationFn: ({ schoolId, payload }: { schoolId: string; payload: ResetAdminPasswordPayload }) =>
+      superAdminService.resetSchoolAdminPassword(schoolId, payload),
+    onSuccess: (res) => {
+      invalidate()
+      toast.success(`Temporary password reset for ${res.adminEmail}`)
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  return { create, update, remove, resendInvitation, resetAdminPassword }
 }
 
 export function usePlans(params: ListParams = {}) {

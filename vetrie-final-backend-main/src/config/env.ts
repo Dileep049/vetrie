@@ -16,6 +16,14 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:5174'),
   /** Public frontend origin used in emailed application links */
   FRONTEND_URL: z.string().default('http://localhost:5173'),
+  /** Optional platform SMTP used for onboarding invitations & password resets */
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().optional(),
+  SMTP_SECURE: z.enum(['true', 'false']).optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM_EMAIL: z.string().optional(),
+  SMTP_FROM_NAME: z.string().optional(),
   /** Optional persistent disk path for uploaded files (defaults to ./uploads) */
   UPLOADS_DIR: z.string().optional(),
   /** Optional external object storage webhook & public CDN base URL */
@@ -23,6 +31,8 @@ const envSchema = z.object({
   OBJECT_STORAGE_PUBLIC_URL: z.string().optional(),
   /** Controls heavy startup reconciliations in serverless cold starts */
   RUN_STARTUP_RECONCILIATIONS: z.enum(['true', 'false']).default('false'),
+  /** Enables isolated per-school Quick Demo Access portals (default enabled outside production) */
+  ENABLE_SCHOOL_DEMO_MODE: z.enum(['true', 'false']).optional(),
   BCRYPT_ROUNDS: z.coerce.number().min(10).max(15).default(12),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().default(1000),
@@ -34,3 +44,10 @@ const envSchema = z.object({
 })
 
 export const env = envSchema.parse(process.env)
+
+export function isSchoolDemoModeEnabled(): boolean {
+  if (env.NODE_ENV === 'production') {
+    return env.ENABLE_SCHOOL_DEMO_MODE === 'true'
+  }
+  return env.ENABLE_SCHOOL_DEMO_MODE !== 'false'
+}

@@ -22,7 +22,7 @@ import type { UserRole } from '@/types/auth'
 
 export default function RolesPage() {
   const { user: currentUser } = useAuth()
-  const tenantId = currentUser?.tenantId ?? 'tenant-001'
+  const tenantId = currentUser?.tenantId ?? ''
   const actor = currentUser
     ? { id: currentUser.id, name: `${currentUser.firstName} ${currentUser.lastName}` }
     : undefined

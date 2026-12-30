@@ -12,13 +12,55 @@ export interface TokenPayload {
   schoolId?: string
   studentId?: string
   parentId?: string
+  demo?: boolean
+  demoSourceSchoolId?: string
+  tv?: number
   jti: string
+  iat?: number
+  exp?: number
+}
+
+export interface SchoolPortalTokenPayload {
+  purpose: 'school_portal'
+  tenantId: string
+  schoolId: string
+  schoolSlug: string
+  schoolCode: string
+  jti: string
+  iat?: number
+  exp?: number
 }
 
 export interface AuthTokens {
   accessToken: string
   refreshToken: string
   refreshJti: string
+}
+
+export function signSchoolPortalToken(
+  payload: Omit<SchoolPortalTokenPayload, 'purpose' | 'jti'>,
+): string {
+  const jti = uuidv4()
+  return jwt.sign({ ...payload, purpose: 'school_portal', jti }, env.JWT_ACCESS_SECRET, {
+    expiresIn: '12h',
+    issuer: 'vetrie',
+    audience: 'vetrie-school-portal',
+  } as jwt.SignOptions)
+}
+
+export function verifySchoolPortalToken(token: string): SchoolPortalTokenPayload {
+  try {
+    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      issuer: 'vetrie',
+      audience: 'vetrie-school-portal',
+    }) as SchoolPortalTokenPayload
+    if (decoded.purpose !== 'school_portal' || !decoded.schoolId || !decoded.tenantId) {
+      throw new AppError(401, 'Invalid school portal session', 'INVALID_PORTAL_TOKEN')
+    }
+    return decoded
+  } catch {
+    throw new AppError(401, 'Invalid or expired school portal session', 'INVALID_PORTAL_TOKEN')
+  }
 }
 
 export function signAccessToken(payload: Omit<TokenPayload, 'jti'>): string {

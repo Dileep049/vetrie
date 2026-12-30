@@ -11,7 +11,7 @@
 }
 
 .vetriea-login-shell {
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
   background: linear-gradient(135deg, #e5f5fc 0%, #effafe 48%, #d6f1fa 100%);
   color: var(--vetriea-heading);
   overflow-x: clip;

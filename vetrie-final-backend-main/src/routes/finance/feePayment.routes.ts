@@ -136,9 +136,24 @@ router.get('/:id/receipt', async (req: AuthRequest, res: Response, next: NextFun
     }
 
     const [school, student] = await Promise.all([
-      payment.schoolId ? SchoolModel.findOne({ id: payment.schoolId }).select('name address phone email logoUrl').lean() : null,
+      payment.schoolId
+        ? SchoolModel.findOne({ id: payment.schoolId })
+            .select('name code address city state country phone email logo branding')
+            .lean()
+        : null,
       payment.studentId ? StudentModel.findOne({ id: payment.studentId }).select('admissionNumber class section').lean() : null,
     ])
+
+    const schoolInfo = school
+      ? {
+          name: school.name,
+          code: school.code,
+          address: [school.address, school.city, school.state, school.country].filter(Boolean).join(', '),
+          phone: school.phone ?? '',
+          email: school.email ?? '',
+          logoUrl: school.branding?.logoUrl || school.logo || '',
+        }
+      : { name: `${BRAND_NAME} School`, logoUrl: '' }
 
     sendSuccess(res, {
       receiptNumber: payment.receiptNumber || `RCPT-${payment.id.toUpperCase()}`,
@@ -156,7 +171,7 @@ router.get('/:id/receipt', async (req: AuthRequest, res: Response, next: NextFun
       paymentMethod: payment.paymentMethod,
       paidAt: payment.paidAt,
       dueDate: payment.dueDate,
-      school: school ?? { name: `${BRAND_NAME} School` },
+      school: schoolInfo,
       generatedAt: new Date().toISOString(),
     })
   } catch (err) {

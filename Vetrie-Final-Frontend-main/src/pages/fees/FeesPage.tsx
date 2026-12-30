@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { IndianRupee, Plus, CreditCard, Receipt, ShieldAlert, Search, Hash, User } from 'lucide-react'
+import { Building2, IndianRupee, Plus, CreditCard, Receipt, ShieldAlert, Search, Hash, User } from 'lucide-react'
 import type { FeeStructure, FeePayment } from '@/features/finance/types/fees'
 import { financeService } from '@/features/finance/services/financeService'
 import type { TableColumn } from '@/types/common'
 import { APP_NAME } from '@/constants/app'
+import { resolveUploadUrl } from '@/utils/resolveUploadUrl'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useTenantScope } from '@/features/school/hooks/useTenantScope'
 import {
@@ -304,12 +305,30 @@ export default function FeesPage() {
           </DialogHeader>
           {receiptData && (
             <div className="space-y-3 text-sm">
-              <div className="rounded-xl bg-[#EDF6FA] p-4 border border-sky-200 flex justify-between items-start">
-                <div>
-                  <p className="font-bold text-[#082B4C]">{receiptData.school?.name || APP_NAME}</p>
-                  {receiptData.school?.address && <p className="text-xs text-[#52677D]">{receiptData.school.address}</p>}
+              <div className="rounded-xl bg-[#EDF6FA] p-4 border border-sky-200 flex justify-between items-start gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  {resolveUploadUrl(receiptData.school?.logoUrl) ? (
+                    <img
+                      src={resolveUploadUrl(receiptData.school?.logoUrl)}
+                      alt={receiptData.school?.name || APP_NAME}
+                      className="h-10 w-10 shrink-0 rounded-lg border border-sky-200 bg-white object-contain p-0.5"
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-200 bg-white text-[#008C95]">
+                      <Building2 className="h-5 w-5" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#082B4C]">{receiptData.school?.name || APP_NAME}</p>
+                    {receiptData.school?.address && <p className="text-xs text-[#52677D]">{receiptData.school.address}</p>}
+                    {(receiptData.school?.phone || receiptData.school?.email) && (
+                      <p className="text-[11px] text-[#52677D] mt-0.5">
+                        {[receiptData.school.phone, receiptData.school.email].filter(Boolean).join(' • ')}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <span className="rounded-full bg-[#008C95] px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="rounded-full bg-[#008C95] px-2.5 py-1 text-xs font-semibold text-white shrink-0">
                   {receiptData.receiptNumber}
                 </span>
               </div>

@@ -1,5 +1,7 @@
 import nodemailer from 'nodemailer'
 import { TenantModel, type ITenantSmtp } from '../models/Tenant.js'
+import { BRAND_NAME } from '../constants/brand.js'
+import { env } from '../config/env.js'
 import { AppError } from '../utils/response.js'
 import { logger } from '../config/logger.js'
 
@@ -46,9 +48,72 @@ export function sanitizeSmtp(smtp?: ITenantSmtp | null) {
   }
 }
 
+export function getPlatformSmtp(): ITenantSmtp | null {
+  if (!env.SMTP_HOST?.trim() || !env.SMTP_USER?.trim() || !env.SMTP_PASS?.trim()) {
+    return null
+  }
+  const fromEmail = env.SMTP_FROM_EMAIL?.trim() || env.SMTP_USER.trim()
+  return {
+    enabled: true,
+    host: env.SMTP_HOST.trim(),
+    port: Number(env.SMTP_PORT) || 587,
+    secure: env.SMTP_SECURE === 'true',
+    username: env.SMTP_USER.trim(),
+    password: env.SMTP_PASS,
+    fromEmail,
+    fromName: env.SMTP_FROM_NAME?.trim() || BRAND_NAME,
+  }
+}
+
 export async function getTenantSmtp(tenantId: string): Promise<ITenantSmtp | null> {
   const tenant = await TenantModel.findOne({ id: tenantId }).lean()
   return (tenant?.smtp as ITenantSmtp | undefined) ?? null
+}
+
+/**
+ * Sends a transactional system email (invitations, password resets) using tenant SMTP
+ * if enabled, falling back to platform SMTP env configuration when configured.
+ */
+export async function sendSystemEmail(options: {
+  tenantId?: string
+  to: string
+  subject: string
+  html: string
+  text?: string
+}) {
+  const tenantSmtp = options.tenantId ? await getTenantSmtp(options.tenantId) : null
+  const smtp = tenantSmtp?.enabled ? tenantSmtp : getPlatformSmtp()
+  if (!smtp?.enabled) {
+    throw new AppError(
+      400,
+      'Email transport is not configured (enable Tenant SMTP or configure platform SMTP_HOST/SMTP_USER/SMTP_PASS).',
+      'SMTP_DISABLED',
+    )
+  }
+  if (!smtp.host || !smtp.fromEmail || !smtp.username || !smtp.password) {
+    throw new AppError(400, 'Incomplete SMTP configuration', 'SMTP_INCOMPLETE')
+  }
+  if (!isValidEmail(smtp.fromEmail)) {
+    throw new AppError(400, `Invalid From email: ${smtp.fromEmail}`, 'SMTP_INVALID_FROM')
+  }
+  if (!isValidEmail(options.to)) {
+    throw new AppError(400, `Invalid recipient email: ${options.to}`, 'SMTP_INVALID_TO')
+  }
+
+  const transporter = createTransport(smtp)
+  try {
+    await transporter.sendMail({
+      from: smtp.fromName ? `"${smtp.fromName}" <${smtp.fromEmail}>` : smtp.fromEmail,
+      to: options.to,
+      subject: options.subject,
+      html: options.html,
+      text: options.text,
+    })
+  } catch (err) {
+    const detail = smtpErrorMessage(err)
+    logger.error('System SMTP send failed', { err, tenantId: options.tenantId, to: options.to })
+    throw new AppError(502, `Failed to send email: ${detail}`, 'SMTP_SEND_FAILED')
+  }
 }
 
 function createTransport(smtp: ITenantSmtp) {

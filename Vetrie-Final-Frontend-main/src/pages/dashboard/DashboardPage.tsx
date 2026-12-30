@@ -48,6 +48,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
 import { usePermissions } from '@/features/access-control/hooks/usePermissions'
 import { useSetupState } from '@/features/setup/hooks/useSetupData'
+import { useAppBranding } from '@/features/setup/hooks/useSchoolBranding'
 import { TodayScheduleCard } from '@/features/academics/components/TodayScheduleCard'
 import { useTheme } from '@/contexts/ThemeContext'
 import type { UserRole } from '@/types/auth'
@@ -153,7 +154,9 @@ export default function DashboardPage() {
   const role = (user?.role ?? 'admin') as UserRole
   const isSetupOwner = role === 'admin' || role === 'principal'
   const { data: setupState } = useSetupState(isSetupOwner)
-  const { data, isLoading } = useDashboard(role, user?.schoolName)
+  const { branding } = useAppBranding()
+  const activeSchoolName = role === 'super_admin' ? undefined : branding?.schoolName?.trim() || user?.schoolName?.trim()
+  const { data, isLoading } = useDashboard(role, activeSchoolName)
 
   if (isLoading) {
     return (
@@ -201,8 +204,8 @@ export default function DashboardPage() {
             {getGreeting()}, {user?.firstName} 👋
           </h1>
           <p className="mt-0.5 text-sm text-[var(--color-muted)]">
-            {user?.schoolName
-              ? `Here's what's happening at ${user.schoolName} today.`
+            {activeSchoolName
+              ? `Here's what's happening at ${activeSchoolName} today.`
               : `Here's what's happening at ${APP_NAME} today.`}
           </p>
         </div>

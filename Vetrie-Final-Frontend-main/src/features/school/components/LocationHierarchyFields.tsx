@@ -34,6 +34,7 @@ interface LocationHierarchyFieldsProps {
   }
   stateRequiredWhenAvailable?: boolean
   onHasStatesChange?: (hasStates: boolean) => void
+  gridClassName?: string
 }
 
 function useDebounced<T>(value: T, delay = 220): T {
@@ -52,6 +53,7 @@ export function LocationHierarchyFields({
   schoolId,
   errors,
   onHasStatesChange,
+  gridClassName,
 }: LocationHierarchyFieldsProps) {
   const { user } = useAuth()
   const canApproveGlobal = Boolean(
@@ -291,7 +293,7 @@ export function LocationHierarchyFields({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className={gridClassName || 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'}>
         {/* 1. Country */}
         <SearchableCombobox
           label="Country"

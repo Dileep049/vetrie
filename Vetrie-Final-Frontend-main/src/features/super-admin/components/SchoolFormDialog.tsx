@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import type { School, SchoolStatus } from '../types'
-import type { Tenant } from '../types'
+import type { School, SchoolStatus, Tenant } from '../types'
+import { superAdminService } from '../services/superAdminService'
 import {
   Dialog,
   DialogContent,
@@ -29,7 +29,7 @@ const schema = z.object({
   city: z.string().min(2, 'City is required'),
   state: z.string().min(2, 'State is required'),
   country: z.string().min(2, 'Country is required'),
-  pincode: z.string().min(4, 'Pincode is required'),
+  pincode: z.string(),
   principalName: z.string().min(2, 'Principal name is required'),
   status: z.enum(['active', 'inactive', 'pending', 'suspended']),
   board: z.string().optional(),
@@ -58,7 +58,21 @@ export function SchoolFormDialog({ open, onOpenChange, school, tenants, onSubmit
   })
 
   const tenantId = watch('tenantId')
+  const schoolName = watch('name')
   const status = watch('status')
+
+  useEffect(() => {
+    if (!open || school) return
+    const t = setTimeout(() => {
+      void superAdminService
+        .previewSchoolCode(schoolName || '')
+        .then((res) => {
+          if (res?.schoolCode) setValue('code', res.schoolCode)
+        })
+        .catch(() => {})
+    }, 240)
+    return () => clearTimeout(t)
+  }, [open, school, schoolName, setValue])
 
   useEffect(() => {
     if (school) {
@@ -110,7 +124,14 @@ export function SchoolFormDialog({ open, onOpenChange, school, tenants, onSubmit
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="School Name" error={errors.name?.message} {...register('name')} required />
-            <Input label="School Code" error={errors.code?.message} {...register('code')} required />
+            <Input
+              label="School Code"
+              error={errors.code?.message}
+              readOnly={!school}
+              className={!school ? 'bg-[#EDF6FA] font-mono font-bold' : undefined}
+              {...register('code')}
+              required
+            />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" error={errors.email?.message} {...register('email')} required />
@@ -123,7 +144,7 @@ export function SchoolFormDialog({ open, onOpenChange, school, tenants, onSubmit
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Country" error={errors.country?.message} {...register('country')} required />
-            <Input label="Pincode" error={errors.pincode?.message} {...register('pincode')} required />
+            <Input label="Pincode" error={errors.pincode?.message} {...register('pincode')} />
           </div>
           <Input label="Principal Name" error={errors.principalName?.message} {...register('principalName')} required />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -2,16 +2,61 @@ import type {
   AuthResponse,
   ChangePasswordPayload,
   LoginCredentials,
+  PasswordSetupVerification,
   ProfileActivityItem,
   RichProfileResponse,
+  SchoolAccessResponse,
+  SchoolCodeVerification,
+  SchoolPortalLookupResponse,
+  StudentLoginCredentials,
   StudentOtpCredentials,
   UpdateMyProfilePayload,
 } from '@/types/auth'
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/http'
 
 export const authService = {
+  async verifySchoolCode(schoolCode: string): Promise<SchoolCodeVerification> {
+    const clean = encodeURIComponent(schoolCode.trim().toUpperCase())
+    return apiGet<SchoolCodeVerification>(`/auth/school-code/${clean}`)
+  },
+
+  async verifySchoolAccess(credentials: { email: string; password: string }): Promise<SchoolAccessResponse> {
+    return apiPost<SchoolAccessResponse>('/auth/school-access', credentials)
+  },
+
+  async getSchoolPortal(slug: string, portalToken?: string): Promise<SchoolPortalLookupResponse> {
+    const clean = encodeURIComponent(slug.trim())
+    return apiGet<SchoolPortalLookupResponse>(
+      `/auth/school-portal/${clean}`,
+      portalToken ? { token: portalToken } : undefined,
+    )
+  },
+
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     return apiPost<AuthResponse>('/auth/login', credentials)
+  },
+
+  async studentLogin(credentials: StudentLoginCredentials): Promise<AuthResponse> {
+    return apiPost<AuthResponse>('/auth/student/login', credentials)
+  },
+
+  async verifyPasswordSetupToken(token: string): Promise<PasswordSetupVerification> {
+    return apiGet<PasswordSetupVerification>('/auth/setup-password/verify', { token })
+  },
+
+  async completePasswordSetup(payload: {
+    token: string
+    newPassword: string
+    confirmPassword: string
+  }): Promise<{ email: string; schoolCode: string; schoolName: string }> {
+    return apiPost('/auth/setup-password', payload)
+  },
+
+  async forgotPassword(payload: {
+    email: string
+    schoolCode?: string
+  }): Promise<{ sent: boolean; message: string; devResetUrl?: string }> {
+    return apiPost('/auth/forgot-password', payload)
   },
 
   async requestStudentOtp(email: string): Promise<{ message: string; devOtp?: string }> {
@@ -22,8 +67,8 @@ export const authService = {
     return apiPost<AuthResponse>('/auth/student/verify-otp', credentials)
   },
 
-  async changePassword(payload: ChangePasswordPayload): Promise<{ token: string }> {
-    return apiPost<{ token: string }>('/auth/change-password', payload)
+  async changePassword(payload: ChangePasswordPayload): Promise<{ token: string; user?: AuthResponse['user'] }> {
+    return apiPost<{ token: string; user?: AuthResponse['user'] }>('/auth/change-password', payload)
   },
 
   async logout(): Promise<void> {

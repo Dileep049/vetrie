@@ -38,12 +38,103 @@ function clearRefreshCookie(req: AuthRequest, res: Response) {
 }
 
 export const authController = {
-  async login(req: AuthRequest, res: Response, next: NextFunction) {
+  async verifySchoolCode(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const code = String(req.params.code || req.body?.schoolCode || '').trim()
+      const result = await authService.verifySchoolCode(code)
+      sendSuccess(res, result)
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async verifySchoolAccess(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { email, password } = req.body
-      const result = await authService.login(email, password)
+      const result = await authService.verifySchoolAccess(email, password)
+      sendSuccess(res, result, 'School access verified')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async getSchoolPortal(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const slug = String(req.params.slug || '').trim()
+      const portalToken =
+        typeof req.query.token === 'string'
+          ? req.query.token
+          : typeof req.headers['x-school-portal-token'] === 'string'
+            ? req.headers['x-school-portal-token']
+            : undefined
+      const result = await authService.getSchoolPortal(slug, portalToken)
+      sendSuccess(res, result)
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async login(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { email, password, schoolCode, schoolId, schoolSlug, expectedRole } = req.body
+      const result = await authService.login(
+        email,
+        password,
+        schoolCode,
+        schoolId,
+        schoolSlug,
+        expectedRole,
+      )
       setRefreshCookie(req, res, result.refreshToken)
       sendSuccess(res, { user: result.user, token: result.token }, 'Login successful')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async studentLogin(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { schoolCode, schoolId, schoolSlug, expectedRole, identifier, password } = req.body
+      const result = await authService.studentLogin(
+        schoolCode,
+        identifier,
+        password,
+        schoolId,
+        schoolSlug,
+        expectedRole,
+      )
+      setRefreshCookie(req, res, result.refreshToken)
+      sendSuccess(res, { user: result.user, token: result.token }, 'Login successful')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async verifySetupPasswordToken(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const token = String(req.query.token || '').trim()
+      const result = await authService.verifyPasswordToken(token)
+      sendSuccess(res, result)
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async completePasswordSetup(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { token, newPassword } = req.body
+      const result = await authService.completePasswordSetup(token, newPassword)
+      sendSuccess(res, result, 'Password created successfully. You can now sign in.')
+    } catch (err) {
+      next(err)
+    }
+  },
+
+  async forgotPassword(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { email, schoolCode } = req.body
+      const result = await authService.requestPasswordReset(email, schoolCode)
+      sendSuccess(res, result, result.message)
     } catch (err) {
       next(err)
     }
@@ -145,7 +236,7 @@ export const authController = {
       const { currentPassword, newPassword } = req.body
       const result = await authService.changePassword(req.user!.sub, currentPassword, newPassword)
       setRefreshCookie(req, res, result.refreshToken)
-      sendSuccess(res, { token: result.token }, 'Password updated successfully')
+      sendSuccess(res, { token: result.token, user: result.user }, 'Password updated successfully')
     } catch (err) {
       next(err)
     }

@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from 'crypto'
 import { v4 as uuidv4 } from 'uuid'
 import type { AuthRequest } from '../middleware/auth.js'
 import { StudentModel, type IStudent } from '../models/Student.js'
+import { TenantModel } from '../models/Tenant.js'
 import { User } from '../models/User.js'
 import { Role } from '../models/Role.js'
 import { SchoolModel } from '../models/School.js'
@@ -210,6 +211,12 @@ export const studentAuthService = {
       throw new AppError(403, 'Student account is not active. Contact your school.')
     }
 
+    const school = await SchoolModel.findOne({ id: student.schoolId, tenantId: student.tenantId }).lean()
+    const tenant = await TenantModel.findOne({ id: student.tenantId }).lean()
+    if (!school || school.status !== 'active' || !tenant || tenant.isActive === false) {
+      throw new AppError(403, 'This school account is currently inactive. Please contact your administrator.', 'SCHOOL_INACTIVE')
+    }
+
     const code = generateOtpCode()
     const record: OtpRecord = {
       code,
@@ -273,9 +280,16 @@ export const studentAuthService = {
 
     await kvDel(otpKey(email))
 
-    const student = await StudentModel.findOne({ id: record.studentId, email }).lean()
+    const [student, school, tenant] = await Promise.all([
+      StudentModel.findOne({ id: record.studentId, email }).lean(),
+      SchoolModel.findOne({ id: record.schoolId, tenantId: record.tenantId }).lean(),
+      TenantModel.findOne({ id: record.tenantId }).lean(),
+    ])
     if (!student || !LOGIN_ELIGIBLE_STATUSES.has(student.status)) {
       throw new AppError(403, 'Student account is not active')
+    }
+    if (!school || school.status !== 'active' || !tenant || tenant.isActive === false) {
+      throw new AppError(403, 'This school account is currently inactive. Please contact your administrator.', 'SCHOOL_INACTIVE')
     }
 
     const user = await ensureStudentUser(student)
@@ -292,6 +306,7 @@ export const studentAuthService = {
       tenantId: user.tenantId,
       schoolId: user.schoolId,
       studentId: user.studentId,
+      tv: user.tokenVersion ?? 0,
     }
 
     const accessToken = signAccessToken(tokenPayload)

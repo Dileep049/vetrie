@@ -10,6 +10,7 @@ import { CampusBlockModel } from '../models/CampusBlock.js'
 import { SubjectModel } from '../models/Subject.js'
 import { SubjectWorkloadModel } from '../models/SubjectWorkload.js'
 import { BellScheduleModel } from '../models/BellSchedule.js'
+import { StaffModel } from '../models/Staff.js'
 import { withTimestamps } from '../models/base.js'
 import {
   SCHOOL_MANAGE_ROLES,
@@ -48,7 +49,7 @@ const STEP_VALIDATORS: Record<SetupStepId, (scope: SchoolScope) => Promise<strin
     const msgs: string[] = []
     const school = await SchoolModel.findOne({ id: scope.schoolId }).lean()
     if (!school?.name?.trim()) msgs.push('Enter the school name.')
-    if (!school?.principalId) msgs.push('Choose a principal.')
+    if (!school?.principalId && !school?.principalName?.trim()) msgs.push('Choose a principal.')
     const divisions = await DivisionModel.find({ schoolId: scope.schoolId }).lean()
     if (!divisions.length) msgs.push('Include at least one division.')
     for (const d of divisions) {
@@ -112,6 +113,11 @@ const STEP_VALIDATORS: Record<SetupStepId, (scope: SchoolScope) => Promise<strin
   async workload(scope) {
     const rows = await SubjectWorkloadModel.find({ schoolId: scope.schoolId }).lean()
     if (!rows.length) return ['Generate workload assignments.']
+    const staffCount = await StaffModel.countDocuments({
+      schoolId: scope.schoolId,
+      status: { $in: ['active', 'on_leave'] },
+    })
+    if (staffCount === 0) return []
     const missing = rows.filter((r) => !r.teacherId && !(r.allocations ?? []).some((a) => a.teacherId)).length
     return missing ? [`Assign a teacher to ${missing} subject(s).`] : []
   },

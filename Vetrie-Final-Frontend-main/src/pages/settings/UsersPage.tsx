@@ -28,7 +28,7 @@ import {
 
 export default function UsersPage() {
   const { user: currentUser } = useAuth()
-  const tenantId = currentUser?.tenantId ?? 'tenant-001'
+  const tenantId = currentUser?.tenantId ?? ''
   const actor = currentUser
     ? { id: currentUser.id, name: `${currentUser.firstName} ${currentUser.lastName}` }
     : undefined
@@ -202,7 +202,7 @@ export default function UsersPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         user={editing}
-        roles={roles}
+        roles={currentUser?.role === 'super_admin' ? roles : roles.filter((r) => r.slug !== 'super_admin')}
         tenantId={tenantId}
         schoolId={currentUser?.schoolId}
         schoolName={currentUser?.schoolName}

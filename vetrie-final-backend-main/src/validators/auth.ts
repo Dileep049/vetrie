@@ -9,9 +9,47 @@ export const strongPasswordSchema = z
   .regex(/\d/, 'Include at least one number')
   .regex(/[^A-Za-z0-9]/, 'Include at least one special character')
 
+export const schoolAccessSchema = z.object({
+  email: z.string().trim().email('Valid school email is required').max(255),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+})
+
 export const loginSchema = z.object({
-  email: z.string().trim().email().max(255),
-  password: z.string().min(6).max(128),
+  email: z.string().trim().email('Valid email is required').max(255),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+  schoolCode: z.string().trim().max(32).optional(),
+  schoolId: z.string().trim().max(80).optional(),
+  schoolSlug: z.string().trim().max(120).optional(),
+  expectedRole: z.string().trim().max(40).optional(),
+})
+
+export const studentLoginSchema = z.object({
+  schoolCode: z.string().trim().max(32).optional(),
+  schoolId: z.string().trim().max(80).optional(),
+  schoolSlug: z.string().trim().max(120).optional(),
+  expectedRole: z.string().trim().max(40).optional(),
+  identifier: z.string().trim().min(1, 'Student Login ID, Admission Number, or Email is required').max(255),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+})
+
+export const setupPasswordSchema = z
+  .object({
+    token: z.string().trim().min(16, 'Valid setup token is required').max(256),
+    newPassword: strongPasswordSchema,
+    confirmPassword: z.string().min(1, 'Confirm password is required').max(128),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required').max(255),
+  schoolCode: z.string().trim().max(32).optional(),
+})
+
+export const verifySchoolCodeSchema = z.object({
+  schoolCode: z.string().trim().min(2, 'School Code is required').max(32),
 })
 
 export const changePasswordSchema = z

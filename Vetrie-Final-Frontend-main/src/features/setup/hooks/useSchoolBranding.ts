@@ -27,10 +27,12 @@ export function useAppBranding() {
 
 export function useUpdateBranding() {
   const qc = useQueryClient()
+  const schoolId = useAppSelector((s) => s.auth.user?.schoolId)
   return useMutation({
     mutationFn: (data: Partial<SchoolBranding>) => setupService.updateBranding(data),
     onSuccess: (data) => {
-      qc.setQueryData(setupKeys.branding(), data)
+      qc.setQueryData(setupKeys.branding(schoolId), data)
+      qc.invalidateQueries({ queryKey: setupKeys.all })
       toast.success('Branding saved')
     },
     onError: (e: Error) => toast.error(e.message),
@@ -71,8 +73,8 @@ export function useApplySchoolBranding() {
   }, [dispatch, palette?.primary, palette?.secondary, palette?.tertiary, user?.id, user?.schoolId])
 
   useEffect(() => {
-    document.title = branding ? appName : APP_NAME
-  }, [branding, appName])
+    document.title = branding?.schoolName ? `${branding.schoolName} — ${appName}` : appName
+  }, [branding?.schoolName, appName])
 
   useEffect(() => {
     if (faviconUrl) setFavicon(faviconUrl)

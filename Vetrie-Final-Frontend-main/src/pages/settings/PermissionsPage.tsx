@@ -26,7 +26,7 @@ import {
 
 export default function PermissionsPage() {
   const { user: currentUser } = useAuth()
-  const tenantId = currentUser?.tenantId ?? 'tenant-001'
+  const tenantId = currentUser?.tenantId ?? ''
   const actor = currentUser
     ? { id: currentUser.id, name: `${currentUser.firstName} ${currentUser.lastName}` }
     : undefined

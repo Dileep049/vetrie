@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react'
-import { School, Plus, Pencil, Trash2, WandSparkles, Settings2 } from 'lucide-react'
+import { KeyRound, School, Plus, Pencil, Power, Trash2, WandSparkles, Settings2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { School as SchoolType } from '@/features/super-admin/types'
 import type { TableColumn } from '@/types/common'
 import { useSchools, useSchoolMutations, useAllTenants } from '@/features/super-admin/hooks/useSuperAdmin'
 import { PageHeader } from '@/features/super-admin/components/PageHeader'
 import { SchoolFormDialog } from '@/features/super-admin/components/SchoolFormDialog'
+import { ResetAdminPasswordDialog } from '@/features/super-admin/components/ResetAdminPasswordDialog'
 import { SchoolStatusBadge } from '@/features/super-admin/components/StatusBadges'
 import { formatDate, formatNumber } from '@/features/super-admin/utils/formatters'
 import { slugify } from '@/features/super-admin/utils/helpers'
@@ -33,13 +34,14 @@ export default function SchoolsPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<SchoolType | null>(null)
   const [deleting, setDeleting] = useState<SchoolType | null>(null)
+  const [resetting, setResetting] = useState<SchoolType | null>(null)
 
   const { data, isLoading, isError, refetch } = useSchools({
     page, limit: 10, search, sortBy, sortOrder,
     status: statusFilter !== 'all' ? statusFilter : undefined,
   })
   const { data: tenants = [] } = useAllTenants()
-  const { create, update, remove } = useSchoolMutations()
+  const { create, update, remove, resetAdminPassword } = useSchoolMutations()
   const navigate = useNavigate()
   const scoped = (path: string, row: SchoolType) =>
     navigate(`${path}?schoolId=${encodeURIComponent(row.id)}&tenantId=${encodeURIComponent(row.tenantId)}`)
@@ -67,6 +69,9 @@ export default function SchoolsPage() {
     },
     { id: 'staffCount', header: 'Staff', accessorKey: 'staffCount', sortable: true,
       cell: (row) => formatNumber(row.staffCount),
+    },
+    { id: 'userCount', header: 'Users', accessorKey: 'userCount',
+      cell: (row) => formatNumber(row.userCount ?? 0),
     },
     { id: 'status', header: 'Status', sortable: true,
       cell: (row) => <SchoolStatusBadge status={row.status} />,
@@ -140,8 +145,8 @@ export default function SchoolsPage() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div><span className="text-[var(--color-muted)]">Students:</span> {formatNumber(row.studentCount)}</div>
                   <div><span className="text-[var(--color-muted)]">Staff:</span> {formatNumber(row.staffCount)}</div>
+                  <div><span className="text-[var(--color-muted)]">Users:</span> {formatNumber(row.userCount ?? 0)}</div>
                   <div><span className="text-[var(--color-muted)]">City:</span> {row.city}</div>
-                  <div><span className="text-[var(--color-muted)]">Board:</span> {row.board ?? '—'}</div>
                 </div>
                 <div className="flex gap-2 pt-1">
                   <Button size="sm" variant="outline" className="flex-1" onClick={() => { setEditing(row); setFormOpen(true) }}>
@@ -166,6 +171,19 @@ export default function SchoolsPage() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => scoped('/settings/academic', row)}>
                   <Settings2 className="mr-2 h-4 w-4" /> Academic settings
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setResetting(row)}>
+                  <KeyRound className="mr-2 h-4 w-4" /> Reset Admin Password
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() =>
+                    update.mutate({
+                      id: row.id,
+                      data: { status: row.status === 'active' ? 'inactive' : 'active' },
+                    })
+                  }
+                >
+                  <Power className="mr-2 h-4 w-4" /> {row.status === 'active' ? 'Deactivate School' : 'Activate School'}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="text-[var(--color-danger)]" onClick={() => setDeleting(row)}>
                   <Trash2 className="mr-2 h-4 w-4" /> Delete
@@ -194,6 +212,23 @@ export default function SchoolsPage() {
           } else {
             create.mutate(payload, { onSuccess: () => setFormOpen(false) })
           }
+        }}
+      />
+
+      <ResetAdminPasswordDialog
+        open={Boolean(resetting)}
+        onOpenChange={(v) => {
+          if (!v) setResetting(null)
+        }}
+        schoolName={resetting?.name}
+        adminEmail={resetting?.email}
+        isLoading={resetAdminPassword.isPending}
+        onConfirm={(payload) => {
+          if (!resetting) return
+          resetAdminPassword.mutate(
+            { schoolId: resetting.id, payload },
+            { onSuccess: () => setResetting(null) },
+          )
         }}
       />
 

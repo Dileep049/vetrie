@@ -65,7 +65,14 @@ export const financeService = {
       paymentMethod?: string
       paidAt?: string
       dueDate?: string
-      school?: { name?: string; address?: string; phone?: string; email?: string }
+      school?: {
+        name?: string
+        code?: string
+        address?: string
+        phone?: string
+        email?: string
+        logoUrl?: string
+      }
       generatedAt: string
     }>(`/finance/payments/${paymentId}/receipt`)
   },
